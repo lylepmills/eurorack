@@ -128,10 +128,13 @@ void AnalogPercussionEngine::Render(
     }
   }
 
-  const float mode_2_level =
+  float mode_2_level =
       (overtone_position * overtone_position * kPercussionOvertoneMax) *
       (1.0f - shape_amount_) +
       kPercussionOvertoneCowbell * shape_amount_;
+  if (mode_2_level < kPercussionOvertoneFloor) {
+    mode_2_level = kPercussionOvertoneFloor;
+  }
 
   const float upper_hz = phase_increment_[1] * kSampleRate;
   float pitch_taper = (kPercussionShapeSilentHz - upper_hz) /

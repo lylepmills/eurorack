@@ -33,6 +33,11 @@ const float kPercussionMaxRatio = 12.0f;
 const float kPercussionOvertoneMax = 10.0f;
 const float kPercussionShapeStart = 0.55f;
 const float kPercussionOvertoneCowbell = 1.5f;
+// The second mode never falls below this level (about 29 dB under the
+// fundamental), so Ratio is still heard at Material 0, where the second mode
+// was otherwise silent and Ratio did nothing (Palette screen review,
+// 2026-11-30). Chosen by ear.
+const float kPercussionOvertoneFloor = 0.035f;
 const float kPercussionCowbellRatio = 1.481f;
 
 const float kPercussionBandRatio = 1.10f;
