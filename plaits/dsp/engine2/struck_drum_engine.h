@@ -484,9 +484,11 @@ const float kStruckDrumHarmonicsGainFloor = 4096.0f;
 const float kStruckDrumNoiseModeGainScale = 12888.0f;
 const float kStruckDrumNoiseModeMixConstant = 12288.0f;
 
-// MACRO's Decay spread range -- copied verbatim from struck_bell_engine.h's
-// kBellMinDecaySpread/kBellStockDecaySpread/kBellMaxDecaySpread (THE FOURTH
-// MACRO above explains why the same shape of control applies here).
+// MACRO's Decay spread range -- the 0 / 1 / 4 pull toward and away from the
+// ensemble's mean decay that Struck Bell also used until 2026-11-30 (THE
+// FOURTH MACRO above explains why the same shape of control applies here).
+// Struck Bell's own Decay spread is now a power on each partial's decay
+// deficit instead (struck_bell_engine.h); this engine keeps the pull.
 const float kStruckDrumMinDecaySpread = 0.0f;
 const float kStruckDrumStockDecaySpread = 1.0f;
 const float kStruckDrumMaxDecaySpread = 4.0f;
