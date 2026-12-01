@@ -21,6 +21,24 @@ using namespace stmlib;
 
 namespace {
 
+// log2(x) for x > 0, to about 1e-4: the float's exponent plus a quartic in
+// its mantissa. With stmlib's Exp2Safe it gives the fractional powers below
+// without libm's powf/logf, which the firmware does not link.
+inline float Log2Approx(float x) {
+  union {
+    float f;
+    uint32_t i;
+  } u;
+  u.f = x;
+  const float exponent = static_cast<float>(
+      static_cast<int32_t>((u.i >> 23) & 0xff) - 127);
+  u.i = (u.i & 0x007fffffu) | 0x3f800000u;
+  const float m = u.f - 1.0f;
+  return exponent + ((((-0.08001883f * m + 0.31549743f) * m - 0.67296550f) *
+      m + 1.43731336f) * m + 0.00009916f);
+}
+
+
 // Braids' wav_sine is -cos(2*pi*phase), not Plaits' sin(2*pi*phase)
 // lut_sine (verified: wav_sine peaks -32512 at phase 0, +32766 at phase
 // 0.5). Phase-shift copied verbatim from fold_engine.cc; the amplitude
@@ -155,7 +173,7 @@ void StruckBellEngine::Render(
         const float ratio = static_cast<float>(65536 - block_decay[i]) /
             static_cast<float>(min_deficit);
         float deficit = static_cast<float>(min_deficit) *
-            powf(ratio, spread_power);
+            Exp2Safe(spread_power * Log2Approx(ratio));
         CONSTRAIN(deficit, 0.0f, 65536.0f);
         decay16 = static_cast<int32_t>(65536.0f - deficit + 0.5f);
       }

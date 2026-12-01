@@ -307,8 +307,10 @@ void QuestionMarkEngine::Render(
   const float chirp_amount = 2.0f * parameters.macro - 1.0f;
   const float chirp_abs = chirp_amount < 0.0f ? -chirp_amount : chirp_amount;
   const float chirp_depth = kQuestionMarkMaxChirp * chirp_amount * chirp_abs;
-  const float chirp_decay = expf(-1.0f / ((kQuestionMarkChirpTimeMin +
-      kQuestionMarkChirpTimeSpan * chirp_abs) * kSampleRate));
+  // First order in 1 / (time * rate), which stays above 576 here: within
+  // 0.1% of the exponential's time constant, with no expf in the firmware.
+  const float chirp_decay = 1.0f - 1.0f / ((kQuestionMarkChirpTimeMin +
+      kQuestionMarkChirpTimeSpan * chirp_abs) * kSampleRate);
 
   uint32_t phase = phase_;
   uint32_t rng_state = rng_state_;

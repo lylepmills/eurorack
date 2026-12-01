@@ -22,6 +22,26 @@ using namespace stmlib;
 
 namespace {
 
+// log2(x) for x > 0, to about 1e-4: the float's exponent plus a quartic in
+// its mantissa. With stmlib's Exp2Safe it gives the fractional powers below
+// without libm's powf/logf, which the firmware does not link.
+inline float Log2Approx(float x) {
+  union {
+    float f;
+    uint32_t i;
+  } u;
+  u.f = x;
+  const float exponent = static_cast<float>(
+      static_cast<int32_t>((u.i >> 23) & 0xff) - 127);
+  u.i = (u.i & 0x007fffffu) | 0x3f800000u;
+  const float m = u.f - 1.0f;
+  return exponent + ((((-0.08001883f * m + 0.31549743f) * m - 0.67296550f) *
+      m + 1.43731336f) * m + 0.00009916f);
+}
+
+const float kLog2Of3 = 1.5849625f;
+
+
 // Measured resonances, transcribed from STK's Shakers.cpp. Frequencies in Hz,
 // radii and decays per sample at 44.1 kHz.
 const float kMaracaF[] = { 3200.0f };
@@ -296,20 +316,20 @@ void ShakersEngine::Render(
     float decay_max = base_decay + p.decay_scale * (1.0f - base_decay);
     CONSTRAIN(decay_max, 0.0f, 0.99999f);
     const float span_hi = (1.0f - base_decay) / (1.0f - decay_max);
-    float span_lo = sqrtf(span_hi);
+    float span_lo = Sqrt(span_hi);
     if (span_lo < 3.0f) {
       span_lo = 3.0f;
     }
-    const float tau = tau_base * powf(decay_x > 0.0f ? span_hi : span_lo,
-        decay_x);
+    const float tau = tau_base * Exp2Safe(
+        decay_x * Log2Approx(decay_x > 0.0f ? span_hi : span_lo));
     inject_scale = tau_base / tau;
     system_decay_ = 1.0f - 1.0f / tau;
     // The ratchets (guiro, wrench) ignore the shaking decay: for them MORPH
     // sets how many teeth one strike scrapes, 2 to 32 around upstream's 8.
-    ratchet_teeth = 8.0f * powf(4.0f, decay_x);
+    ratchet_teeth = 8.0f * Exp2Safe(2.0f * decay_x);
     // Water: MORPH also sets how long each drop rings, a third to three
     // times the measured ring.
-    drop_scale = powf(3.0f, -decay_x);
+    drop_scale = Exp2Safe(-kLog2Of3 * decay_x);
   }
   CONSTRAIN(system_decay_, 0.0f, 0.99999f);
   float sound_decay = RateCorrect(p.sound_decay);
@@ -317,9 +337,10 @@ void ShakersEngine::Render(
   // dry ticks to ringing clicks (an eighth to eight times the measured
   // ring), with each click's level eased to hold their loudness.
   if (p.mechanism == SHAKER_MECHANISM_RATCHET && decay_x != 0.0f) {
-    const float tau_s = 1.0f / (1.0f - sound_decay) * powf(8.0f, decay_x);
+    const float tau_s = 1.0f / (1.0f - sound_decay) *
+        Exp2Safe(3.0f * decay_x);
     sound_decay = 1.0f - 1.0f / tau_s;
-    click_scale = powf(8.0f, -0.75f * decay_x);
+    click_scale = Exp2Safe(-2.25f * decay_x);
   }
   // Water's drops share one effective radius between the resonators' own
   // ring and each drop's gain, with each drop's level held as it lengthens.
@@ -330,9 +351,10 @@ void ShakersEngine::Render(
   for (int k = 0; k < p.num_resonances; ++k) {
     radius[k] = water_scaled
         ? 1.0f - (1.0f - radius_[k]) * drop_scale : radius_[k];
+    // drop_scale is 3^-decay_x, so its power is a power of 3.
     normalization[k] = water_scaled
-        ? normalization_[k] *
-            powf(drop_scale, drop_scale > 1.0f ? 0.63f : 1.15f)
+        ? normalization_[k] * Exp2Safe(-kLog2Of3 * decay_x *
+            (drop_scale > 1.0f ? 0.63f : 1.15f))
         : normalization_[k];
   }
 
