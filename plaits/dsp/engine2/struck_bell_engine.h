@@ -186,16 +186,25 @@
 //                         65519), but TIMBRE can only slide ALL eleven
 //                         partials together between the two fixed tables --
 //                         it cannot change how MUCH they diverge from each
-//                         other. This macro can: each partial's per-call
-//                         decay multiplier is pulled toward (0) or pushed
-//                         away from (1) the ensemble's mean, stock (0.5)
-//                         exactly reproducing Braids' own spread. At 0
-//                         every partial decays at one uniform rate (an
-//                         additive bell with no spectral "fizz" at all); at
-//                         1 the spread is 4x Braids' own, so the high
-//                         partials flash out almost immediately and the
-//                         fundamental rings on far past where the module
-//                         ever lets it. Neither the module (no such
+//                         other. This macro can. Each partial's per-call
+//                         decay deficit (65536 minus its Q16 multiplier) is
+//                         raised to a power relative to the longest-lived
+//                         partial's: 0 at the macro's minimum, 1 at noon,
+//                         2 at its maximum. Noon leaves every multiplier
+//                         untouched, so it is Braids' own spread
+//                         bit-for-bit. At 0 every partial rings as long as
+//                         the longest one (an additive bell with no
+//                         spectral "fizz" at all); at 1 the upper partials
+//                         die far faster than Braids lets them. The longest
+//                         partial is the anchor and never changes, so no
+//                         setting rings longer than the module's own
+//                         fundamental and this macro cannot turn the bell
+//                         into a drone (TIMBRE's own long table still can).
+//                         This replaced a linear pull toward/away from the
+//                         ensemble mean (0 to 4x Braids' spread) whose
+//                         upper half stretched the fundamental's ring
+//                         without bound (Palette screen review,
+//                         2026-11-29). Neither the module (no such
 //                         control exists) nor modal-resonator (whose
 //                         `q_loss` is one fixed geometric curve set by
 //                         BRIGHTNESS/DAMPING, not a variable spread around
@@ -345,11 +354,12 @@ const float kBellOutputScale = 0.25f;
 // PARAMETER MAPPING reproduces at runtime.
 const float kBellMaxDetuneSemitones = 1.9921875f;
 
-// MACRO's Decay spread range (stock = Braids' own spread exactly, see THE
-// FOURTH MACRO above). Chosen to taste, not derived.
-const float kBellMinDecaySpread = 0.0f;
-const float kBellStockDecaySpread = 1.0f;
-const float kBellMaxDecaySpread = 4.0f;
+// MACRO's Decay spread, as the power on each partial's decay deficit
+// relative to the longest-lived partial's (stock = Braids' own spread
+// exactly, see THE FOURTH MACRO above). Chosen to taste, not derived.
+const float kBellMinDecayPower = 0.0f;
+const float kBellStockDecayPower = 1.0f;
+const float kBellMaxDecayPower = 2.0f;
 
 // MORPH's Brightness tilt (see THE FOURTH MACRO above). Chosen to taste.
 const float kBellBrightnessDepth = 1.5f;

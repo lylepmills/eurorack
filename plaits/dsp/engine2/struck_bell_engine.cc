@@ -111,15 +111,15 @@ void StruckBellEngine::Render(
     const float balance = floorf((balance_raw * balance_raw) / 128.0f);
 
     // MACRO's Decay spread -- see THE FOURTH MACRO in the header.
-    const float spread = ApplyMacro(
-        kBellStockDecaySpread, kBellMinDecaySpread, kBellMaxDecaySpread,
+    const float spread_power = ApplyMacro(
+        kBellStockDecayPower, kBellMinDecayPower, kBellMaxDecayPower,
         parameters.macro);
 
     // The decay multipliers stay in Braids' Q16 integer domain: the
     // truncation below only reproduces if the multiplier is the same integer
     // Braids computes.
     int32_t block_decay[kNumBellPartials];
-    int32_t decay_total = 0;
+    int32_t min_deficit = 65536;
     for (size_t i = 0; i < kNumBellPartials; ++i) {
       const float decay_long = kBellPartialDecayLong[i];
       const float decay_short = kBellPartialDecayShort[i];
@@ -127,10 +127,11 @@ void StruckBellEngine::Render(
       const float decay16 = decay_long -
           floorf(((decay_long - decay_short) * balance) / 128.0f);
       block_decay[i] = static_cast<int32_t>(decay16);
-      decay_total += block_decay[i];
+      min_deficit = min(min_deficit, 65536 - block_decay[i]);
     }
-    const float mean_decay =
-        static_cast<float>(decay_total) / static_cast<float>(kNumBellPartials);
+    if (min_deficit < 1) {
+      min_deficit = 1;
+    }
 
     // One Braids call to RenderStruckBell is always 24 samples at 96 kHz =
     // 250 us, and Plaits' kBlockSize is the same 250 us, so the common case
@@ -144,17 +145,20 @@ void StruckBellEngine::Render(
       steps = 1;
     }
 
-    // Written as a deviation FROM each partial's own decay rather than
-    // toward it, so at the stock spread of exactly 1.0f the correction term
-    // is exactly 0.0f and decay16 is bit-identical to Braids' integer --
-    // no rounding slack in the path every stock render takes. (Doubles would
-    // also do it, but they are software-emulated on the M4.)
-    const float pull = 1.0f - spread;
+    // At the stock power of exactly 1.0f the multiplier is left untouched,
+    // so decay16 is bit-identical to Braids' integer -- no rounding slack in
+    // the path every stock render takes. Otherwise each partial's deficit is
+    // scaled relative to the longest-lived partial's, which stays fixed.
     for (size_t i = 0; i < kNumBellPartials; ++i) {
-      float adjusted = static_cast<float>(block_decay[i]) +
-          (mean_decay - static_cast<float>(block_decay[i])) * pull;
-      CONSTRAIN(adjusted, 0.0f, 65536.0f);
-      const int32_t decay16 = static_cast<int32_t>(adjusted + 0.5f);
+      int32_t decay16 = block_decay[i];
+      if (spread_power != kBellStockDecayPower) {
+        const float ratio = static_cast<float>(65536 - block_decay[i]) /
+            static_cast<float>(min_deficit);
+        float deficit = static_cast<float>(min_deficit) *
+            powf(ratio, spread_power);
+        CONSTRAIN(deficit, 0.0f, 65536.0f);
+        decay16 = static_cast<int32_t>(65536.0f - deficit + 0.5f);
+      }
       for (size_t n = 0; n < steps; ++n) {
         // digital_oscillator.cc:901-902, reproduced exactly: the state is an
         // int32 and `>> 16` is an arithmetic shift, so every block truncates
