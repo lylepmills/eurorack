@@ -239,6 +239,7 @@ void QuestionMarkEngine::Strike() {
   ticks_left_ = kQuestionMarkLeadInTicks;
   symbol_index_ = static_cast<uint32_t>(-1);
   seed_ = kQuestionMarkSeedAtStrike;
+  chirp_ = 0.0f;
 }
 
 void QuestionMarkEngine::Reset() {
@@ -292,14 +293,22 @@ void QuestionMarkEngine::Render(
   const int32_t noise_threshold =
       kQuestionMarkNoiseFloorBase + (color >> 3);
 
-  // The two spare macros, both splitting what COLOR welds together. Exactly
-  // the module at 0.5: ApplyMacro returns its stock argument at the midpoint,
-  // so bed_gain is 32768 (unity in Q15) and grit is `color` itself.
+  // MORPH splits the bed's level from COLOR. Exactly the module at 0.5:
+  // ApplyMacro returns its stock argument at the midpoint, so bed_gain is
+  // 32768 (unity in Q15). The distortion depth is the module's own: `color`.
   const int32_t bed_gain = static_cast<int32_t>(
       ApplyMacro(1.0f, 0.0f, kQuestionMarkMaxBed, parameters.morph) * 32768.0f);
-  const int32_t grit = static_cast<int32_t>(
-      static_cast<float>(color) *
-      ApplyMacro(1.0f, 0.0f, kQuestionMarkMaxGrit, parameters.macro));
+  const int32_t grit = color;
+
+  // MACRO's Chirp: each key-down glides into its note from above (right of
+  // noon) or below (left), up to kQuestionMarkMaxChirp semitones, squared so
+  // the first half-turn stays subtle. At noon the depth is exactly zero and
+  // the increment is never touched, so noon is the module bit for bit.
+  const float chirp_amount = 2.0f * parameters.macro - 1.0f;
+  const float chirp_abs = chirp_amount < 0.0f ? -chirp_amount : chirp_amount;
+  const float chirp_depth = kQuestionMarkMaxChirp * chirp_amount * chirp_abs;
+  const float chirp_decay = expf(-1.0f / ((kQuestionMarkChirpTimeMin +
+      kQuestionMarkChirpTimeSpan * chirp_abs) * kSampleRate));
 
   uint32_t phase = phase_;
   uint32_t rng_state = rng_state_;
@@ -307,6 +316,10 @@ void QuestionMarkEngine::Render(
 
   for (size_t i = 0; i < size; ++i) {
     float modulated_increment = increment_per_substep;
+    if (chirp_depth != 0.0f && chirp_ > 1.0e-4f) {
+      modulated_increment *= SemitonesToRatio(chirp_depth * chirp_);
+    }
+    chirp_ *= chirp_decay;
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM
     if (parameters.frequency_offset) {
       modulated_increment += parameters.frequency_offset[i] * 0.5f;
@@ -352,6 +365,9 @@ void QuestionMarkEngine::Render(
             symbol_index_ = static_cast<uint32_t>(-1);
           }
           phase = 1L << 30;
+          if (key_) {
+            chirp_ = 1.0f;
+          }
         }
         tick_phase_ = 0;
       }
@@ -417,7 +433,7 @@ void QuestionMarkEngine::Render(
         static_cast<float>(accumulator_aux) * (0.5f / 32768.0f);
 
     // The squared-distortion term is strictly positive, so this signal carries
-    // real DC (up to 0.19 in Braids itself at COLOR 1, more once Grit opens).
+    // real DC (up to 0.19 in Braids itself at COLOR 1).
     // R1: an engine with a DC blocker registers negative gains and takes the
     // limiter path.
     ONE_POLE(dc_state_, raw, kQuestionMarkDcCoefficient);

@@ -149,8 +149,8 @@
 // reproducible measurement of the STATE MACHINE rather than a comparison of
 // two noise realisations.
 //
-// THE TWO SPARE MACROS both split COLOR's welded pair, which is the one thing
-// the module's two knobs cannot do:
+// THE TWO SPARE MACROS. MORPH splits COLOR's welded pair, which the module's
+// two knobs cannot do; MACRO adds a dimension the module does not have:
 //
 //   HARMONICS  Static    Braids' COLOR: the bed's floor and the grit together.
 //   TIMBRE     Speed     Braids' TIMBRE: the keying rate.
@@ -159,9 +159,17 @@
 //                        module cannot reach at any COLOR -- the floor is
 //                        1024 even at COLOR 0, and the random walk climbs
 //                        away from it regardless.
-//   MACRO      Grit      the squared-distortion depth alone, 0 to 2x. At 0 a
-//                        clean sum; at noon exactly Braids' own
-//                        `distorted * parameter_[1] >> 15`.
+//   MACRO      Chirp     each key-down glides into its note, like an
+//                        unstable transmitter: right of noon from up to an
+//                        octave above, left of noon from below, over 12-42
+//                        ms. Noon is Braids' steady tone exactly. Until
+//                        2026-11-30 this macro was Grit, the distortion
+//                        depth alone at 0 to 2x; it acted only through
+//                        COLOR and so overlapped Static, and the Palette
+//                        screen review replaced it. The distortion is now
+//                        always the module's own `distorted * parameter_[1]
+//                        >> 15`. Figures below that mention "Grit at 1" were
+//                        measured with that former macro.
 //
 // OUT is the transmission, Braids' own signal. AUX (mono) is the keyed carrier
 // alone -- the gated sine before the bed and the grit -- which is the message
@@ -302,11 +310,16 @@ const float kQuestionMarkHighestNote = 127.9921875f;
 const uint32_t kQuestionMarkRngSeed = 0x21;
 const uint32_t kQuestionMarkRngSeedAux = 0x9e3779b9;
 
-// Bed spans silence to well past the module; Grit spans clean to twice the
-// module's depth. Both are exactly the module at 0.5 (ApplyMacro's midpoint is
-// its stock argument).
+// Bed spans silence to well past the module, exactly the module at 0.5
+// (ApplyMacro's midpoint is its stock argument).
 const float kQuestionMarkMaxBed = 2.5f;
-const float kQuestionMarkMaxGrit = 2.0f;
+
+// Chirp: the glide's depth at either end of MACRO, in semitones, and its time
+// constant, from kQuestionMarkChirpTimeMin near noon to Min + Span at the
+// ends, in seconds. Chosen by ear (Palette screen review, 2026-11-30).
+const float kQuestionMarkMaxChirp = 12.0f;
+const float kQuestionMarkChirpTimeMin = 0.012f;
+const float kQuestionMarkChirpTimeSpan = 0.03f;
 
 // ~1.53 Hz at 48 kHz (c * fs / 2pi) -- more than three and a half octaves
 // below the lowest band ab_compare analyses (20 Hz), so it removes the
@@ -351,6 +364,9 @@ class QuestionMarkEngine : public Engine {
 
   float dc_state_;
   float dc_state_aux_;
+
+  // Chirp's glide envelope: 1 at each key-down, decaying toward 0.
+  float chirp_;
 
   DISALLOW_COPY_AND_ASSIGN(QuestionMarkEngine);
 };

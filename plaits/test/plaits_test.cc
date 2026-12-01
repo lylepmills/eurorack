@@ -1959,7 +1959,11 @@ void RenderAuditionEngine(const char* name) {
 }
 
 template<typename T>
-void ValidateExperimentalControlResponse(const char* name, bool stereo = false) {
+// blocks: how long to listen after the strike. Most engines answer within the
+// default half second; Question Mark's transmission opens with ~0.74 s of
+// lead-in silence, and its MACRO (Chirp) only shapes key-downs.
+void ValidateExperimentalControlResponse(
+    const char* name, bool stereo = false, size_t blocks = 1024) {
   static char allocator_memory_a[16 * 1024];
   static char allocator_memory_b[16 * 1024];
   const char* control_names[] = { "HARMONICS", "TIMBRE", "MORPH", "macro" };
@@ -2001,7 +2005,7 @@ void ValidateExperimentalControlResponse(const char* name, bool stereo = false) 
 
     double difference = 0.0;
     double reference = 0.0;
-    for (size_t block = 0; block < 1024; ++block) {
+    for (size_t block = 0; block < blocks; ++block) {
       low_parameters.trigger = high_parameters.trigger = block == 0
           ? TRIGGER_RISING_EDGE | TRIGGER_HIGH
           : TRIGGER_UNPATCHED;
@@ -4071,7 +4075,8 @@ void TestExperimentalEngines() {
   ValidateExperimentalControlResponse<RingModEngine>("Ring Mod");
   ValidateExperimentalControlResponse<BowedEngine>("Bowed");
   ValidateExperimentalControlResponse<VirtualAnalogVariantEngine>("Virtual Analog Variant");
-  ValidateExperimentalControlResponse<QuestionMarkEngine>("Question Mark");
+  ValidateExperimentalControlResponse<QuestionMarkEngine>(
+      "Question Mark", false, 4096);
   ValidateExperimentalControlResponse<FlutedEngine>("Fluted");
   ValidateExperimentalControlResponse<WaveParaphonicEngine>("Wave Paraphonic");
   ValidateExperimentalControlResponse<WaveScanEngine>("Wave Scan");
