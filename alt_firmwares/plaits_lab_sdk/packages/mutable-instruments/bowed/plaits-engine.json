@@ -16,7 +16,7 @@
     { "id": "harmonics", "label": "Bow position", "description": "Moves the bow from near the bridge to well up the neck." },
     { "id": "timbre", "label": "Bow pressure", "description": "Increases bow pressure from a thin whistle to a hard scrape." },
     { "id": "morph", "label": "Nut damping", "description": "Opens the nut damping from tight and choked to loose and ringing." },
-    { "id": "macro", "label": "Body", "description": "Tilts the instrument body darker or brighter around the stock resonance." }
+    { "id": "macro", "label": "Body", "description": "Grows the body below noon, its resonance dropping and narrowing into a darker boom; shrinks it above noon, brighter. Braids' own body at noon." }
   ],
   "outputs": {
     "main": "Mono: the bridge pickup through the instrument body. Stereo: the same bridge pickup on the left.",

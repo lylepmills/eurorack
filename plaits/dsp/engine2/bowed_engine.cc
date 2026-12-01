@@ -199,16 +199,44 @@ void BowedEngine::Render(
   // MORPH opens the nut reflection Braids welds to -1.0.
   const float nut_gain = 0.55f + 0.45f * parameters.morph;
 
-  // MACRO moves the body pole +-1 octave. At the detent the offset is zero,
-  // and the coefficients reduce to Braids' to within the 0.94% error in
-  // kBowedStockTheta itself -- see the header.
-  const float body_offset = ApplyMacro(0.0f, -12.0f, 12.0f, parameters.macro);
+  // MACRO is the body's size. At the detent the offset is zero and the
+  // coefficients reduce to Braids' to within the 0.94% error in
+  // kBowedStockTheta itself -- see the header. Below it the body grows: the
+  // pole drops up to an octave AND narrows toward kBowedBodyRadiusLarge, so a
+  // larger body booms darker. Above it the body shrinks: the pole keeps
+  // Braids' width and rises up to 19 semitones, so a smaller body brightens.
+  //
+  // Why it narrows: Braids' pole is broad (radius 0.85, over 2 kHz wide).
+  // Moved alone, an octave down leaves the string's harmonics on its upper
+  // skirt, where shifting it changes only the overall level -- the lower ~70%
+  // of the knob was inaudible (measured under 0.1 dB per tenth of travel in
+  // every octave band; the spectral centroid at G3 went 897 -> 934 Hz from 0
+  // to the detent). Narrowed, the pole passes through the low harmonics and
+  // the centroid falls steadily to 624 Hz; the extended top reaches 1358 Hz.
+  //
+  // The gain follows the pole's (1 - r^2) ratio to the 0.75 power, between
+  // peak- and power-matching, which holds the level within about +-3 dB except
+  // high notes with the body fully grown (around -6 dB: the body then sits
+  // well below the note, as a real violin's main body resonance does).
+  const float body_offset = ApplyMacro(0.0f, -12.0f, 19.0f, parameters.macro);
   const float theta = kBowedStockTheta * SemitonesToRatio(body_offset);
+  const float grow = body_offset < 0.0f ? -body_offset * (1.0f / 12.0f) : 0.0f;
+  const float body_r = kBowedBodyRadius + \
+      (kBowedBodyRadiusLarge - kBowedBodyRadius) * grow;
+  float body_g = kBowedBodyGain;
+  if (grow > 0.0f) {
+    // ratio^0.75 as sqrt(ratio) * sqrt(sqrt(ratio)): stmlib::Sqrt is one
+    // VSQRT on the M4F, and libm's powf cannot link on bare metal.
+    const float ratio = (1.0f - body_r * body_r) * \
+        (1.0f / (1.0f - kBowedBodyRadius * kBowedBodyRadius));
+    const float root = Sqrt(ratio);
+    body_g *= root * Sqrt(root);
+  }
   // cos(theta) without libm: Sine(x + 0.25) is cos(2*pi*x), and theta is far
   // too small to leave SineNoWrap's safe range.
-  const float body_a1 = 2.0f * kBowedBodyRadius * \
+  const float body_a1 = 2.0f * body_r * \
       SineNoWrap(theta * (1.0f / 6.2831853f) + 0.25f);
-  const float body_a2 = -kBowedBodyRadius * kBowedBodyRadius;
+  const float body_a2 = -body_r * body_r;
 
   for (size_t i = 0; i < size; ++i) {
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM
@@ -273,7 +301,7 @@ void BowedEngine::Render(
 
     // Body resonance: y[n] = g*x[n] + a1*y[n-1] + a2*y[n-2], read out through
     // the 1 - z^-2 numerator Braids uses.
-    const float body = kBowedBodyGain * bridge_value + \
+    const float body = body_g * bridge_value + \
         body_a1 * body_y0_ + body_a2 * body_y1_;
     const float bridge_out = body - body_y1_;
     body_y1_ = body_y0_;
@@ -289,7 +317,7 @@ void BowedEngine::Render(
     if (PLAITS_STEREO_BOWED && parameters.stereo) {
       // L/R: the neck tap through its own copy of the body filter, so the two
       // channels are the same string heard at two pickup positions.
-      const float body_aux = kBowedBodyGain * nut_value + \
+      const float body_aux = body_g * nut_value + \
           body_a1 * body_aux_y0_ + body_a2 * body_aux_y1_;
       const float neck_out = body_aux - body_aux_y1_;
       body_aux_y1_ = body_aux_y0_;

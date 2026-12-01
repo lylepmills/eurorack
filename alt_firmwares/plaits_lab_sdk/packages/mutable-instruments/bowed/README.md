@@ -13,6 +13,15 @@ literally would land 1.6 dB darker than the hardware.
 MORPH and TWIST are new — Braids welds the nut reflection to −1.0 and the body
 resonance to one constant.
 
+TWIST is the body's size, with Braids' body at its detent. Below the detent
+the body resonance drops up to an octave and narrows (radius 0.85 → 0.965),
+booming darker; above it the resonance keeps Braids' width and rises up to 19
+semitones, brightening. Braids' pole is over 2 kHz wide, so moved alone it
+only changed the level below the detent and the lower ~70% of the knob was
+inaudible; narrowing it is what makes that half work. The gain tracks the
+pole's (1 − r²)^0.75 to hold the level. Every A/B case below sits at the
+detent, where the body is unchanged.
+
 The delay lines stay int8 at Braids' own lengths, 1024 + 4096. Braids
 quantizes every write to int8 regardless, so float storage would spend four
 times the memory on values that have already been rounded — and keeping the

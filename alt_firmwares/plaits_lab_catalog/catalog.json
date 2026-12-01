@@ -4833,7 +4833,7 @@
         "harmonics": "Moves the bow from near the bridge to well up the neck.",
         "timbre": "Increases bow pressure from a thin whistle to a hard scrape.",
         "morph": "Opens the nut damping from tight and choked to loose and ringing.",
-        "macro": "Tilts the instrument body darker or brighter around the stock resonance."
+        "macro": "Grows the body below noon, its resonance dropping and narrowing into a darker boom; shrinks it above noon, brighter. Braids' own body at noon."
       },
       "trigger": "Restarts the bow stroke and clears both string delay lines."
     },

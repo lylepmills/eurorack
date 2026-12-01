@@ -12,7 +12,10 @@
 // friction voice.
 //
 // MORPH is new: Braids welds the nut reflection to -1.0 and this opens it.
-// MACRO is new: it moves the body resonance +-1 octave around the stock pole.
+// MACRO is new: the body's size. Below the detent the body grows (its
+// resonance drops an octave and narrows into a boom); above it, it shrinks
+// (the resonance rises 19 semitones at Braids' width). Braids' body at the
+// detent. See RenderBowed for why it narrows.
 //
 // OUT: the bridge pickup through the body filter.
 //
@@ -205,6 +208,10 @@ const float kBowedBridgeLpPole = 18022.0f / 32768.0f;
 const float kBowedBodyGain = 6553.0f / 32768.0f;
 const float kBowedBodyRadius = 0.849949f;
 const float kBowedStockTheta = 0.0657752f;
+// The body pole's radius with MACRO fully down (the largest body): a resonance
+// about 450 Hz wide instead of Braids' 2 kHz, so it selects among the low
+// harmonics instead of only scaling them.
+const float kBowedBodyRadiusLarge = 0.965f;
 
 // `parameter_0 = 172 - (TIMBRE >> 8)` in [45, 172], scaled by 1/32.
 const float kBowedPressureMin = 45.0f;
