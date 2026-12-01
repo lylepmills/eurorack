@@ -2672,7 +2672,7 @@
         "Mono: the five highest partials alone, a bright fast-decaying companion voice. Stereo: a magnitude-matched phase-rotated copy of the full bell, widening the same eleven partials without retuning them."
       ],
       "version": "1.0.0",
-      "digest": "sha256:559e9b0cb0a74965390d7ac691b03c2b54bd3dd1f993255398e32fbbfe25f0b4",
+      "digest": "sha256:b08ea0dfd332aa22795e79ac74f04318aac32e47d838bcb08015f421a64a9b62",
       "documentationDigest": "sha256:d23e67fdfcf2e4e95bfb4d5fdd2812b93bedd8174465c3582bff95fb6c848017",
       "manual": {
         "controls": {
@@ -3580,7 +3580,7 @@
         "Bare collision train before resonance; the stereo toggle does not change this fixed MAIN/AUX pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:c4d442db8ba3e7bd9e516d76080103f1578eebcc7885449a941e30a2e742853a",
+      "digest": "sha256:1a6f72e75e186022aa13d826ac6965821c707b4819bbdf7652852a8abd2be34e",
       "documentationDigest": "sha256:ce3b48597c83da4e77356d3ed78bf3c9f60601dc00dcc10b825c675804c0430a",
       "manual": {
         "controls": {
