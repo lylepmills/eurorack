@@ -84,7 +84,11 @@ void CircuitZapsEngine::Render(
   const float ratio = 1.35f + 2.15f * topology * topology;
   const float decay_time = 0.025f + 1.20f * parameters.morph *
       parameters.morph;
-  const float charge = parameters.macro * parameters.macro;
+  // MACRO straight through: every use below scales with charge again (the
+  // spark mix, the saturation blend, the spark's length and the drive), so
+  // squaring it as well left the bottom quarter of the knob inaudible
+  // (Palette screen review, 2026-11-30).
+  const float charge = parameters.macro;
   const float body_decay = DecayCoefficient(decay_time);
   const float sweep_decay = DecayCoefficient(
       0.004f + 0.110f * parameters.timbre);
