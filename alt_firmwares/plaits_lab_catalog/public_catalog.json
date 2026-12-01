@@ -2673,13 +2673,13 @@
       ],
       "version": "1.0.0",
       "digest": "sha256:559e9b0cb0a74965390d7ac691b03c2b54bd3dd1f993255398e32fbbfe25f0b4",
-      "documentationDigest": "sha256:67a6cd94a6bfa77d738f0d2b21d17a4c7942b793dbcabdc87d33a5dca45cce2f",
+      "documentationDigest": "sha256:d23e67fdfcf2e4e95bfb4d5fdd2812b93bedd8174465c3582bff95fb6c848017",
       "manual": {
         "controls": {
           "harmonics": "Spreads alternate partials apart around the module's own fixed ratios: every other one up, the rest down.",
           "timbre": "Blends the module's two decay tables, short at 0 to long near the top; past about 98% the bell drones forever.",
           "morph": "Tilts each partial's strike amplitude by position: soft mallet toward 0, the module's amplitudes at noon, hard toward 1.",
-          "macro": "Sets how much faster high partials decay than low: all as long as the longest toward 0, the module's spread at noon, far faster toward 1. None outlasts the module's own."
+          "macro": "How much faster high partials decay: all as long as the longest at 0, the module's spread at noon, far faster at 1."
         },
         "trigger": "Strikes or re-strikes the eleven-partial bell."
       },
@@ -3003,13 +3003,13 @@
       ],
       "version": "1.0.0",
       "digest": "sha256:976c690518ccbee53e10334277adcb928f6bceba99352c6aa2576aa3ded36621",
-      "documentationDigest": "sha256:36c185983e189c007c23d3b352ec81b43a71ee5bf35985bb4fa836dcdcf1bfa9",
+      "documentationDigest": "sha256:bd90c5c3c5d8d534e2c10bfdbf1c456e6e22b50c1a530d4d79d96872b71cc7d6",
       "manual": {
         "controls": {
           "harmonics": "The module's own COLOR: the noise bed's floor and the distortion depth together, as one knob.",
           "timbre": "The keying rate, from a 123 ms dit to a 37 ms one \u2014 the module's own TIMBRE.",
           "morph": "The noise level on its own, from a bare keyed tone to well past the module's loudest bed.",
-          "macro": "Chirp: each key-down glides into its note, from up to an octave above right of noon or from below left of noon. Noon is the module's steady tone."
+          "macro": "Each key-down glides into its note, from up to an octave above right of noon or below left of it; steady at noon."
         },
         "trigger": "Restarts the Morse transmission from its first symbol."
       },
@@ -3581,12 +3581,12 @@
       ],
       "version": "1.0.0",
       "digest": "sha256:c4d442db8ba3e7bd9e516d76080103f1578eebcc7885449a941e30a2e742853a",
-      "documentationDigest": "sha256:87364f5745cc721e622ce98bb4f5ae7b16ad8f2f42965b7f5167cb1ea3a1bc9c",
+      "documentationDigest": "sha256:ce3b48597c83da4e77356d3ed78bf3c9f60601dc00dcc10b825c675804c0430a",
       "manual": {
         "controls": {
           "harmonics": "Steps through sixteen instruments, from a maraca through bells and gravel to a guiro.",
           "timbre": "Sets the ongoing collision rate while TRIG is unpatched or a patched gate is high; a rising trigger still injects a full one-shot strike.",
-          "morph": "How long the rattle carries on after the shaking stops, at the same loudness. Sets each drop's ring for water, and the teeth per strike and each click's ring for the ratchets.",
+          "morph": "How long the rattle carries on after shaking, at equal loudness; drop ring for water, teeth and clicks for ratchets.",
           "macro": "How many objects are inside, from a couple of large ones to a dense hiss of small ones."
         },
         "trigger": "Strikes it once and lets it ring out, or one pass of the stick for the guiro and wrench. Hold the gate to keep shaking."
