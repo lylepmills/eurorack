@@ -41,6 +41,12 @@ inline float Log2Approx(float x) {
 
 const float kLog2Of3 = 1.5849625f;
 
+// Exp2Safe, kept out of line: MORPH's scales call it several times per block
+// and inlining each copy cost flash for nothing.
+__attribute__((noinline)) float Pow2(float x) {
+  return Exp2Safe(x);
+}
+
 
 // Measured resonances, transcribed from STK's Shakers.cpp. Frequencies in Hz,
 // radii and decays per sample at 44.1 kHz.
@@ -320,16 +326,16 @@ void ShakersEngine::Render(
     if (span_lo < 3.0f) {
       span_lo = 3.0f;
     }
-    const float tau = tau_base * Exp2Safe(
+    const float tau = tau_base * Pow2(
         decay_x * Log2Approx(decay_x > 0.0f ? span_hi : span_lo));
     inject_scale = tau_base / tau;
     system_decay_ = 1.0f - 1.0f / tau;
     // The ratchets (guiro, wrench) ignore the shaking decay: for them MORPH
     // sets how many teeth one strike scrapes, 2 to 32 around upstream's 8.
-    ratchet_teeth = 8.0f * Exp2Safe(2.0f * decay_x);
+    ratchet_teeth = 8.0f * Pow2(2.0f * decay_x);
     // Water: MORPH also sets how long each drop rings, a third to three
     // times the measured ring.
-    drop_scale = Exp2Safe(-kLog2Of3 * decay_x);
+    drop_scale = Pow2(-kLog2Of3 * decay_x);
   }
   CONSTRAIN(system_decay_, 0.0f, 0.99999f);
   float sound_decay = RateCorrect(p.sound_decay);
@@ -338,9 +344,9 @@ void ShakersEngine::Render(
   // ring), with each click's level eased to hold their loudness.
   if (p.mechanism == SHAKER_MECHANISM_RATCHET && decay_x != 0.0f) {
     const float tau_s = 1.0f / (1.0f - sound_decay) *
-        Exp2Safe(3.0f * decay_x);
+        Pow2(3.0f * decay_x);
     sound_decay = 1.0f - 1.0f / tau_s;
-    click_scale = Exp2Safe(-2.25f * decay_x);
+    click_scale = Pow2(-2.25f * decay_x);
   }
   // Water's drops share one effective radius between the resonators' own
   // ring and each drop's gain, with each drop's level held as it lengthens.
@@ -349,13 +355,17 @@ void ShakersEngine::Render(
   float radius[kShakersMaxResonances];
   float normalization[kShakersMaxResonances];
   for (int k = 0; k < p.num_resonances; ++k) {
-    radius[k] = water_scaled
-        ? 1.0f - (1.0f - radius_[k]) * drop_scale : radius_[k];
+    radius[k] = radius_[k];
+    normalization[k] = normalization_[k];
+  }
+  if (water_scaled) {
     // drop_scale is 3^-decay_x, so its power is a power of 3.
-    normalization[k] = water_scaled
-        ? normalization_[k] * Exp2Safe(-kLog2Of3 * decay_x *
-            (drop_scale > 1.0f ? 0.63f : 1.15f))
-        : normalization_[k];
+    const float level = Pow2(-kLog2Of3 * decay_x *
+        (drop_scale > 1.0f ? 0.63f : 1.15f));
+    for (int k = 0; k < p.num_resonances; ++k) {
+      radius[k] = 1.0f - (1.0f - radius_[k]) * drop_scale;
+      normalization[k] *= level;
+    }
   }
 
   // The note transposes every resonance. Retuning per block rather than per

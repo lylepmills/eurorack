@@ -55,6 +55,12 @@ inline float Log2Approx(float x) {
 const float kBellWavSineScale = 32638.0f / 32768.0f;
 const float kBellWavSinePedestal = 127.0f / 32768.0f;
 
+// ratio^power through Log2Approx and stmlib's Exp2Safe, kept out of line so
+// the eleven-partial loop does not carry eleven inlined copies.
+__attribute__((noinline)) float DecayPower(float ratio, float power) {
+  return Exp2Safe(power * Log2Approx(ratio));
+}
+
 }  // namespace
 
 void StruckBellEngine::Init(BufferAllocator* allocator) {
@@ -173,7 +179,7 @@ void StruckBellEngine::Render(
         const float ratio = static_cast<float>(65536 - block_decay[i]) /
             static_cast<float>(min_deficit);
         float deficit = static_cast<float>(min_deficit) *
-            Exp2Safe(spread_power * Log2Approx(ratio));
+            DecayPower(ratio, spread_power);
         CONSTRAIN(deficit, 0.0f, 65536.0f);
         decay16 = static_cast<int32_t>(65536.0f - deficit + 0.5f);
       }
