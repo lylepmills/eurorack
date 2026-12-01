@@ -135,7 +135,7 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
     "scale-stack": "sha256:a8a5495c369487f5310590720bc70b625b0cd0e5b021cdfce64f8822b02d8d15",
     "wavetable-chord": "sha256:e7d126301a60ea915c7f0e775b22a250b44fb115c4a4ee4a7b04f6dd6ec8e49e",
     "wavetable-scale-stack": "sha256:f4d32f3e629f54094fc04f1be65b2bc8cfeed914848c0bb61169f5dae9c1a554",
-    "shakers": "sha256:80b94f338c6b441ba38691a6d3776e22ab05b11d50b6e091909c87b51fdfd722",
+    "shakers": "sha256:872e4a48cb8cedf49859e475ecee7cf0762e45e161b4dc88067ea9d25347db18",
     "brass": "sha256:c21801b6b3248f3216e57f9157848868a6c014216be6d4ffa6a49f9616741c88",
     "helix": "sha256:209c5191778a23c1286e875abaeeb6bdd200a4741795ec29e9bdf6fa01c64086",
     # Rubato percussion trio: control behavior, trigger semantics, mono AUX,

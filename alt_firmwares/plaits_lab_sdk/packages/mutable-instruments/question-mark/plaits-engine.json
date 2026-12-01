@@ -37,7 +37,7 @@
     {
       "id": "macro",
       "label": "Chirp",
-      "description": "Chirp: each key-down glides into its note, from up to an octave above right of noon or from below left of noon. Noon is the module's steady tone."
+      "description": "Each key-down glides into its note, from up to an octave above right of noon or below left of it; steady at noon."
     }
   ],
   "outputs": {

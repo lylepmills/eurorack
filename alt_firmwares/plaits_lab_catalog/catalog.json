@@ -4743,7 +4743,7 @@
         "harmonics": "Spreads alternate partials apart around the module's own fixed ratios: every other one up, the rest down.",
         "timbre": "Blends the module's two decay tables, short at 0 to long near the top; past about 98% the bell drones forever.",
         "morph": "Tilts each partial's strike amplitude by position: soft mallet toward 0, the module's amplitudes at noon, hard toward 1.",
-        "macro": "Sets how much faster high partials decay than low: all as long as the longest toward 0, the module's spread at noon, far faster toward 1. None outlasts the module's own."
+        "macro": "How much faster high partials decay: all as long as the longest at 0, the module's spread at noon, far faster at 1."
       },
       "trigger": "Strikes or re-strikes the eleven-partial bell."
     },
@@ -4815,7 +4815,7 @@
         "harmonics": "The module's own COLOR: the noise bed's floor and the distortion depth together, as one knob.",
         "timbre": "The keying rate, from a 123 ms dit to a 37 ms one — the module's own TIMBRE.",
         "morph": "The noise level on its own, from a bare keyed tone to well past the module's loudest bed.",
-        "macro": "Chirp: each key-down glides into its note, from up to an octave above right of noon or from below left of noon. Noon is the module's steady tone."
+        "macro": "Each key-down glides into its note, from up to an octave above right of noon or below left of it; steady at noon."
       },
       "trigger": "Restarts the Morse transmission from its first symbol."
     },
@@ -4940,7 +4940,7 @@
       "controls": {
         "harmonics": "Steps through sixteen instruments, from a maraca through bells and gravel to a guiro.",
         "timbre": "Sets the ongoing collision rate while TRIG is unpatched or a patched gate is high; a rising trigger still injects a full one-shot strike.",
-        "morph": "How long the rattle carries on after the shaking stops, at the same loudness. Sets each drop's ring for water, and the teeth per strike and each click's ring for the ratchets.",
+        "morph": "How long the rattle carries on after shaking, at equal loudness; drop ring for water, teeth and clicks for ratchets.",
         "macro": "How many objects are inside, from a couple of large ones to a dense hiss of small ones."
       },
       "trigger": "Strikes it once and lets it ring out, or one pass of the stick for the guiro and wrench. Hold the gate to keep shaking."

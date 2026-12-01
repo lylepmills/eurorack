@@ -15,7 +15,7 @@
   "controls": [
     { "id": "harmonics", "label": "Instrument", "description": "Steps through sixteen instruments, from a maraca through bells and gravel to a guiro." },
     { "id": "timbre", "label": "Shake", "description": "Sets the ongoing collision rate while TRIG is unpatched or a patched gate is high; a rising trigger still injects a full one-shot strike." },
-    { "id": "morph", "label": "Decay", "description": "How long the rattle carries on after the shaking stops, at the same loudness. Sets each drop's ring for water, and the teeth per strike and each click's ring for the ratchets." },
+    { "id": "morph", "label": "Decay", "description": "How long the rattle carries on after shaking, at equal loudness; drop ring for water, teeth and clicks for ratchets." },
     { "id": "macro", "label": "Objects", "description": "How many objects are inside, from a couple of large ones to a dense hiss of small ones." }
   ],
   "outputs": {

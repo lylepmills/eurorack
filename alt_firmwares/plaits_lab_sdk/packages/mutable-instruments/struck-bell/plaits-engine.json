@@ -38,7 +38,7 @@
     {
       "id": "macro",
       "label": "Decay spread",
-      "description": "Sets how much faster high partials decay than low: all as long as the longest toward 0, the module's spread at noon, far faster toward 1. None outlasts the module's own."
+      "description": "How much faster high partials decay: all as long as the longest at 0, the module's spread at noon, far faster at 1."
     }
   ],
   "outputs": {
