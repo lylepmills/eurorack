@@ -3087,14 +3087,14 @@
         "Mono: the bow exciter before the string and body. Stereo: the neck pickup through the body on the right."
       ],
       "version": "1.0.0",
-      "digest": "sha256:ad41b38649e49081bf3c3ab57480a30231443917cd4e86584554b25d52e2322a",
-      "documentationDigest": "sha256:141d84a780fe6ef5d8609f1cab204a218043c8c09ea10998a1837f721ae8c657",
+      "digest": "sha256:e4d5d9c4704a9967bc8a0e27c60a93524b89a0c689a105b53386ca5bd84d474b",
+      "documentationDigest": "sha256:f257eceb53cb988e27c1d1966e575ef4b8135db4b286a1e3abdab766a457abc7",
       "manual": {
         "controls": {
           "harmonics": "Moves the bow from near the bridge to well up the neck.",
           "timbre": "Increases bow pressure from a thin whistle to a hard scrape.",
           "morph": "Opens the nut damping from tight and choked to loose and ringing.",
-          "macro": "Tilts the instrument body darker or brighter around the stock resonance."
+          "macro": "Grows the body below noon, its resonance dropping and narrowing into a darker boom; shrinks it above noon, brighter. Braids' own body at noon."
         },
         "trigger": "Restarts the bow stroke and clears both string delay lines."
       },
