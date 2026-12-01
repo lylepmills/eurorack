@@ -2672,14 +2672,14 @@
         "Mono: the five highest partials alone, a bright fast-decaying companion voice. Stereo: a magnitude-matched phase-rotated copy of the full bell, widening the same eleven partials without retuning them."
       ],
       "version": "1.0.0",
-      "digest": "sha256:08004864752e7ca6c48aa3c5cfd97bebec102edf1608d75916f84110f0668f4d",
-      "documentationDigest": "sha256:999d0d723662b5d2d0e18f1fceaccbfe5cc736172cd9d4b91a1892f3e6a9e839",
+      "digest": "sha256:559e9b0cb0a74965390d7ac691b03c2b54bd3dd1f993255398e32fbbfe25f0b4",
+      "documentationDigest": "sha256:67a6cd94a6bfa77d738f0d2b21d17a4c7942b793dbcabdc87d33a5dca45cce2f",
       "manual": {
         "controls": {
           "harmonics": "Spreads alternate partials apart around the module's own fixed ratios: every other one up, the rest down.",
           "timbre": "Blends the module's two decay tables, short at 0 to long near the top; past about 98% the bell drones forever.",
           "morph": "Tilts each partial's strike amplitude by position: soft mallet toward 0, the module's amplitudes at noon, hard toward 1.",
-          "macro": "Sets how much faster high partials decay than low: uniform toward 0, the module's spread at noon, exaggerated toward 1."
+          "macro": "Sets how much faster high partials decay than low: all as long as the longest toward 0, the module's spread at noon, far faster toward 1. None outlasts the module's own."
         },
         "trigger": "Strikes or re-strikes the eleven-partial bell."
       },
@@ -2995,21 +2995,21 @@
         "Static",
         "Speed",
         "Bed",
-        "Grit"
+        "Chirp"
       ],
       "outputs": [
         "The transmission, the module's own signal.",
         "Mono: the keyed carrier alone, before the bed and the distortion. Stereo: a second full transmission whose noise draws come from an independent generator, so the tone stays centered and the bed opens out."
       ],
       "version": "1.0.0",
-      "digest": "sha256:d37b9ff9b5050d178b28cddade3e5b9cca9d1627d454603e9a8947698e9dfd9a",
-      "documentationDigest": "sha256:0e00eabcd9acb9e1e50f13f9a78ed6eaabfafc6d2607094af2788792ec9309d6",
+      "digest": "sha256:976c690518ccbee53e10334277adcb928f6bceba99352c6aa2576aa3ded36621",
+      "documentationDigest": "sha256:36c185983e189c007c23d3b352ec81b43a71ee5bf35985bb4fa836dcdcf1bfa9",
       "manual": {
         "controls": {
           "harmonics": "The module's own COLOR: the noise bed's floor and the distortion depth together, as one knob.",
           "timbre": "The keying rate, from a 123 ms dit to a 37 ms one \u2014 the module's own TIMBRE.",
           "morph": "The noise level on its own, from a bare keyed tone to well past the module's loudest bed.",
-          "macro": "The squared distortion on its own, from a clean sum to twice the module's depth."
+          "macro": "Chirp: each key-down glides into its note, from up to an octave above right of noon or from below left of noon. Noon is the module's steady tone."
         },
         "trigger": "Restarts the Morse transmission from its first symbol."
       },
@@ -3580,13 +3580,13 @@
         "Bare collision train before resonance; the stereo toggle does not change this fixed MAIN/AUX pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:2940629f7068d59ab97ab609b97857e03cf9fbfb0e71cdff8e1fb943b40c278a",
-      "documentationDigest": "sha256:a001391622066673b4f064b089a1f42ac6df82056cc9be761888a476e6ab5201",
+      "digest": "sha256:c4d442db8ba3e7bd9e516d76080103f1578eebcc7885449a941e30a2e742853a",
+      "documentationDigest": "sha256:87364f5745cc721e622ce98bb4f5ae7b16ad8f2f42965b7f5167cb1ea3a1bc9c",
       "manual": {
         "controls": {
           "harmonics": "Steps through sixteen instruments, from a maraca through bells and gravel to a guiro.",
           "timbre": "Sets the ongoing collision rate while TRIG is unpatched or a patched gate is high; a rising trigger still injects a full one-shot strike.",
-          "morph": "How long the instrument keeps ringing after each collision, around its measured decay.",
+          "morph": "How long the rattle carries on after the shaking stops, at the same loudness. Sets each drop's ring for water, and the teeth per strike and each click's ring for the ratchets.",
           "macro": "How many objects are inside, from a couple of large ones to a dense hiss of small ones."
         },
         "trigger": "Strikes it once and lets it ring out, or one pass of the stick for the guiro and wrench. Hold the gate to keep shaking."
@@ -3752,7 +3752,7 @@
         "Mono: the clean oscillators and attack transient. Stereo: the right crossed circuit and independent spark."
       ],
       "version": "1.0.0",
-      "digest": "sha256:eb424e96d761a206ccb4abc06f406da7e35c131f4cd4dd29c040950e879b2fe0",
+      "digest": "sha256:d8dc6b0e3e3c6eb4ac67e6297d30a27d636183b855530b55d742624ddf53baba",
       "documentationDigest": "sha256:92c6d5e20eee4d5d36d8e7ce34611b88519ecdff4755addb7d22f9a6e78798ec",
       "manual": {
         "controls": {
@@ -3890,12 +3890,12 @@
         "color": "#009a98"
       },
       "version": "1.0.0",
-      "digest": "sha256:70b3b7c05a19bb2546879dd30e1d707005ba38fdf46fc4e27ef19fbd753e5a52",
-      "documentationDigest": "sha256:5d4adf54503186191252981e63cd45a2422196d14dc409d2df505273f5c79766",
+      "digest": "sha256:c3069aa7053309ec1898ebf3c4ec31a41ffdbd1b6c9023886d1591efd61a8597",
+      "documentationDigest": "sha256:6bb56ca51287a221ea7be39924c478ac7c04dbdf48ce55a8c1896366d73d1319",
       "manual": {
         "controls": {
           "harmonics": "Sets the noise crack at the strike. With TRIG unpatched, it sets the drone's tone-to-noise balance instead.",
-          "timbre": "Fades in a second oscillator at the Ratio interval, then shapes both modes toward square waves through a high-pass band. Cowbell sounds live clockwise.",
+          "timbre": "Raises a second oscillator at the Ratio interval from a faint trace, then shapes both modes toward square waves through a high-pass band. Cowbell sounds live clockwise.",
           "morph": "Sets the ring length. With TRIG unpatched, it becomes the drone level, matching the stock analog drum models.",
           "macro": "Moves the second mode's ratio away from the value selected by Material. Noon keeps the default ratio."
         },
