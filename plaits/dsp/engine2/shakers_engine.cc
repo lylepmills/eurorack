@@ -275,11 +275,66 @@ void ShakersEngine::Render(
       (kShakersReferenceRate / kSampleRate);
 
   // MORPH is upstream's decay control, likewise centred on the measured value.
+  // It sweeps the shaking energy's time constant on a log scale: the CW half
+  // reaches upstream's longest setting evenly (a linear sweep of the
+  // coefficient moved the time constant ~2x over the whole CCW half and up
+  // to ~30x in the last few percent of the CW half), the CCW half reaches
+  // the square root of that span below noon (at least 3x), and noon is the
+  // measured value exactly. While the instrument is being shaken, the energy
+  // put in is scaled by the same factor, so the shaking itself stays as loud
+  // at every setting and MORPH sets how long the rattle carries on after the
+  // shaking stops (Palette screen review, 2026-11-29).
   const float base_decay = RateCorrect(p.system_decay);
-  system_decay_ = base_decay + 2.0f * (parameters.morph - 0.5f) *
-      p.decay_scale * (1.0f - base_decay);
+  const float decay_x = 2.0f * parameters.morph - 1.0f;
+  float inject_scale = 1.0f;
+  float ratchet_teeth = 8.0f;
+  float drop_scale = 1.0f;
+  float click_scale = 1.0f;
+  system_decay_ = base_decay;
+  if (decay_x != 0.0f) {
+    const float tau_base = 1.0f / (1.0f - base_decay);
+    float decay_max = base_decay + p.decay_scale * (1.0f - base_decay);
+    CONSTRAIN(decay_max, 0.0f, 0.99999f);
+    const float span_hi = (1.0f - base_decay) / (1.0f - decay_max);
+    float span_lo = sqrtf(span_hi);
+    if (span_lo < 3.0f) {
+      span_lo = 3.0f;
+    }
+    const float tau = tau_base * powf(decay_x > 0.0f ? span_hi : span_lo,
+        decay_x);
+    inject_scale = tau_base / tau;
+    system_decay_ = 1.0f - 1.0f / tau;
+    // The ratchets (guiro, wrench) ignore the shaking decay: for them MORPH
+    // sets how many teeth one strike scrapes, 2 to 32 around upstream's 8.
+    ratchet_teeth = 8.0f * powf(4.0f, decay_x);
+    // Water: MORPH also sets how long each drop rings, a third to three
+    // times the measured ring.
+    drop_scale = powf(3.0f, -decay_x);
+  }
   CONSTRAIN(system_decay_, 0.0f, 0.99999f);
-  const float sound_decay = RateCorrect(p.sound_decay);
+  float sound_decay = RateCorrect(p.sound_decay);
+  // For the ratchets MORPH also sets how long each tooth's click rings, from
+  // dry ticks to ringing clicks (an eighth to eight times the measured
+  // ring), with each click's level eased to hold their loudness.
+  if (p.mechanism == SHAKER_MECHANISM_RATCHET && decay_x != 0.0f) {
+    const float tau_s = 1.0f / (1.0f - sound_decay) * powf(8.0f, decay_x);
+    sound_decay = 1.0f - 1.0f / tau_s;
+    click_scale = powf(8.0f, -0.75f * decay_x);
+  }
+  // Water's drops share one effective radius between the resonators' own
+  // ring and each drop's gain, with each drop's level held as it lengthens.
+  const bool water_scaled = p.mechanism == SHAKER_MECHANISM_WATER &&
+      drop_scale != 1.0f;
+  float radius[kShakersMaxResonances];
+  float normalization[kShakersMaxResonances];
+  for (int k = 0; k < p.num_resonances; ++k) {
+    radius[k] = water_scaled
+        ? 1.0f - (1.0f - radius_[k]) * drop_scale : radius_[k];
+    normalization[k] = water_scaled
+        ? normalization_[k] *
+            powf(drop_scale, drop_scale > 1.0f ? 0.63f : 1.15f)
+        : normalization_[k];
+  }
 
   // The note transposes every resonance. Retuning per block rather than per
   // collision is what makes this affordable.
@@ -287,8 +342,8 @@ void ShakersEngine::Render(
   for (int i = 0; i < p.num_resonances; ++i) {
     float f = frequency_[i] * note_ratio_;
     CONSTRAIN(f, 1.0f, 0.49f * kSampleRate);
-    a1_[i] = -2.0f * radius_[i] * CosTwoPi(f / kSampleRate);
-    a2_[i] = radius_[i] * radius_[i];
+    a1_[i] = -2.0f * radius[i] * CosTwoPi(f / kSampleRate);
+    a2_[i] = radius[i] * radius[i];
   }
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM
   const float base_note_frequency = NoteToFrequency(parameters.note);
@@ -311,7 +366,7 @@ void ShakersEngine::Render(
       : 0.0f;
   if (parameters.trigger & TRIGGER_RISING_EDGE) {
     if (p.mechanism == SHAKER_MECHANISM_RATCHET) {
-      ratchet_count_ += 8.0f;
+      ratchet_count_ += ratchet_teeth;
       ratchet_delta_ = p.ratchet_delta * (1.0f + 8.0f * parameters.timbre);
     } else {
       shake_energy_ = kShakersMaxShake;
@@ -334,7 +389,7 @@ void ShakersEngine::Render(
             gain_[k] > 0.0f ? water_frequency_[k] : frequency_[k];
         float f = centre * sample_note_ratio;
         CONSTRAIN(f, 1.0f, 0.49f * kSampleRate);
-        a1_[k] = -2.0f * radius_[k] * CosTwoPi(f / kSampleRate);
+        a1_[k] = -2.0f * radius[k] * CosTwoPi(f / kSampleRate);
       }
     }
 #endif
@@ -353,12 +408,12 @@ void ShakersEngine::Render(
           ratchet_count_ -= 1.0f;
         }
         if (Random::GetFloat() * 1024.0f < object_threshold) {
-          sound_level_ += shake_energy_ * shake_energy_;
+          sound_level_ += shake_energy_ * shake_energy_ * click_scale;
         }
         input = sound_level_ * Noise() * shake_energy_;
       }
     } else {
-      shake_energy_ += shake_rate * kShakersMaxShake * 0.1f;
+      shake_energy_ += shake_rate * kShakersMaxShake * 0.1f * inject_scale;
       if (shake_energy_ > kShakersMaxShake) {
         shake_energy_ = kShakersMaxShake;
       }
@@ -385,12 +440,12 @@ void ShakersEngine::Render(
           }
         }
         for (int k = 0; k < p.num_resonances; ++k) {
-          gain_[k] *= radius_[k];
+          gain_[k] *= radius[k];
           if (gain_[k] > 0.001f) {
             water_frequency_[k] *= kShakersWaterFreqSweep;
             float f = water_frequency_[k] * sample_note_ratio;
             CONSTRAIN(f, 1.0f, 0.49f * kSampleRate);
-            a1_[k] = -2.0f * radius_[k] *
+            a1_[k] = -2.0f * radius[k] *
                 CosTwoPi(f / kSampleRate);
           } else {
             gain_[k] = 0.0f;
@@ -409,7 +464,7 @@ void ShakersEngine::Render(
               float f = frequency_[k] * sample_note_ratio *
                   (1.0f + p.vary_factor * Noise());
               CONSTRAIN(f, 1.0f, 0.49f * kSampleRate);
-              a1_[k] = -2.0f * radius_[k] *
+              a1_[k] = -2.0f * radius[k] *
                   CosTwoPi(f / kSampleRate);
             }
           }
@@ -427,7 +482,7 @@ void ShakersEngine::Render(
 
     float summed = 0.0f;
     for (int k = 0; k < p.num_resonances; ++k) {
-      const float y = input * gain_[k] * current_gain_ * normalization_[k]
+      const float y = input * gain_[k] * current_gain_ * normalization[k]
           - a1_[k] * y1_[k] - a2_[k] * y2_[k];
       y2_[k] = y1_[k];
       y1_[k] = y;
