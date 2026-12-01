@@ -2714,7 +2714,7 @@
         "Mono: the two noise-ring-modulated partials alone, without the direct tone or the harmonics sum. Stereo: a second, independently-filtered noise realization for the right channel, sharing the same tonal partials as the left."
       ],
       "version": "1.0.0",
-      "digest": "sha256:10f4f0040b39a4a3d6c88b6365814cd6202651a8b677a811dba78e7f833f4441",
+      "digest": "sha256:1f9af0fd33d1628c31576d0a4643624901210020fe21519c0c8ac9aa4094ff48",
       "documentationDigest": "sha256:6cc152d8d4474949df039e6fa49429cdfafb75e617cf6a4d7b2d17957843edfd",
       "manual": {
         "controls": {
