@@ -36,8 +36,8 @@
     },
     {
       "id": "macro",
-      "label": "Grit",
-      "description": "The squared distortion on its own, from a clean sum to twice the module's depth."
+      "label": "Chirp",
+      "description": "Chirp: each key-down glides into its note, from up to an octave above right of noon or from below left of noon. Noon is the module's steady tone."
     }
   ],
   "outputs": {

@@ -42,9 +42,15 @@ spread are the two new ones:
   no parameter ever touches, so there is no way on Braids to make the strike
   itself brighter or darker. Applied only at the strike, not continuously.
 - **Decay spread (TWIST)** reshapes how much faster the high partials decay
-  than the low ones, around the ensemble's mean rate — TIMBRE can only slide
-  all eleven together between the two fixed tables, never change how far
-  apart they are. Stock (noon) is the module's own spread exactly.
+  than the low ones — TIMBRE can only slide all eleven together between the
+  two fixed tables, never change how far apart they are. Each partial's decay
+  deficit is raised to a power (0 to 2) relative to the longest-lived
+  partial's, which stays fixed: toward 0 every partial rings as long as the
+  longest, stock (noon) is the module's own spread exactly, and toward 1 the
+  upper partials die far faster. No setting rings longer than the module's own
+  fundamental, so TWIST cannot turn the bell into a drone. (Until 2026-11-29 it
+  pulled each partial toward or away from the mean rate, up to 4x the module's
+  spread, which stretched the fundamental's ring without bound.)
 
 ## Rate
 

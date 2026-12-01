@@ -52,8 +52,8 @@
     }
   },
   {
-    "id": "grit-alone",
-    "name": "Grit alone at a low Static, clean through to twice the module's depth",
+    "id": "chirp",
+    "name": "Chirp: key-downs gliding up from below, through the module's steady tone, to swooping down from above",
     "durationSeconds": 6,
     "note": 45,
     "triggerHz": 0,

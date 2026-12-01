@@ -35,11 +35,18 @@ squared distortion is fed back in (`distorted * p2 >> 15`). One knob, two
 effects, welded. That is Static, kept intact so the module's own sound is one
 knob away.
 
-The two macros Plaits adds pull that pair apart, which is the thing the module
-cannot do: **Bed** is the noise level on its own, and **Grit** is the distortion
-on its own. Both are exactly the module at noon. At Bed 0 you get a bare keyed
-tone — unreachable on hardware, where the floor is 1024 even at COLOR 0 and the
-bed's random walk climbs away from it regardless.
+The two macros Plaits adds go where the module's two knobs cannot. **Bed** is
+the noise level on its own, pulled out of Static's welded pair. At Bed 0 you get
+a bare keyed tone — unreachable on hardware, where the floor is 1024 even at
+COLOR 0 and the bed's random walk climbs away from it regardless. **Chirp**
+glides each key-down into its note, from up to an octave above right of noon or
+from below left of noon, over 12–42 ms, like an unstable transmitter. Both are
+exactly the module at noon.
+
+Chirp replaced **Grit**, the distortion on its own at 0 to 2x the module's
+depth, in the Palette screen review (2026-11-30). Grit scaled the distortion
+through COLOR, so it did nothing at Static 0 and otherwise moved the same thing
+Static does; the distortion now stays at the module's own depth.
 
 ## Rate
 

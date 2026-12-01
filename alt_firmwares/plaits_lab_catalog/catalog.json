@@ -3053,7 +3053,7 @@
         "Static",
         "Speed",
         "Bed",
-        "Grit"
+        "Chirp"
       ],
       "outputs": [
         "The transmission, the module's own signal.",
@@ -4743,7 +4743,7 @@
         "harmonics": "Spreads alternate partials apart around the module's own fixed ratios: every other one up, the rest down.",
         "timbre": "Blends the module's two decay tables, short at 0 to long near the top; past about 98% the bell drones forever.",
         "morph": "Tilts each partial's strike amplitude by position: soft mallet toward 0, the module's amplitudes at noon, hard toward 1.",
-        "macro": "Sets how much faster high partials decay than low: uniform toward 0, the module's spread at noon, exaggerated toward 1."
+        "macro": "Sets how much faster high partials decay than low: all as long as the longest toward 0, the module's spread at noon, far faster toward 1. None outlasts the module's own."
       },
       "trigger": "Strikes or re-strikes the eleven-partial bell."
     },
@@ -4815,7 +4815,7 @@
         "harmonics": "The module's own COLOR: the noise bed's floor and the distortion depth together, as one knob.",
         "timbre": "The keying rate, from a 123 ms dit to a 37 ms one — the module's own TIMBRE.",
         "morph": "The noise level on its own, from a bare keyed tone to well past the module's loudest bed.",
-        "macro": "The squared distortion on its own, from a clean sum to twice the module's depth."
+        "macro": "Chirp: each key-down glides into its note, from up to an octave above right of noon or from below left of noon. Noon is the module's steady tone."
       },
       "trigger": "Restarts the Morse transmission from its first symbol."
     },
@@ -4940,7 +4940,7 @@
       "controls": {
         "harmonics": "Steps through sixteen instruments, from a maraca through bells and gravel to a guiro.",
         "timbre": "Sets the ongoing collision rate while TRIG is unpatched or a patched gate is high; a rising trigger still injects a full one-shot strike.",
-        "morph": "How long the instrument keeps ringing after each collision, around its measured decay.",
+        "morph": "How long the rattle carries on after the shaking stops, at the same loudness. Sets each drop's ring for water, and the teeth per strike and each click's ring for the ratchets.",
         "macro": "How many objects are inside, from a couple of large ones to a dense hiss of small ones."
       },
       "trigger": "Strikes it once and lets it ring out, or one pass of the stick for the guiro and wrench. Hold the gate to keep shaking."
@@ -5002,7 +5002,7 @@
     "analog-percussion": {
       "controls": {
         "harmonics": "Sets the noise crack at the strike. With TRIG unpatched, it sets the drone's tone-to-noise balance instead.",
-        "timbre": "Fades in a second oscillator at the Ratio interval, then shapes both modes toward square waves through a high-pass band. Cowbell sounds live clockwise.",
+        "timbre": "Raises a second oscillator at the Ratio interval from a faint trace, then shapes both modes toward square waves through a high-pass band. Cowbell sounds live clockwise.",
         "morph": "Sets the ring length. With TRIG unpatched, it becomes the drone level, matching the stock analog drum models.",
         "macro": "Moves the second mode's ratio away from the value selected by Material. Noon keeps the default ratio."
       },

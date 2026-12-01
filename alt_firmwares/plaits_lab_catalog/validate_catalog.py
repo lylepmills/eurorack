@@ -71,7 +71,7 @@ AUDITED_BRAIDS_CONTROLS = {
     "noise-bank": ["Model", "Color", "Shape", "Drive"],
     "particle-burst": ["Scatter", "Density", "Chord width", "Decay"],
     "plucked": ["Pluck", "Damping", "Chord", "Stretch"],
-    "question-mark": ["Static", "Speed", "Bed", "Grit"],
+    "question-mark": ["Static", "Speed", "Bed", "Chirp"],
     "raw-fm": ["Ratio", "Index", "Character", "Depth"],
     "ring-mod": ["Detune 1", "Detune 2", "Depth", "Drive"],
     "saw-comb": ["Resonance", "Comb pitch", "Exciter", "Loop tilt"],
@@ -135,7 +135,7 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
     "scale-stack": "sha256:a8a5495c369487f5310590720bc70b625b0cd0e5b021cdfce64f8822b02d8d15",
     "wavetable-chord": "sha256:e7d126301a60ea915c7f0e775b22a250b44fb115c4a4ee4a7b04f6dd6ec8e49e",
     "wavetable-scale-stack": "sha256:f4d32f3e629f54094fc04f1be65b2bc8cfeed914848c0bb61169f5dae9c1a554",
-    "shakers": "sha256:dc3b8a2a7e0daa8ae80e1dd85ff39377e1b1d79fd6efc753d8cb712160481448",
+    "shakers": "sha256:80b94f338c6b441ba38691a6d3776e22ab05b11d50b6e091909c87b51fdfd722",
     "brass": "sha256:c21801b6b3248f3216e57f9157848868a6c014216be6d4ffa6a49f9616741c88",
     "helix": "sha256:209c5191778a23c1286e875abaeeb6bdd200a4741795ec29e9bdf6fa01c64086",
     # Rubato percussion trio: control behavior, trigger semantics, mono AUX,
@@ -144,7 +144,7 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
     "circuit-zaps": "sha256:bacacca0e506d6d5b72754ba825f1e50da317d1034931b7962e3fd29a7e57bb9",
     "metalwork": "sha256:4dfaf831a027ee4719af94269446d431ab2886b73b706003a3672bc885ffae09",
     "clap": "sha256:3e20922123ae803deb63ca13ad4ba0266a8cf5512ef3c4c82b7adbb69a2cec1c",
-    "analog-percussion": "sha256:ebcfb960708600329410fe98b228e2d19cad3bd42999f178712d209f3295a554",
+    "analog-percussion": "sha256:79efa32554e14638049f474b2705fe451c7eef216a5a0c35d415a4e01f90d82b",
     "freshets-formant": "sha256:5b17fc800bf990df2a8091a893999d6493974a8f139119eaef188039fd8f7306",
     # Combust community engines: source, stereo behavior, controls, and
     # hardware CPU diagnostics audited during the 2026-08-31 review.

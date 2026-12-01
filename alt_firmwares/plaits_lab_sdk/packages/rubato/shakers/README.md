@@ -110,6 +110,17 @@ MORPH and TWIST are upstream's own decay and object-count controls, and both of
 his mappings already put the measured value at the detent — `nObjects = 2 *
 norm * baseObjects + 1.1` is exactly `baseObjects` at 0.5.
 
+MORPH no longer moves upstream's decay coefficient linearly. That changed the
+time constant only about 2x over the whole CCW half and up to ~30x in the last
+few percent of the CW half, and short settings were much quieter too. It now
+sweeps the time constant on a log scale — CW evenly to upstream's longest, CCW
+to the square root of that span below the detent (at least 3x), the detent
+unchanged — and scales the injected shaking energy to match, so the shaking
+stays as loud and MORPH sets how long the rattle carries on after it stops. The
+ratchets, which ignore the shaking decay, take MORPH as the teeth per strike (2
+to 32 around upstream's 8) and each click's ring; water takes it as each drop's
+ring (Palette screen review, 2026-11-29).
+
 A maraca has no pitch, but a Plaits user has a note input and expects it to do
 something: the note transposes every resonance around MIDI 60. On the tuned
 instruments that is real (angklung is a bamboo scale); on the rest it is a size
