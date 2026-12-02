@@ -55,17 +55,29 @@ class GendyEngine : public Engine {
   virtual bool fast_fm_capable() const { return true; }
 
  private:
+  // Built for size: it runs only on a trigger or the first render, and the
+  // experimental layout has no flash to spare.
+#if defined(__clang__)
   void Randomize(int num_breakpoints);
-  // Runs only when HARMONICS crosses a step, so unrolling its loops buys
-  // nothing and costs flash.
+#else
+  __attribute__((optimize("Os")))
+  void Randomize(int num_breakpoints);
+#endif
+  // Runs only when HARMONICS crosses a step: built for size, as above.
 #if defined(__clang__)
   void Resize(int num_breakpoints);
 #else
-  __attribute__((optimize("no-unroll-loops")))
+  __attribute__((optimize("Os")))
   void Resize(int num_breakpoints);
 #endif
   void Mutate(float amplitude_step, float duration_step);
+  // Once per cycle, not per sample: built for size too.
+#if defined(__clang__)
   void UpdateBoundaries();
+#else
+  __attribute__((optimize("Os")))
+  void UpdateBoundaries();
+#endif
   float SmoothSample(
       GendySegmentCurve* curve,
       int segment,
