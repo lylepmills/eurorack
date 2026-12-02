@@ -1381,14 +1381,14 @@
         "Mono: raw stepped waveform. Stereo: an antipodal readout of the same evolving breakpoints."
       ],
       "version": "1.0.0",
-      "digest": "sha256:d2252338688c79b3a3cef84324b65184a6f5e7cdae0a34d9733db1144ff3fe31",
-      "documentationDigest": "sha256:adfa2678afdc3ba7fe1e2af911b94619a1e99c39269ea70e834fded3f1517ba7",
+      "digest": "sha256:aaba3fcaa2f34096cf7e1ff8bea684269bc6f4eeb5dba635abebaf37c8c99f62",
+      "documentationDigest": "sha256:1278aae2ee99c011612c3947ad1c93f50e07d314b9e4d9b441f7d8c3bd8e6958",
       "manual": {
         "controls": {
-          "harmonics": "Changes the stochastic waveform from three to nine breakpoints.",
+          "harmonics": "Changes the waveform from three to nine breakpoints, adding or removing one at a time and keeping its shape.",
           "timbre": "Changes the depth of the breakpoint amplitude random walk.",
           "morph": "Changes the depth of the segment-duration random walk.",
-          "macro": "Moves interpolation from stepped through linear to smooth."
+          "macro": "Moves interpolation from stepped through straight to a spline through every breakpoint, then broad curves."
         },
         "trigger": "Creates a new stochastic breakpoint waveform and restarts its cycle."
       },
@@ -1421,16 +1421,16 @@
         "Mono: spatial derivative. Stereo: a second pickup one quarter of the scan span away."
       ],
       "version": "1.0.0",
-      "digest": "sha256:dc088505f30fc597ed141f2dfafb35e05d31f2bf228560c574437c4aa0fa501e",
-      "documentationDigest": "sha256:fd47cf061a3eacb30644ca0f2993dc5f4e208bf56ab84188615bfd0060a201c6",
+      "digest": "sha256:b6b9317ca40bb358f38d60bfe5a72416effcc5c2359cc4897da628e9cf64bb43",
+      "documentationDigest": "sha256:5d4ba1fe2b40159f846098bf344e47f79dd571d03cfd3ca4b1d2371f7dc8eda3",
       "manual": {
         "controls": {
-          "harmonics": "Changes excitation width, stiffness, and alternating-mass inharmonicity.",
+          "harmonics": "Morphs the strike from a soft bump through sine, triangle, saw and pulse to noise, landing where the reader starts.",
           "timbre": "Changes mass irregularity and warps the spatial scan path.",
-          "morph": "Moves from damping into increasingly strong nonlinear wavefolding.",
+          "morph": "Shortens the ring over the left half; the right half adds nonlinearity and an increasingly strong wavefold.",
           "macro": "Changes the speed of the slowly evolving physical system."
         },
-        "trigger": "Strikes the virtual system; unpatched TRIG gently drives it continuously."
+        "trigger": "Strikes the string with the hammer; unpatched TRIG bows it continuously in the hammer's shape."
       },
       "implementation": {
         "className": "ScannedEngine"
@@ -3167,13 +3167,13 @@
         "Mono: the DC-blocked symbol staircase. Stereo: the quadrature carrier component on the right."
       ],
       "version": "1.0.0",
-      "digest": "sha256:a997792b52c9333d8ce0f028804b7b7622ed844bcbb16df4be8f57ebb05777ac",
-      "documentationDigest": "sha256:616cf134bcf9e2e11761a64253cd8874b59f38c1956e17b7da3d71e33bd2bfbd",
+      "digest": "sha256:21ef8cd6cbe038d9484a7b0e40083cf77897cf646c73dbf0130e88fa9336d7f5",
+      "documentationDigest": "sha256:590b16fec0a10cff121188a4316388ebd37ad1c9e73f2b20bdabb2332774eba5",
       "manual": {
         "controls": {
           "harmonics": "Lengthens the packet from a rapid 32-symbol burst to Braids' full 1,088-symbol frame.",
           "timbre": "Raises the symbol rate from a slow stutter to a buzzing carrier.",
-          "morph": "Shapes the symbol transitions from hard steps to smooth glides.",
+          "morph": "Shapes the symbol transitions from hard steps to glides lasting up to a whole symbol, where the phase wanders.",
           "macro": "Sweeps the payload byte around the stock packet contents."
         },
         "trigger": "Restarts the packet from its preamble without resetting the carrier or the byte already in flight."
@@ -3229,7 +3229,7 @@
       "author": "Emilie Gillet",
       "origin": "Mutable Instruments",
       "family": "Vocal",
-      "description": "Five very narrow filters sweeping five vowels across five vocal registers, with the formant balance Braids leaves flat. The ancestor of Speech's naive mode, on the same vowel and register grid, carried here at finer resolution.",
+      "description": "Braids' five very narrow vowel filters played as a Vox Humana organ stop: the register follows the note, with a sharp-tuned celeste rank and a tremulant.",
       "tags": [
         "braids",
         "formant",
@@ -3239,22 +3239,22 @@
       "controls": [
         "Brightness",
         "Vowel",
-        "Register",
-        "Formant tilt"
+        "Celeste",
+        "Tremulant"
       ],
       "outputs": [
         "Formant bank.",
         "Glottal source, level-matched to the main output only near mid register; upper-formant weighting in stereo."
       ],
       "version": "1.0.0",
-      "digest": "sha256:aebeaaddcfa74b6a859b4c91db46082a2d82803e1254a51c8dec61c07be986bc",
-      "documentationDigest": "sha256:70845b0b47564e633f264bfd15367816b64aedc8eade801d5eed2e854641a0eb",
+      "digest": "sha256:d4ae624a4c0182b2cb1cfcc9c09c364e061da8f9ada8086e28f4c630e38b1eff",
+      "documentationDigest": "sha256:f9ca8513b67a1a61fdcb07f4260750b400b287abf8bfa09be85e4d930e3383e2",
       "manual": {
         "controls": {
           "harmonics": "Tilts the excitation from a dark buzz to a bright breathy hiss.",
           "timbre": "Sweeps the vowel through the five phonemes: /a/, /e/, /i/, /o/, /u/.",
-          "morph": "Steps the vocal register from bass through tenor, countertenor, and alto to soprano.",
-          "macro": "Restores the formant amplitude balance the stock model leaves flat. Centered is flat, exactly as hardware."
+          "morph": "Fades in a second rank tuned sharp, beating against the first, faster toward the top.",
+          "macro": "Adds the organ's tremulant, off at noon: slow to the left, fast to the right, deeper toward either end."
         },
         "trigger": "Re-initializes the filter bank; the model has no internal envelope and otherwise ignores TRIG."
       },
@@ -3349,7 +3349,7 @@
       "author": "Tim Churches",
       "origin": "Community",
       "family": "Digital",
-      "description": "Four integer expressions read as audio, pitch-tracked and with an openable mask width. From Tim Churches' Bees-in-the-Trees firmware for Braids.",
+      "description": "Sixteen integer expressions read as audio, crossfaded bit by bit, pitch-tracked and with an openable mask width. Tim Churches' four from his Bees-in-the-Trees Braids firmware, then twelve classic one-liners.",
       "tags": [
         "braids",
         "bees-in-the-trees",
@@ -3368,14 +3368,14 @@
         "Same expression at half the tick rate; the stereo toggle does not change this fixed MAIN/AUX pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:6ff68092667faec6d38e787b799a2a048160c40f21f52b61816f1b228e70b49c",
-      "documentationDigest": "sha256:bd2fc8f84eac42f95de7db567857146909304557fd235e01420a36c82262d9f0",
+      "digest": "sha256:1af3f693fea2cbdc39db1aa79b75a2295d531b7a3eef0aea825e309f7c96cae3",
+      "documentationDigest": "sha256:a49f15be7c6fe1c51a8d88d7288aaa4447e5108fdb6072dcb089112f3ed50a54",
       "manual": {
         "controls": {
-          "harmonics": "Sets the first coefficient inside the expression, which mostly governs its harmonic density.",
-          "timbre": "Sets the second coefficient, which mostly governs how the pattern evolves over time.",
-          "morph": "Selects one of four expressions, from the softest and most tonal to the harshest.",
-          "macro": "Opens the mask from two bits of the expression to twelve, past the stock eight."
+          "harmonics": "Sets the first coefficient in the expression; on the twelve classics, noon holds the original constant.",
+          "timbre": "Sets the second coefficient; on the twelve classics, noon holds the original constant.",
+          "morph": "Sweeps sixteen expressions, Churches' four then twelve classics, crossfading bit by bit between neighbours.",
+          "macro": "Opens the mask from two bits to twelve, past the stock eight; wider masks are lifted back toward the 8-bit level."
         },
         "trigger": "Restarts the stream past the silent opening of the expressions."
       },
