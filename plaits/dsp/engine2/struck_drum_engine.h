@@ -255,7 +255,7 @@
 //                         STRUCTURE stretch cannot reach either -- STRUCTURE
 //                         reshapes ONE formula's stretch factor, not six
 //                         independently-fixed points scaled together.
-//   MACRO  Decay spread  Copied directly from struck-bell's own MACRO (see
+//   MACRO  Decay spread  The same control as struck-bell's own MACRO (see
 //                         its header, THE FOURTH MACRO): TIMBRE can only
 //                         slide all six partials together between
 //                         kDrumPartialDecayLong and kDrumPartialDecayShort;
@@ -264,18 +264,27 @@
 //                         (the +24 st partial) decays far faster than 0-4 in
 //                         BOTH tables (decayShort[5] = 62312 against
 //                         64715..65083 for partials 0-4, and decayLong[5] =
-//                         65516 against 65531..65533). At stock (0.5) every
-//                         partial's per-call multiplier is pulled toward or
-//                         away from the six-partial mean by exactly 1x --
-//                         Braids' own spread, untouched. At 0 every partial
-//                         decays at one uniform rate; at 1 the spread is 4x
-//                         Braids' own. Neither the module nor modal-
-//                         resonator's `q_loss` (one fixed geometric curve
-//                         set by BRIGHTNESS/DAMPING, not a variable spread
-//                         around an existing fixed voicing) can do this.
-//                         Reused rather than reinvented because it is
-//                         exactly the same shape of gap in DRUM's own
-//                         parameter space that it was in bell's.
+//                         65516 against 65531..65533). Each partial's
+//                         per-call decay deficit (1 minus its multiplier) is
+//                         raised to a power relative to the longest-lived
+//                         partial's: 0 at the macro's minimum, 1 at noon, 2
+//                         at its maximum. Noon leaves every multiplier
+//                         untouched, so it is Braids' own spread bit for
+//                         bit. At 0 every partial rings as long as the
+//                         longest; at 1 the upper partials die far faster.
+//                         The longest partial is the anchor and never
+//                         changes, so this macro cannot make the drum ring
+//                         longer, and cannot turn it into a drone (TIMBRE's
+//                         own threshold still can). This replaced a linear
+//                         pull toward/away from the six-partial mean (0 to
+//                         4x Braids' spread) whose upper half pushed the
+//                         lowest partials past a multiplier of 1, so TIMBRE
+//                         read "drone" across its whole travel (Palette
+//                         screen review, 2026-11-30). Neither the module nor
+//                         modal-resonator's `q_loss` (one fixed geometric
+//                         curve set by BRIGHTNESS/DAMPING, not a variable
+//                         spread around an existing fixed voicing) can do
+//                         this.
 //
 // TRIGGER_UNPATCHED. Braids' drum, like bell, has no concept of "unpatched"
 // -- the hardware jack is struck or it is not. This port follows the same
@@ -404,8 +413,8 @@ const int16_t kDrumPartialAmplitude[kNumStruckDrumPartials] = {
 
 // digital_oscillator.cc:849-850 and :853-854. Per-partial per-BLOCK decay
 // multiplier, Q16 (65536 = no decay at all). TIMBRE quadratically blends
-// between these two tables; MACRO's Decay spread (THE FOURTH MACRO) pulls
-// each partial's multiplier toward or away from their six-partial mean.
+// between these two tables; MACRO's Decay spread (THE FOURTH MACRO) raises
+// each partial's decay deficit to a power against the longest-lived one's.
 const uint16_t kDrumPartialDecayLong[kNumStruckDrumPartials] = {
   65533, 65531, 65531, 65531, 65531, 65516
 };
@@ -484,14 +493,13 @@ const float kStruckDrumHarmonicsGainFloor = 4096.0f;
 const float kStruckDrumNoiseModeGainScale = 12888.0f;
 const float kStruckDrumNoiseModeMixConstant = 12288.0f;
 
-// MACRO's Decay spread range -- the 0 / 1 / 4 pull toward and away from the
-// ensemble's mean decay that Struck Bell also used until 2026-11-30 (THE
-// FOURTH MACRO above explains why the same shape of control applies here).
-// Struck Bell's own Decay spread is now a power on each partial's decay
-// deficit instead (struck_bell_engine.h); this engine keeps the pull.
-const float kStruckDrumMinDecaySpread = 0.0f;
-const float kStruckDrumStockDecaySpread = 1.0f;
-const float kStruckDrumMaxDecaySpread = 4.0f;
+// MACRO's Decay spread, as the power on each partial's decay deficit
+// relative to the longest-lived partial's (stock = Braids' own spread
+// exactly, see THE FOURTH MACRO above) -- the same 0 / 1 / 2 range Struck
+// Bell uses. Chosen to taste, not derived.
+const float kStruckDrumMinDecayPower = 0.0f;
+const float kStruckDrumStockDecayPower = 1.0f;
+const float kStruckDrumMaxDecayPower = 2.0f;
 
 // Stereo noise-mode crossfade offset (see the OUT/AUX note above) --
 // ungrounded in Braids, which has no stereo output. Chosen to taste, small
