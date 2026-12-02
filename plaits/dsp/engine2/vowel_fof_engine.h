@@ -3,7 +3,24 @@
 // SPDX-License-Identifier: MIT
 //
 // Braids' VFOF: a bank of five very narrow state-variable filters excited by
-// a band-limited saw, sweeping five vowels across five vocal registers.
+// a band-limited saw, sweeping five vowels across five vocal registers --
+// played as a VOX HUMANA, the organ stop built to imitate a singer.
+//
+// THE VOX HUMANA (screen review, 2026-12). The bank's narrow resonances on a
+// buzz sound less like a throat than like an organ's reed rank, so the
+// controls follow that instrument:
+//   - The REGISTER follows the played note (C2 bass .. C6 soprano) instead of
+//     sitting on MORPH, so a high note is never sung through bass formants.
+//   - MORPH is the CELESTE: a second rank, tuned 2-11 cents sharp, fades in
+//     and beats against the first. At zero it is not rendered.
+//   - MACRO is the TREMULANT, off at the detent: an organ's wind wobble in
+//     level and a little pitch, slow (4.2 Hz) to the left, fast (6.4 Hz) to
+//     the right, deeper towards either end.
+// HARMONICS (breath) and TIMBRE (vowel) are unchanged. With MORPH at zero and
+// MACRO at the detent, the engine at note N is bit-identical to the previous
+// one with MORPH at (N - 36) / 48. Most of the measured figures below were
+// taken before this change, with MACRO as a formant tilt; where they depend on
+// MACRO they describe that tilt, which the engine no longer has.
 //
 // The algorithm is Emilie Gillet's DigitalOscillator::RenderVowelFof. It ends
 // in `size -= 2`, so it is a 48 kHz algorithm, and TWO of its three half-rate
@@ -32,30 +49,22 @@
 //   out += svf_bp[i] * amplitudes[0] >> 17;
 // reads `amplitudes[0]`, not `amplitudes[i]` -- and column 0 of the amplitude
 // table is 16384 in all 25 rows. So 100 of the 125 amplitude entries have
-// been dead since 2013 and every formant is voiced flat. MACRO restores them:
-// at the detent the bank is flat, which is what hardware does; above it the
-// formant balance the table always intended.
+// been dead since 2013 and every formant is voiced flat. MACRO used to restore
+// them (flat at the detent, the table's balance above it); the Vox Humana
+// voices the bank flat, as hardware does, and keeps the table's balance only
+// for the stereo AUX below.
 //
-// The amplitudes are LINEAR with 16384 as unity, not semitone attenuations,
-// so the tilt is a linear interpolation between flat and true rather than a
-// ratio law. Built the other way it would be shaping the wrong quantity.
-//
-// TIMBRE is the VOWEL and MORPH the REGISTER, which is what Braids does and is
-// NOT what `speech` does. `RenderVowelFof` calls InterpolateFormantParameter(
-// table, parameter_[1], parameter_[0], i) -- COLOR is the OUTER index -- and
-// the outer dimension of `formant_f_data` is the register (its own `// bass`
-// .. `// soprano` block comments; /a/ F1 rises 601 -> 795 Hz across it) while
-// the middle one is the vowel. The tables here are vendored in that same
-// [register][vowel][formant] order and `InterpolateFormant` passes MORPH as the
-// outer index, so the port agrees with the module exactly.
-//
-// An earlier revision of this header claimed the two were swapped to line up
-// with `speech`. They never were -- the transpose was described but never
-// applied -- so the panel labels named the wrong axes for the engine's whole
-// shipping life. The LABELS were corrected, not the mapping: the mapping is
-// faithful, and moving it would silently re-voice every patch already saved
-// against this engine. The cost is that `vowel-fof` and `speech` run their
-// vocal axes opposite ways round, which is a real wart and is Braids' own.
+// TIMBRE is the VOWEL and the REGISTER is the tables' other axis, as in
+// Braids, where `RenderVowelFof` calls InterpolateFormantParameter(table,
+// parameter_[1], parameter_[0], i) -- COLOR is the OUTER index -- and the
+// outer dimension of `formant_f_data` is the register (its own `// bass` ..
+// `// soprano` block comments; /a/ F1 rises 601 -> 795 Hz across it) while the
+// middle one is the vowel. The tables here are vendored in that same
+// [register][vowel][formant] order and `InterpolateFormant` takes the register
+// as the outer index, so the port agrees with the module exactly. Until the
+// Vox Humana the register sat on MORPH (where Braids has COLOR); it now
+// follows the note, which does re-voice patches saved against the old engine
+// -- a change made deliberately, in review, for a playable register.
 //
 // HARMONICS is new: Braids' excitation is a bare saw, and this crossfades it
 // toward noise so the bank can whisper. The noise gets a per-formant makeup
@@ -63,7 +72,7 @@
 // bass F1 against 77 Hz at a soprano F5, an 8:1 energy spread that one
 // constant cannot level.
 //
-// OUT: the bank under the current tilt.
+// OUT: the bank, flat, under the tremulant.
 //
 // AUX (mono): the GLOTTAL SOURCE, ahead of the bank -- the saw crossfaded to
 // noise by HARMONICS, at one neutral makeup instead of the five per-formant
@@ -220,6 +229,17 @@ const float kVowelFofSourceGain = 0.387f;
 // vowel sweep is inaudible next to the width it buys.
 const float kVowelFofStereoMakeup = 2.21f;
 
+// The Vox Humana's controls (see the top of this header). The celeste rank is
+// tuned 2 to 11 cents sharp across MORPH; the tremulant is an organ's wind
+// wobble, 6.4 Hz to the right of the MACRO detent and 4.2 Hz to the left,
+// moving the level down by up to 32% and the pitch by up to 14 cents.
+const float kVowelFofCelesteMinCents = 2.0f;
+const float kVowelFofCelesteSpanCents = 9.0f;
+const float kVowelFofFastTremulantHz = 6.4f;
+const float kVowelFofSlowTremulantHz = 4.2f;
+const float kVowelFofTremulantDepth = 0.32f;
+const float kVowelFofTremulantSemitones = 0.14f;
+
 class VowelFofEngine : public Engine {
  public:
   VowelFofEngine() { }
@@ -244,6 +264,9 @@ class VowelFofEngine : public Engine {
   float svf_lp_[kVowelFofNumFormants];
   float svf_bp_[kVowelFofNumFormants];
   uint32_t noise_state_;
+  // The Vox Humana: the celeste rank and the tremulant's phase.
+  Oscillator celeste_;
+  float tremulant_phase_;
 
   DISALLOW_COPY_AND_ASSIGN(VowelFofEngine);
 };

@@ -1,7 +1,29 @@
 # Vowel FOF
 
 A port of Braids' VFOF: five very narrow state-variable filters excited by a
-band-limited saw, sweeping five vowels across five vocal registers.
+band-limited saw, sweeping five vowels across five vocal registers -- played as a
+**Vox Humana**, the organ stop built to imitate a singer.
+
+## The Vox Humana (screen review, 2026-12)
+
+Five narrow resonances on a buzz sound less like a throat than like an organ's
+reed rank, so the controls now follow that instrument:
+
+- **The register follows the note**, C2 bass to C6 soprano, instead of sitting
+  on MORPH, so a high note is never sung through bass formants.
+- **MORPH is the celeste**: a second rank, tuned 2 to 11 cents sharp, fades in
+  and beats against the first. At zero it is not rendered at all.
+- **TWIST is the tremulant**, off at the detent: an organ's wind wobble in level
+  and a little pitch, slow (4.2 Hz) to the left and fast (6.4 Hz) to the right,
+  deeper towards either end.
+
+HARMONICS (breath) and TIMBRE (vowel) are unchanged, and the formants are voiced
+flat, as on hardware. With MORPH at zero and TWIST at the detent the engine at
+note N is bit-identical to the previous version with MORPH at (N - 36) / 48, so
+`tests/ab.json` still checks it against the module: each case now plays at the
+note whose register is its Braids COLOR. The sections below were written before
+this change: where they mention MORPH as the register or TWIST as a formant tilt,
+they describe controls the engine no longer has.
 
 ## Which knob is which
 

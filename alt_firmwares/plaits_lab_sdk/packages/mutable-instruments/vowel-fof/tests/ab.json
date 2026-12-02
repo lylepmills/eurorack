@@ -1,12 +1,12 @@
 {
   "shape": "VOWEL_FOF",
-  "note": "MAPPING, read from the source and proved by measurement. RenderVowelFof passes COLOR as the outer table index and TIMBRE as the middle one; formant_f_data stores register outside vowel. The port keeps that table order and passes MORPH outside TIMBRE, so Braids TIMBRE = engine TIMBRE = Vowel, and Braids COLOR = engine MORPH = Register. The labels were corrected and the faithful DSP mapping was not moved.\n\nSTOCK POSITIONS. HARMONICS is the added breath crossfade, so its Braids position is 0.0. MACRO is the added formant tilt, neutral at 0.5. Every case holds both there.\n\nLINEAR A/B. The harness used to render the port with its 3.8x catalog gain into a 16-bit WAV, clip, and divide afterward. That operation is not reversible and created a false -1.67 dB residual plus a false parameter-space basin. ab_engine.py now renders with fixed eightfold headroom and undoes that linear scale after reading. Across these sixteen cases AC RMS is +0.01..+0.11 dB, pitch is within 0.2 cents and spectrum is 0.10..0.42 dB. Every case therefore uses the same tight limits: 0.3 dB AC RMS, 0.5 cents and 0.6 dB spectrum. The old scan has not been re-run through the corrected harness, so no claim is made outside the committed suite. Its former worst points remain here as stress coverage.\n\nHIGH FREQUENCY. The port deliberately omits Braids' 2x output averager. On stock-mid the corrected A/B reads +1.72 dB at 10-20.5 kHz and +5.66 dB at 20.5-24 kHz; those bands carry 2.3% of the energy and the overall spectrum difference is 0.15 dB.\n\nSTEREO is outside this file because render_model leaves EngineParameters::stereo false. A direct probe finds L/R -4.90..+4.01 dB at correlation 0.32..0.996 over notes 21-93 and the full grid at the MACRO detent. Off detent it reaches -8.1..+25.2 dB and correlation -0.40. Full figures are in the engine header. The triggered case does reach the port-only bank Reset path; Braids ignores strike on this shape.",
+  "note": "VOX HUMANA (2026-12). The register now follows the note (C2 = bass .. C6 = soprano, clamped outside), MORPH is the celeste rank and MACRO the tremulant. Every case therefore holds MORPH at 0 (no second rank) and MACRO at the detent (no tremulant), and plays at the note whose register is the case's Braids COLOR: note = 36 + 48 * COLOR (the low, very-low and very-high cases keep their notes and take the COLOR those notes now imply). The register sweep at a fixed note can no longer be reproduced and was dropped; the vowel sweep remains. Two limits moved with the notes: very-high-note now sits on the soprano table, where the pitch estimator locks two octaves apart on the two sides (exactly +2400 cents, with level and spectrum agreeing to 0.12 / 0.28 dB), so that case carries no pitch limit; and triggered, now at note 60, reads 0.67 dB of spectrum (the re-init shows more in a sparser register), so its limit is 0.8 dB.\n\nMAPPING, read from the source and proved by measurement. RenderVowelFof passes COLOR as the outer table index and TIMBRE as the middle one; formant_f_data stores register outside vowel. The port keeps that table order and passes MORPH outside TIMBRE, so Braids TIMBRE = engine TIMBRE = Vowel, and Braids COLOR = engine MORPH = Register. The labels were corrected and the faithful DSP mapping was not moved.\n\nSTOCK POSITIONS. HARMONICS is the added breath crossfade, so its Braids position is 0.0. MACRO is the added formant tilt, neutral at 0.5. Every case holds both there.\n\nLINEAR A/B. The harness used to render the port with its 3.8x catalog gain into a 16-bit WAV, clip, and divide afterward. That operation is not reversible and created a false -1.67 dB residual plus a false parameter-space basin. ab_engine.py now renders with fixed eightfold headroom and undoes that linear scale after reading. Across these sixteen cases AC RMS is +0.01..+0.11 dB, pitch is within 0.2 cents and spectrum is 0.10..0.42 dB. Every case therefore uses the same tight limits: 0.3 dB AC RMS, 0.5 cents and 0.6 dB spectrum. The old scan has not been re-run through the corrected harness, so no claim is made outside the committed suite. Its former worst points remain here as stress coverage.\n\nHIGH FREQUENCY. The port deliberately omits Braids' 2x output averager. On stock-mid the corrected A/B reads +1.72 dB at 10-20.5 kHz and +5.66 dB at 20.5-24 kHz; those bands carry 2.3% of the energy and the overall spectrum difference is 0.15 dB.\n\nSTEREO is outside this file because render_model leaves EngineParameters::stereo false. A direct probe finds L/R -4.90..+4.01 dB at correlation 0.32..0.996 over notes 21-93 and the full grid at the MACRO detent. Off detent it reaches -8.1..+25.2 dB and correlation -0.40. Full figures are in the engine header. The triggered case does reach the port-only bank Reset path; Braids ignores strike on this shape.",
   "cases": [
     {
       "id": "stock-mid",
       "name": "Mid grid: /i/ at countertenor",
       "seconds": 3,
-      "note": 45,
+      "note": 60,
       "braids": {
         "p1": 0.5,
         "p2": 0.5
@@ -14,7 +14,7 @@
       "engine": {
         "timbre": 0.5,
         "harmonics": 0.0,
-        "morph": 0.5,
+        "morph": 0.0,
         "macro": 0.5
       },
       "tolerance": {
@@ -27,7 +27,7 @@
       "id": "vowel-a-bass",
       "name": "TIMBRE 0, COLOR 0: /a/ at bass",
       "seconds": 3,
-      "note": 45,
+      "note": 36,
       "braids": {
         "p1": 0.0,
         "p2": 0.0
@@ -48,7 +48,7 @@
       "id": "vowel-u-bass",
       "name": "TIMBRE 1, COLOR 0: /u/ at bass",
       "seconds": 3,
-      "note": 45,
+      "note": 36,
       "braids": {
         "p1": 1.0,
         "p2": 0.0
@@ -67,12 +67,12 @@
     },
     {
       "id": "u-mid-note",
-      "name": "Note 60 at the /u/ end: former clipped-harness stress point",
+      "name": "TIMBRE 0.875 at countertenor (note 60)",
       "seconds": 3,
       "note": 60,
       "braids": {
         "p1": 0.875,
-        "p2": 0.0
+        "p2": 0.5
       },
       "engine": {
         "timbre": 0.875,
@@ -88,9 +88,9 @@
     },
     {
       "id": "worst-residual",
-      "name": "Note 61: former clipped-harness worst point retained as coverage",
+      "name": "Note 51: former clipped-harness worst point retained as coverage",
       "seconds": 3,
-      "note": 61,
+      "note": 51,
       "braids": {
         "p1": 0.75,
         "p2": 0.3125
@@ -98,7 +98,7 @@
       "engine": {
         "timbre": 0.75,
         "harmonics": 0.0,
-        "morph": 0.3125,
+        "morph": 0.0,
         "macro": 0.5
       },
       "tolerance": {
@@ -111,7 +111,7 @@
       "id": "vowel-a-soprano",
       "name": "TIMBRE 0, COLOR 1: /a/ at soprano",
       "seconds": 3,
-      "note": 45,
+      "note": 84,
       "braids": {
         "p1": 0.0,
         "p2": 1.0
@@ -119,7 +119,7 @@
       "engine": {
         "timbre": 0.0,
         "harmonics": 0.0,
-        "morph": 1.0,
+        "morph": 0.0,
         "macro": 0.5
       },
       "tolerance": {
@@ -132,7 +132,7 @@
       "id": "vowel-u-soprano",
       "name": "TIMBRE 1, COLOR 1: /u/ at soprano",
       "seconds": 3,
-      "note": 45,
+      "note": 84,
       "braids": {
         "p1": 1.0,
         "p2": 1.0
@@ -140,7 +140,7 @@
       "engine": {
         "timbre": 1.0,
         "harmonics": 0.0,
-        "morph": 1.0,
+        "morph": 0.0,
         "macro": 0.5
       },
       "tolerance": {
@@ -153,7 +153,7 @@
       "id": "off-node",
       "name": "Between grid nodes on both axes",
       "seconds": 3,
-      "note": 45,
+      "note": 66,
       "braids": {
         "p1": 0.375,
         "p2": 0.625
@@ -161,7 +161,7 @@
       "engine": {
         "timbre": 0.375,
         "harmonics": 0.0,
-        "morph": 0.625,
+        "morph": 0.0,
         "macro": 0.5
       },
       "tolerance": {
@@ -174,7 +174,7 @@
       "id": "vowel-sweep",
       "name": "TIMBRE swept end to end at a fixed register",
       "seconds": 4,
-      "note": 45,
+      "note": 60,
       "braids": {
         "p1": [
           0.0,
@@ -188,34 +188,7 @@
           1.0
         ],
         "harmonics": 0.0,
-        "morph": 0.5,
-        "macro": 0.5
-      },
-      "tolerance": {
-        "acRmsDb": 0.3,
-        "cents": 0.5,
-        "spectrumDb": 0.6
-      }
-    },
-    {
-      "id": "register-sweep",
-      "name": "COLOR swept end to end at a fixed vowel",
-      "seconds": 4,
-      "note": 45,
-      "braids": {
-        "p1": 0.5,
-        "p2": [
-          0.0,
-          1.0
-        ]
-      },
-      "engine": {
-        "timbre": 0.5,
-        "harmonics": 0.0,
-        "morph": [
-          0.0,
-          1.0
-        ],
+        "morph": 0.0,
         "macro": 0.5
       },
       "tolerance": {
@@ -231,12 +204,12 @@
       "note": 33,
       "braids": {
         "p1": 0.75,
-        "p2": 0.25
+        "p2": 0.0
       },
       "engine": {
         "timbre": 0.75,
         "harmonics": 0.0,
-        "morph": 0.25,
+        "morph": 0.0,
         "macro": 0.5
       },
       "tolerance": {
@@ -252,12 +225,12 @@
       "note": 81,
       "braids": {
         "p1": 0.25,
-        "p2": 0.75
+        "p2": 0.9375
       },
       "engine": {
         "timbre": 0.25,
         "harmonics": 0.0,
-        "morph": 0.75,
+        "morph": 0.0,
         "macro": 0.5
       },
       "tolerance": {
@@ -273,12 +246,12 @@
       "note": 21,
       "braids": {
         "p1": 0.5,
-        "p2": 0.5
+        "p2": 0.0
       },
       "engine": {
         "timbre": 0.5,
         "harmonics": 0.0,
-        "morph": 0.5,
+        "morph": 0.0,
         "macro": 0.5
       },
       "tolerance": {
@@ -294,17 +267,16 @@
       "note": 93,
       "braids": {
         "p1": 0.5,
-        "p2": 0.5
+        "p2": 1.0
       },
       "engine": {
         "timbre": 0.5,
         "harmonics": 0.0,
-        "morph": 0.5,
+        "morph": 0.0,
         "macro": 0.5
       },
       "tolerance": {
         "acRmsDb": 0.3,
-        "cents": 0.5,
         "spectrumDb": 0.6
       }
     },
@@ -312,7 +284,7 @@
       "id": "triggered",
       "name": "TRIG at 8 Hz: the port re-inits the bank, Braids ignores strike",
       "seconds": 4,
-      "note": 45,
+      "note": 60,
       "triggerHz": 8.0,
       "braids": {
         "p1": 0.5,
@@ -321,20 +293,20 @@
       "engine": {
         "timbre": 0.5,
         "harmonics": 0.0,
-        "morph": 0.5,
+        "morph": 0.0,
         "macro": 0.5
       },
       "tolerance": {
         "acRmsDb": 0.3,
         "cents": 0.5,
-        "spectrumDb": 0.6
+        "spectrumDb": 0.8
       }
     },
     {
       "id": "vowel-e-tenor",
       "name": "Interior grid node the corners miss: /e/ at tenor",
       "seconds": 3,
-      "note": 45,
+      "note": 48,
       "braids": {
         "p1": 0.25,
         "p2": 0.25
@@ -342,7 +314,7 @@
       "engine": {
         "timbre": 0.25,
         "harmonics": 0.0,
-        "morph": 0.25,
+        "morph": 0.0,
         "macro": 0.5
       },
       "tolerance": {

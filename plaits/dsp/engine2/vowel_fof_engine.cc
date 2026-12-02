@@ -2,7 +2,8 @@
 // Copyright 2026 Lyle Mills.
 // SPDX-License-Identifier: MIT
 //
-// Braids' VFOF: a bank of five narrow SVFs excited by a band-limited saw.
+// Braids' VFOF: a bank of five narrow SVFs excited by a band-limited saw,
+// played as a Vox Humana organ stop (see the header).
 
 #include "plaits/dsp/engine2/vowel_fof_engine.h"
 
@@ -82,11 +83,30 @@ inline float RenderFormant(
   return svf_bp[k];
 }
 
+// One rank's saw for the block. Out of line so the two ranks share one copy
+// of the oscillator's render instead of inlining it twice.
+__attribute__((noinline)) void RenderRank(
+    Oscillator* oscillator,
+    float frequency,
+    const EngineParameters& parameters,
+    float* out,
+    size_t size) {
+#if PLAITS_BUILD_FREQUENCY_OFFSET_FM
+  oscillator->RenderLinearFm<OSCILLATOR_SHAPE_SAW>(
+      frequency, 0.0f, parameters.frequency_offset, out, size);
+#else
+  (void) parameters;
+  oscillator->Render<OSCILLATOR_SHAPE_SAW>(frequency, 0.0f, out, size);
+#endif
+}
+
 }  // namespace
 
 void VowelFofEngine::Init(BufferAllocator* allocator) {
   (void) allocator;
   excitation_.Init();
+  celeste_.Init();
+  tremulant_phase_ = 0.0f;
   Reset();
 }
 
@@ -110,12 +130,40 @@ void VowelFofEngine::Render(
     Reset();
   }
 
-  const float frequency = NoteToFrequency(parameters.note);
+  // THE REGISTER FOLLOWS THE NOTE: C2 (36) is the bass table, C6 (84) the
+  // soprano, so a high note is never sung through bass formants.
+  float voice_register = (parameters.note - 36.0f) * (1.0f / 48.0f);
+  CONSTRAIN(voice_register, 0.0f, 1.0f);
 
-  // MACRO restores the formant amplitudes Braids leaves flat. At the detent
-  // the tilt is zero and every formant is voiced at unity, exactly as the
-  // amplitudes[0] read does on hardware.
-  const float tilt = ApplyMacro(0.0f, -0.5f, 1.0f, parameters.macro);
+  // MACRO is the TREMULANT, off at the detent: a wind-pressure wobble in
+  // level and a little pitch at a fixed rate -- slow to the left of noon,
+  // fast to the right, deeper towards either end.
+  const float tremulant_depth = parameters.macro < 0.5f
+      ? 1.0f - 2.0f * parameters.macro
+      : 2.0f * parameters.macro - 1.0f;
+  float tremulant_ratio = 1.0f;
+  float tremulant_gain = 1.0f;
+  if (tremulant_depth > 0.0f) {
+    const float rate = parameters.macro < 0.5f
+        ? kVowelFofSlowTremulantHz : kVowelFofFastTremulantHz;
+    tremulant_phase_ += rate * static_cast<float>(size) / kSampleRate;
+    if (tremulant_phase_ >= 1.0f) {
+      tremulant_phase_ -= 1.0f;
+    }
+    const float s = Sine(tremulant_phase_);
+    tremulant_ratio = SemitonesToRatio(
+        kVowelFofTremulantSemitones * tremulant_depth * s);
+    tremulant_gain = 1.0f -
+        kVowelFofTremulantDepth * tremulant_depth * (0.5f + 0.5f * s);
+  }
+  const float frequency = NoteToFrequency(parameters.note) * tremulant_ratio;
+
+  // MORPH is the CELESTE: a second rank tuned sharp fades in over the first
+  // half of the knob, and the beating between the ranks quickens across the
+  // whole of it. Both ranks share the bank and the tremulant. At zero the
+  // second rank is not rendered.
+  float celeste = 2.0f * parameters.morph;
+  CONSTRAIN(celeste, 0.0f, 1.0f);
 
   const bool stereo = PLAITS_STEREO_VOWEL_FOF && parameters.stereo;
 
@@ -126,10 +174,10 @@ void VowelFofEngine::Render(
   float noise_makeup[kVowelFofNumFormants];
 
   for (int i = 0; i < kVowelFofNumFormants; ++i) {
-    // MORPH is the REGISTER (the tables' outer index) and TIMBRE the VOWEL,
-    // exactly as `parameter_[1]` / `parameter_[0]` read them in Braids.
+    // The register (the tables' outer index) and TIMBRE the VOWEL, in the
+    // order `parameter_[1]` / `parameter_[0]` read them in Braids.
     const float note = InterpolateFormant(
-        kVowelFofFrequency, parameters.morph, parameters.timbre, i) *
+        kVowelFofFrequency, voice_register, parameters.timbre, i) *
         (1.0f / 128.0f);
     const float formant_frequency = NoteToFrequency(note);
     // Chamberlin f = 2 sin(pi fc / fs); Sine(x) is sin(2 pi x), so the
@@ -138,12 +186,12 @@ void VowelFofEngine::Render(
     CONSTRAIN(coefficient, 0.0f, 1.0f);
     f[i] = coefficient;
 
-    const float raw = InterpolateFormant(
-        kVowelFofAmplitude, parameters.morph, parameters.timbre, i) *
+    raw_amplitude[i] = InterpolateFormant(
+        kVowelFofAmplitude, voice_register, parameters.timbre, i) *
         (1.0f / 16384.0f);
-    raw_amplitude[i] = raw;
-    // Linear interpolation between flat (Braids) and the table's own balance.
-    amplitude[i] = 1.0f + (raw - 1.0f) * tilt;
+    // Every formant voiced at unity, as the amplitudes[0] read does on
+    // hardware; the tremulant swells and sinks them together.
+    amplitude[i] = tremulant_gain;
 
     // A Q = 64 bandpass has bandwidth fc/64, so noise through a high formant
     // carries far more energy than through a low one. Level it by 1/sqrt(f).
@@ -153,15 +201,13 @@ void VowelFofEngine::Render(
   const float breath = parameters.harmonics;
 
   // The stereo AUX weighting is the table's own balance REVERSED, at full
-  // strength, and it does NOT depend on MACRO. That independence is the whole
-  // point: `tilt` is exactly 0.0f at the detent (ApplyMacro returns `stock +
-  // (max - stock) * (amount - 1)` with amount exactly 1 there), so an earlier
-  // revision that scaled the reversal by `tilt` made L and R bit-identical in
-  // the state the voice ships in -- a stereo engine that was mono by default.
-  // OUT is untouched by any of this, so switching aux mode never changes it.
+  // strength, against OUT's flat one. (An earlier revision scaled the reversal
+  // by a formant tilt that was zero at the detent, which made L and R
+  // bit-identical in the state the voice ships in.) OUT is untouched by any of
+  // this, so switching aux mode never changes it.
   if (stereo) {
     for (int i = 0; i < kVowelFofNumFormants; ++i) {
-      amplitude_aux[i] = kVowelFofStereoMakeup *
+      amplitude_aux[i] = kVowelFofStereoMakeup * tremulant_gain *
           raw_amplitude[kVowelFofNumFormants - 1 - i];
     }
   }
@@ -184,13 +230,26 @@ void VowelFofEngine::Render(
   // once per sample rather than once per block: 77% of the CPU budget against
   // 72%. The five-filter bank is the rest and is irreducible.
   float excitation[kMaxBlockSize];
-#if PLAITS_BUILD_FREQUENCY_OFFSET_FM
-  excitation_.RenderLinearFm<OSCILLATOR_SHAPE_SAW>(
-      frequency, 0.0f, parameters.frequency_offset, excitation, size);
-#else
-  excitation_.Render<OSCILLATOR_SHAPE_SAW>(
-      frequency, 0.0f, excitation, size);
-#endif
+  RenderRank(&excitation_, frequency, parameters, excitation, size);
+
+  // The celeste rank, mixed into the exciter in place. Braids' unipolar saw
+  // is 0.5 * (x + 1); the two ranks' unipolar saws are summed in power, so
+  // the AC part goes into `excitation` (keeping mono AUX DC-free) and the DC
+  // the bank sees -- 0.5 alone, a little more with the second rank -- into
+  // `saw_dc`. With MORPH at zero this is the stock exciter exactly.
+  float saw_dc = kVowelFofExcitationScale;
+  if (celeste > 0.0f) {
+    const float celeste_frequency = frequency * SemitonesToRatio(
+        (kVowelFofCelesteMinCents + kVowelFofCelesteSpanCents *
+            parameters.morph) * 0.01f);
+    float second[kMaxBlockSize];
+    RenderRank(&celeste_, celeste_frequency, parameters, second, size);
+    const float norm = 1.0f / Sqrt(1.0f + celeste * celeste);
+    for (size_t i = 0; i < size; ++i) {
+      excitation[i] = (excitation[i] + celeste * second[i]) * norm;
+    }
+    saw_dc = kVowelFofExcitationScale * (1.0f + celeste) * norm;
+  }
 
   // The two aux modes get their OWN sample loop rather than sharing one with a
   // branch inside it. The branch would sit in the FIVE-iteration formant loop,
@@ -203,7 +262,7 @@ void VowelFofEngine::Render(
     for (size_t i = 0; i < size; ++i) {
       // Braids' unipolar 0..1 saw. Plaits' Oscillator builds the same 0..1 saw
       // and emits `2 * this_sample - 1`, so this undoes exactly that.
-      const float saw = kVowelFofExcitationScale * (excitation[i] + 1.0f);
+      const float saw = kVowelFofExcitationScale * excitation[i] + saw_dc;
 
       noise_state_ = noise_state_ * 1664525u + 1013904223u;
       const float noise = static_cast<float>(noise_state_ >> 9) * \
@@ -229,7 +288,7 @@ void VowelFofEngine::Render(
       // load-bearing (it is what parks the lowpass state in its clipping
       // region).
       const float source = excitation[i] * kVowelFofExcitationScale;
-      const float saw = source + kVowelFofExcitationScale;
+      const float saw = source + saw_dc;
 
       noise_state_ = noise_state_ * 1664525u + 1013904223u;
       const float noise = static_cast<float>(noise_state_ >> 9) * \
