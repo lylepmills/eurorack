@@ -2714,14 +2714,14 @@
         "Mono: the two noise-ring-modulated partials alone, without the direct tone or the harmonics sum. Stereo: a second, independently-filtered noise realization for the right channel, sharing the same tonal partials as the left."
       ],
       "version": "1.0.0",
-      "digest": "sha256:1f9af0fd33d1628c31576d0a4643624901210020fe21519c0c8ac9aa4094ff48",
-      "documentationDigest": "sha256:6cc152d8d4474949df039e6fa49429cdfafb75e617cf6a4d7b2d17957843edfd",
+      "digest": "sha256:1a52e3575ac01e0a89273a6d6516e567f3afea9eeffdc7314f344a0ce14ee5ee",
+      "documentationDigest": "sha256:d3bfd0e3cec4f071f0d290ee8ff30717f42fb79442ef333176565c6973bb9678",
       "manual": {
         "controls": {
           "harmonics": "The noise's cutoff, the six-partial harmonics level, and a two-voice noise crossfade, coupled as the module does.",
           "timbre": "Blends between the module's two decay tables; past about 98% the drum drones and never loses energy.",
           "morph": "Scales the six fixed partial ratios together, from unison at 0 through the module's own voicing at noon to double at 1.",
-          "macro": "How much faster high partials decay than low: uniform toward 0, the module's own spread at noon, exaggerated toward 1."
+          "macro": "How much faster high partials decay: all as long as the longest at 0, the module's spread at noon, far faster at 1."
         },
         "trigger": "Strikes or re-strikes the six-partial drum."
       },
@@ -2785,9 +2785,9 @@
         "noise"
       ],
       "controls": [
-        "Snap",
+        "Decay",
         "Tone",
-        "Snap balance",
+        "Snap",
         "Spread"
       ],
       "outputs": [
@@ -2795,13 +2795,13 @@
         "Mono: the snap resonator alone. Stereo: the snare minus that side signal on the right."
       ],
       "version": "1.0.0",
-      "digest": "sha256:18eea9422e4854d4c4d07a949c53bf64eb38bec5715291dd2a9abad5089be003",
-      "documentationDigest": "sha256:b30714432f0a4ff6539dae44353dbba939871713373164bbb55bca483ca8857e",
+      "digest": "sha256:37eea636b1f2b58b1faf96118e069355dba0f1c934ead046f55e3232e59ce46c",
+      "documentationDigest": "sha256:d9188bdd5b0d4501a76e471b2956329b097828fec745507b5f4864f98a6e9898",
       "manual": {
         "controls": {
-          "harmonics": "The noise burst's peak level, and past noon, how long both the snap and the tone ring.",
+          "harmonics": "How long both the snap and the tone ring: the module's own ring at 0, its longest at 1.",
           "timbre": "Balances the two tonal resonators, which sound at the note itself and an octave above it.",
-          "morph": "Crossfades the tonal sum against the snap resonator. Centered is the module's own unweighted sum.",
+          "morph": "Snap: fades in, then rises to its loudest by noon under the full tone; past noon the tone fades to snap alone.",
           "macro": "Widens the interval between the two tonal resonators: unison at 0, the module's octave at noon, two at 1."
         },
         "trigger": "Strikes or re-strikes the self-enveloped snare."
