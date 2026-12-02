@@ -230,10 +230,12 @@ void SnareEngine::Render(
     // parameter_[1] is a true int16 in Braids -- floor it here so every
     // downstream comparison/arithmetic below matches Braids' integer
     // domain exactly, not just approximately.
-    const float color_q15 = floorf(parameters.harmonics * 32767.0f);
-    if (color_q15 >= kSnareColorDecayThreshold) {
-      decay += color_q15 - kSnareColorDecayThreshold;   // :2401
-    }
+    // HARMONICS is Decay alone: its whole travel is COLOR's old top half
+    // (:2401), the decay stretch; COLOR's bottom half, the snap level, is
+    // MORPH's (below). See THE FOURTH MACRO in the header.
+    const float color_q15 = kSnareColorDecayThreshold + floorf(
+        parameters.harmonics * (32767.0f - kSnareColorDecayThreshold));
+    decay += color_q15 - kSnareColorDecayThreshold;   // :2401
     if (decay > kSnareDecayMax) {
       decay = kSnareDecayMax;   // :2402-2404
     }
@@ -265,9 +267,15 @@ void SnareEngine::Render(
     pulse1.Trigger(kSnarePulse1DelayTicks, kSnarePulse1Level);   // :2410
     pulse2.Trigger(kSnarePulse2DelayTicks, kSnarePulse2Level);   // :2411
 
-    float snappy = color_q15;
-    if (snappy > kSnareSnappyCeiling) {
-      snappy = kSnareSnappyCeiling;   // :2413-2415
+    // MORPH is Snap: up to noon the burst level (:2413-2416) rises from
+    // Braids' quietest to its loudest, after the output fade-in below; past
+    // noon it stays at the loudest while the tone fades out.
+    float snappy = kSnareSnappyCeiling;   // :2413-2415
+    {
+      const float u = parameters.morph >= 0.5f ? 1.0f : parameters.morph * 2.0f;
+      float v = (u - kSnareSnapFadeIn) / (1.0f - kSnareSnapFadeIn);
+      CONSTRAIN(v, 0.0f, 1.0f);
+      snappy = kSnareSnappyCeiling * v * v;
     }
     pulse3.Trigger(kSnarePulse3DelayTicks,
         kSnarePulse3LevelBase + snappy * kSnarePulse3LevelSlope);   // :2416
@@ -281,13 +289,16 @@ void SnareEngine::Render(
   const float target_gain1 = kSnareBalanceBase +
       parameters.timbre * kSnareBalanceSpan;
 
-  // MORPH: Snap balance (header THE FOURTH MACRO) -- kick_engine.cc's own
-  // crossfade shape.
+  // MORPH: Snap (header THE FOURTH MACRO). Past noon the tone fades out
+  // under the snap, kick_engine.cc's own crossfade shape.
   float target_tone_mix_gain = 2.0f * (1.0f - parameters.morph);
   if (target_tone_mix_gain > 1.0f) {
     target_tone_mix_gain = 1.0f;
   }
-  float target_noise_mix_gain = 2.0f * parameters.morph;
+  // The snap fades in over the first kSnareSnapFadeIn of the way to noon,
+  // then the burst level (strike-time, above) carries it the rest.
+  float target_noise_mix_gain =
+      parameters.morph * 2.0f / kSnareSnapFadeIn;
   if (target_noise_mix_gain > 1.0f) {
     target_noise_mix_gain = 1.0f;
   }

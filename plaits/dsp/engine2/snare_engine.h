@@ -150,26 +150,32 @@
 // unpatched TRIGGER input fires exactly one hit on load and stays silent
 // after, rather than free-running.
 //
-// THE FOURTH MACRO. Braids' two knobs map straight across --
-// Braids-TIMBRE-to-Plaits-TIMBRE, Braids-COLOR-to-Plaits-HARMONICS -- the
-// same convention fold_engine.h and kick_engine.h both use. MORPH and MACRO
-// are this port's own additions, chosen to extend exactly what SNAR does
-// that analog-snare cannot (LINEAGE, above) rather than duplicate
-// analog-snare's own MORPH=decay / HARMONICS=snappy axes:
+// THE FOURTH MACRO. Braids-TIMBRE maps straight across to Plaits-TIMBRE.
+// Braids' COLOR does two jobs on one knob (PARAMETER MAPPING (a) and (b)),
+// and this port pulls them apart (Palette screen review, 2026-12-01):
 //
-//   MORPH   Snap balance   Crossfades the tonal sum (both resonators, at
-//                          their TIMBRE-set balance) against the snap
-//                          resonator, kick_engine.h's own MORPH idiom: 0.5
-//                          leaves both at Braids' native unweighted sum (the
-//                          module exactly, since Braids adds the snap
-//                          resonator's output into the mix with no gain or
-//                          dry-mix term of its own), 0 fades the snap out
-//                          entirely (a pure two-partial tone Braids cannot
-//                          isolate on its own), 1 fades the tone out,
-//                          leaving only the snap component -- which AUX
-//                          already exposes on its own (below), so this is a
-//                          second way to reach the same material through
-//                          OUT alone when AUX is not patched.
+//   HARMONICS Decay        COLOR's top half alone, (b)/(c): the strike-time
+//                          decay stretch, over the knob's whole travel. 0 is
+//                          COLOR at noon (no stretch: the module's own
+//                          default ring), 1 is COLOR at full. It cannot go
+//                          shorter than the module does.
+//   MORPH   Snap           COLOR's bottom half, (a), folded together with
+//                          the old Snap balance (a tone-against-snap
+//                          crossfade on the output, kick_engine.h's MORPH
+//                          idiom), because the two set the same thing: the
+//                          snap's level against the tone. One path through
+//                          every snap-to-tone ratio the two reached: from 0
+//                          the snap fades in at Braids' quietest burst
+//                          (kSnareSnapFadeIn), the burst then rises to
+//                          Braids' loudest by noon under the full tone, and
+//                          past noon the tone fades out under the loudest
+//                          snap, to snap alone at 1. Only combinations that
+//                          differed in overall loudness are lost. The
+//                          module's own settings sit on that path: COLOR c
+//                          is HARMONICS max(0, (c - 0.5) / 0.5), and MORPH
+//                          (f + (1 - f) * sqrt(min(c, 0.4375) / 0.4375)) / 2
+//                          with f = kSnareSnapFadeIn (noon for c >= 0.4375).
+//                          tests/ab.json uses exactly this mapping.
 //   MACRO   Spread          Scales the two tonal resonators' FIXED +12/+24
 //                          semitone source offsets around Braids' own
 //                          hardwired 1x (:2420-2421): 0.5 reproduces the
@@ -363,8 +369,13 @@ const float kSnareBalanceSpan = 16383.5f / 32768.0f;   // TIMBRE(Q15) >> 1,
 const float kSnareDryMix = 1.0f / 16.0f;
 
 // THE FOURTH MACRO (header prose above). Spread's range around Braids'
-// own 1x; Snap balance reuses kick_engine.h's own 0..2 crossfade shape.
+// own 1x.
 const float kSnareMaxPartialSpread = 2.0f;
+
+// MORPH's Snap (THE FOURTH MACRO): the share of the way to noon over which
+// the snap fades in at the quietest burst before the burst level rises.
+// Chosen to taste.
+const float kSnareSnapFadeIn = 0.15f;
 
 // Stereo mid/side spread (kick_engine.h's own idiom for this "AUX is a
 // component of OUT" relationship, LINEAGE above).
