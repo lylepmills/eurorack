@@ -1804,7 +1804,7 @@
       "author": "Lyle Mills",
       "origin": "Rubato Lab",
       "family": "Coupled",
-      "description": "Seven mean-field phase oscillators disperse, synchronize, and split into antipodal clusters.",
+      "description": "Seven detuned band-limited voices pull into sync, a supersaw that finds itself, and can split into two, three or four clusters that step the register up.",
       "tags": [
         "experimental",
         "kuramoto",
@@ -1812,26 +1812,26 @@
         "synchronization"
       ],
       "controls": [
-        "Frequency spread",
+        "Spread",
         "Coupling",
         "Cluster order",
-        "Temperature"
+        "Wave"
       ],
       "outputs": [
-        "Mono: first circular moment. Stereo: left spread of the seven oscillators.",
-        "Mono: second circular moment. Stereo: right spread of the seven oscillators."
+        "Mono: the flock. Stereo: left spread of the seven voices.",
+        "Mono: the same seven phases as sines. Stereo: right spread of the seven voices."
       ],
       "version": "1.0.0",
-      "digest": "sha256:e4a5cd0df63e7115988247b73636b1ee28009baa12025e168080964cd94e481b",
-      "documentationDigest": "sha256:0dc3ffedef73417e49c1753ea5dcd00b4ea219edd47f78c354bb130bc8e359c9",
+      "digest": "sha256:f70373d8590c1795ccc2c4bb393caa6666752875e81ee6dd78f063bee42073f0",
+      "documentationDigest": "sha256:2587ae357da57c057bee060dd602265a22a8b7f2cf84e30c3499393f8a4250c7",
       "manual": {
         "controls": {
-          "harmonics": "Spreads the seven oscillators' natural frequencies.",
-          "timbre": "Raises mean-field coupling from dispersion toward synchronization.",
-          "morph": "Moves attraction from a single cluster toward antipodal two-cluster order.",
-          "macro": "Jostles every oscillator at random: off at zero, a shimmer around a steady pitch at noon, rough beating higher up, and the flock dissolving at the top."
+          "harmonics": "Detunes the seven voices up to 0.7 semitones at the outermost, from one unison wave to a supersaw chorus, with a little drift that grows with the spread.",
+          "timbre": "Couples the voices: from a free chorus, through capturing them one or two at a time nearest the centre first, to one locked and focused wave.",
+          "morph": "Sets the cluster order: one group, then two, three or four evenly spaced, which steps the register up an octave, a twelfth and two octaves.",
+          "macro": "Shapes every voice: triangle at zero, saw at noon, square at the top."
         },
-        "trigger": "Scatters the oscillator phases."
+        "trigger": "Resets the voices to their starting phases, so the flock gathers again."
       },
       "implementation": {
         "className": "PhaseFlockEngine"
@@ -3817,7 +3817,7 @@
       "author": "Dylan Bolink",
       "origin": "Community",
       "family": "Drums",
-      "description": "808-style clap, noise gated a few milliseconds at a time into a wide band with a steep bottom, and a longer tail for the room. Four hands become seven that disagree; unpatched, an audience.",
+      "description": "808-style clap, noise gated a few milliseconds at a time into a wide band with a steep bottom, and a longer tail for the room. Loosened, several people clap not quite together; unpatched, an audience.",
       "tags": [
         "community",
         "drum",
@@ -3831,7 +3831,7 @@
         "Hands",
         "Tone",
         "Room",
-        "Spacing"
+        "Tight / loose"
       ],
       "outputs": [
         "Mono: hands and room. Stereo: left clap with independently placed hands and noise.",
@@ -3841,14 +3841,14 @@
         "color": "#009a98"
       },
       "version": "1.0.0",
-      "digest": "sha256:db203ef1a9f0c192f6baac3d49c104e16d272c75e48ae4f35384f7591a21878e",
-      "documentationDigest": "sha256:08dcb3bdd157a2e14627de3337bbe4f4895986b207af3b35b7bfb95e9c59df60",
+      "digest": "sha256:bfc60b38916aa540fdfa949722605dfe9195ea618dad62bac3697fb0214e8b87",
+      "documentationDigest": "sha256:aae77e628b1d9fa3ce59fc047200bb3c1deee8d224837662ed0dc7adb805c393",
       "manual": {
         "controls": {
-          "harmonics": "Sets the hands in a triggered clap from one through seven. Past noon, their timing and level begin to disagree. With TRIG unpatched, this becomes the audience density instead.",
+          "harmonics": "Sets the hands in a triggered clap from one through seven. With TRIG unpatched, this becomes the audience density instead.",
           "timbre": "Sets the width of the noise band around a fixed center, from narrow and hollow through the original width at noon to open and crisp.",
           "morph": "Sets the room tail behind the hands, from 8 ms to 1.2 seconds, with the original 32 ms at noon.",
-          "macro": "Sets the interval between hands from 4 ms to 35 ms, with the 808's 10 ms at noon. In the unpatched single-hand audience mode, it has no audible effect."
+          "macro": "Below noon, tightens the hands from the 808's 10 ms down to 4 ms apart. Above noon, loosens them: uneven gaps, each hand its own level, length and place."
         },
         "trigger": "With TRIG patched, each rising edge fires the selected multi-hand clap. Unpatched, the engine becomes a free-running audience of single claps."
       },
