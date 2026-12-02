@@ -3275,7 +3275,7 @@
       "author": "Emilie Gillet",
       "origin": "Mutable Instruments",
       "family": "Vocal",
-      "description": "Five very narrow filters sweeping five vowels across five vocal registers, with the formant balance Braids leaves flat. The ancestor of Speech's naive mode, on the same vowel and register grid, carried here at finer resolution.",
+      "description": "Braids' five very narrow vowel filters played as a Vox Humana organ stop: the register follows the note, with a sharp-tuned celeste rank and a tremulant.",
       "tags": [
         "braids",
         "formant",
@@ -3285,8 +3285,8 @@
       "controls": [
         "Brightness",
         "Vowel",
-        "Register",
-        "Formant tilt"
+        "Celeste",
+        "Tremulant"
       ],
       "outputs": [
         "Formant bank.",
@@ -3391,7 +3391,7 @@
       "author": "Tim Churches",
       "origin": "Community",
       "family": "Digital",
-      "description": "Four integer expressions read as audio, pitch-tracked and with an openable mask width. From Tim Churches' Bees-in-the-Trees firmware for Braids.",
+      "description": "Sixteen integer expressions read as audio, crossfaded bit by bit, pitch-tracked and with an openable mask width. Tim Churches' four from his Bees-in-the-Trees Braids firmware, then twelve classic one-liners.",
       "tags": [
         "braids",
         "bees-in-the-trees",
@@ -4452,21 +4452,21 @@
     },
     "gendy": {
       "controls": {
-        "harmonics": "Changes the stochastic waveform from three to nine breakpoints.",
+        "harmonics": "Changes the waveform from three to nine breakpoints, adding or removing one at a time and keeping its shape.",
         "timbre": "Changes the depth of the breakpoint amplitude random walk.",
         "morph": "Changes the depth of the segment-duration random walk.",
-        "macro": "Moves interpolation from stepped through linear to smooth."
+        "macro": "Moves interpolation from stepped through straight to a spline through every breakpoint, then broad curves."
       },
       "trigger": "Creates a new stochastic breakpoint waveform and restarts its cycle."
     },
     "scanned": {
       "controls": {
-        "harmonics": "Changes excitation width, stiffness, and alternating-mass inharmonicity.",
+        "harmonics": "Morphs the strike from a soft bump through sine, triangle, saw and pulse to noise, landing where the reader starts.",
         "timbre": "Changes mass irregularity and warps the spatial scan path.",
-        "morph": "Moves from damping into increasingly strong nonlinear wavefolding.",
+        "morph": "Shortens the ring over the left half; the right half adds nonlinearity and an increasingly strong wavefold.",
         "macro": "Changes the speed of the slowly evolving physical system."
       },
-      "trigger": "Strikes the virtual system; unpatched TRIG gently drives it continuously."
+      "trigger": "Strikes the string with the hammer; unpatched TRIG bows it continuously in the hammer's shape."
     },
     "pulsar": {
       "controls": {
@@ -4850,7 +4850,7 @@
       "controls": {
         "harmonics": "Lengthens the packet from a rapid 32-symbol burst to Braids' full 1,088-symbol frame.",
         "timbre": "Raises the symbol rate from a slow stutter to a buzzing carrier.",
-        "morph": "Shapes the symbol transitions from hard steps to smooth glides.",
+        "morph": "Shapes the symbol transitions from hard steps to glides lasting up to a whole symbol, where the phase wanders.",
         "macro": "Sweeps the payload byte around the stock packet contents."
       },
       "trigger": "Restarts the packet from its preamble without resetting the carrier or the byte already in flight."
@@ -4868,8 +4868,8 @@
       "controls": {
         "harmonics": "Tilts the excitation from a dark buzz to a bright breathy hiss.",
         "timbre": "Sweeps the vowel through the five phonemes: /a/, /e/, /i/, /o/, /u/.",
-        "morph": "Steps the vocal register from bass through tenor, countertenor, and alto to soprano.",
-        "macro": "Restores the formant amplitude balance the stock model leaves flat. Centered is flat, exactly as hardware."
+        "morph": "Fades in a second rank tuned sharp, beating against the first, faster toward the top.",
+        "macro": "Adds the organ's tremulant, off at noon: slow to the left, fast to the right, deeper toward either end."
       },
       "trigger": "Re-initializes the filter bank; the model has no internal envelope and otherwise ignores TRIG."
     },
@@ -4893,10 +4893,10 @@
     },
     "bytebeat": {
       "controls": {
-        "harmonics": "Sets the first coefficient inside the expression, which mostly governs its harmonic density.",
-        "timbre": "Sets the second coefficient, which mostly governs how the pattern evolves over time.",
-        "morph": "Selects one of four expressions, from the softest and most tonal to the harshest.",
-        "macro": "Opens the mask from two bits of the expression to twelve, past the stock eight."
+        "harmonics": "Sets the first coefficient in the expression; on the twelve classics, noon holds the original constant.",
+        "timbre": "Sets the second coefficient; on the twelve classics, noon holds the original constant.",
+        "morph": "Sweeps sixteen expressions, Churches' four then twelve classics, crossfading bit by bit between neighbours.",
+        "macro": "Opens the mask from two bits to twelve, past the stock eight; wider masks are lifted back toward the 8-bit level."
       },
       "trigger": "Restarts the stream past the silent opening of the expressions."
     },

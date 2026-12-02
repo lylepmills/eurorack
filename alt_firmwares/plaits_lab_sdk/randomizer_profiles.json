@@ -236,13 +236,7 @@
           "farRate": 0.000004
         }
       },
-      "morph": {
-        "archetype": "stepped-identity",
-        "overrides": {
-          "nearRate": 0.000005,
-          "farRate": 0.000003
-        }
-      }
+      "morph": "balanced"
     },
     "granular-cloud": {
       "status": "tuned",

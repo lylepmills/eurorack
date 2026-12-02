@@ -85,7 +85,7 @@ AUDITED_BRAIDS_CONTROLS = {
     "triple": ["Spread", "Interval", "Waveform", "Shape"],
     "vosim": ["Formant 2", "Formant 1", "Window", "Balance"],
     "vowel": ["Spread", "Shift", "Vowel", "Grain"],
-    "vowel-fof": ["Brightness", "Vowel", "Register", "Formant tilt"],
+    "vowel-fof": ["Brightness", "Vowel", "Celeste", "Tremulant"],
     "wave-paraphonic": ["Chord", "Wave", "Fan", "Spread"],
     "wave-scan": ["Model", "Scan", "Shape", "Snap"],
     "z-filter": ["Model", "Cutoff", "Shape", "Bend"],
@@ -116,8 +116,8 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
     # Natural Speech: WORLD-analysed word banks through an order-18 vocal
     # tract. Metadata audited against the engine 2026-08-29.
     "natural-speech": "sha256:728890057d1922e7f5a64394a062db81eae1dbc0081e0c998f8218b072385899",
-    "gendy": "sha256:045f7174602a8bb3e6beeb8cb8021d1eacfc19b11fc36f7edcedcafb7928a1ca",
-    "scanned": "sha256:c9dd679aca7e01a9ec7ca5edc15bf4c743e727c7859ebe6276c31fe417fb744e",
+    "gendy": "sha256:bdeccbfc44c395b7ab4bb25619735d9a85405a1a7684f07dc411153232eb4165",
+    "scanned": "sha256:1a5502bb909e427b1cdd05154f413c6fee384d82e60465bcf30044b7a0eb516e",
     "pulsar": "sha256:a0315377a7a47b4baaf0d39f6364dcc16a03ee17c515652f1ed298b62db00821",
     "loopback": "sha256:8a911176af0bfe0e293039804e3ca05e2bb1631616edb0fa454c481aeeecbaa0",
     "lockstep": "sha256:00cb95b7c04fd4301fb24d63365f6f1e9856d1a37818edbe3af5a326fcc24a78",
@@ -130,7 +130,7 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
     "phase-flock": "sha256:ded6ef2c36c94eadb1bd37606605cd882114b6b1359574cefa8da34e630423e1",
     "rulefield": "sha256:1463741d326d01c87240f534c4a955986f7252bcb0907ef70a5b07ff8b43c9b0",
     "spectral-spiral": "sha256:16ccf227fdceea2257d2bb262ef4deeeb1ef50313ec6dba150fad36dce72d86c",
-    "bytebeat": "sha256:cdd0f83830b959013dc0b5cebf635def32475b97d3ad36d5ff682db008df4ebf",
+    "bytebeat": "sha256:0c0b4488c8f191460f1b6a64a3ccf3b86816055b94800c3f01dab52a85767ceb",
     "diatonic-chord": "sha256:a371bf948b5dec7234ae430b96e7995f913b1f5881e4a829c23ff75135fca3b2",
     "scale-stack": "sha256:a8a5495c369487f5310590720bc70b625b0cd0e5b021cdfce64f8822b02d8d15",
     "wavetable-chord": "sha256:e7d126301a60ea915c7f0e775b22a250b44fb115c4a4ee4a7b04f6dd6ec8e49e",
