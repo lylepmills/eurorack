@@ -3,7 +3,8 @@
 // Copyright 2026 Lyle Mills.
 // SPDX-License-Identifier: MIT
 //
-// Bees-in-the-Trees' four BYTEBEAT models merged into one slot.
+// Bees-in-the-Trees' four BYTEBEAT models merged into one slot, extended to
+// sixteen expressions (MORPH, a bit-wise crossfade between neighbours).
 //
 // Upstream is Tim Churches' alternative Braids firmware ("Bees-in-the-Trees",
 // timchurches/Mutated-Mutables), which added BYTEBEAT0..3 to Braids as
@@ -50,7 +51,14 @@
 // byte; that 8 is the only arbitrary constant in a bytebeat, so MACRO opens it
 // from 2 bits (a squared-off two-level stream) to 12 (higher bits of the
 // expression leak in, and the stream turns wilder and drops in register).
-// Stock 8 sits exactly at the detent.
+// Stock 8 sits exactly at the detent. Wider than 8 bits, a slow loudness
+// follower lifts the level back toward the 8-bit loudness (see the .cc).
+//
+// MORPH sweeps sixteen expressions: Churches' four first (at MORPH 0, 1/15,
+// 2/15 and 3/15 each is exactly his model), then twelve classics from
+// viznut's 2011 "Collection of oneliner music formulas", credited in the .cc.
+// In each classic two constants become Term A and Term B, with the original
+// held across a small noon detent.
 
 #ifndef PLAITS_DSP_ENGINE2_BYTEBEAT_ENGINE_H_
 #define PLAITS_DSP_ENGINE2_BYTEBEAT_ENGINE_H_
@@ -59,7 +67,6 @@
 
 namespace plaits {
 
-const int kBytebeatNumFormulas = 4;
 
 // t advances at f0 * 256, so the low byte of a term like `t * 3` wraps at a
 // rate locked to the played note. The perceived fundamental of these
@@ -107,6 +114,10 @@ class BytebeatEngine : public Engine {
   float dc_out_;
   float dc_aux_in_;
   float dc_aux_out_;
+  // The Mask-width make-up's loudness followers and gain.
+  float ms_wide_;
+  float ms_ref_;
+  float makeup_gain_;
 
   DISALLOW_COPY_AND_ASSIGN(BytebeatEngine);
 };

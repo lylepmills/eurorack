@@ -12,6 +12,26 @@ attributions in `LICENSE`.
 The four models differ only in which expression runs, so they fold onto MORPH
 and four Braids models fit in one slot.
 
+## Sixteen expressions (screen review, 2026-12)
+
+MORPH now sweeps sixteen expressions: Churches' four first (at MORPH 0, 1/15,
+2/15 and 3/15 each is exactly his model, with his knob ranges), then twelve
+classics from viznut's 2011 "Collection of oneliner music formulas", credited
+in the source. Between neighbours the sweep is a **bit-wise crossfade**: the
+next expression takes over the masked sample from its top bit down, so the
+coarse shape changes first and every in-between value is still a pure integer
+bytebeat.
+
+In each classic, two of its constants become Term A and Term B. The original
+constant sits at noon, held across a small detent (0.46..0.54 of the knob's
+travel), so it is easy to land on; the rest of the travel is spread over what
+remains.
+
+Wider than 8 bits, most expressions only fill the low bits of the mask and the
+level falls (about 20 dB at 12 bits for some). A slow loudness follower lifts it
+back toward the 8-bit loudness, never by more than the 2^(width-8) the widening
+can have cost, so an expression that does fill the wider mask is left alone.
+
 ## Why it earns a slot
 
 Nothing else in the catalog makes this sound. `chiptune` is a clean pulse/noise

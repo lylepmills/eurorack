@@ -3,7 +3,20 @@
 // Copyright 2026 Lyle Mills.
 // SPDX-License-Identifier: MIT
 //
-// Bees-in-the-Trees' four BYTEBEAT models merged into one slot.
+// Bees-in-the-Trees' four BYTEBEAT models merged into one slot, extended to
+// sixteen expressions with a bit-wise crossfade between neighbours (MORPH).
+//
+//  - A NOON DETENT on Term A and Term B for the twelve classics: the middle
+//    8% of the knob's travel (0.46..0.54) holds the original constant, and
+//    the rest of the travel is spread over what remains, so the original is
+//    easy to land on and nothing outside the detent is lost.
+//  - GAIN MAKE-UP for Mask width: wider than 8 bits, most expressions' values
+//    fill only the low bits of the mask and the level falls (about 20 dB at
+//    12 bits for some). A slow loudness follower compares the wide reading
+//    with the same value read at 8 bits and lifts the level back to the
+//    8-bit loudness, never by more than the bits the widening cost
+//    (2^(width-8)), so an expression that does fill the wider mask is left
+//    alone. Until a mask wider than 8 bits has been heard the gain is 1.
 
 #include "plaits/dsp/engine2/bytebeat_engine.h"
 
@@ -12,6 +25,7 @@
 #include <algorithm>
 
 #include "stmlib/dsp/dsp.h"
+#include "stmlib/dsp/units.h"
 
 namespace plaits {
 
@@ -20,29 +34,100 @@ using namespace stmlib;
 
 namespace {
 
-// The four expressions, transcribed from Tim Churches'
-// DigitalOscillator::RenderBytebeat0..3. The arithmetic is unsigned 32-bit and
-// wraps, exactly as it did on the STM32F1; the only edit is the modulo guard
-// in formula 3, and `& 0xFF` becoming `& mask` so MACRO can open the width.
-inline uint32_t Bytebeat(int formula, uint32_t t, uint32_t p0, uint32_t p1) {
-  switch (formula) {
-    case 0:
-      // "atmospheric, hopeful"
-      return ((t * 3) & (t >> 10))
-          | ((t * p0) & (t >> 10))
-          | ((t * 10) & ((t >> 8) * p1) & 128);
-    case 1:
-      return ((t * p0) & (t >> 4))
-          | ((t * 5) & (t >> 7))
-          | ((t * p1) & (t >> 10));
-    case 2:
-      return ((t >> p0) & t) * (t >> p1);
-    default:
-      // p1 is clamped away from zero by the caller -- upstream allowed 0 here
-      // and divided by it.
-      return ((((((t >> p0) | t) | (t >> p0)) * 10) & ((5 * t) | (t >> 10)))
-          | (t ^ (t % p1)));
+// SIXTEEN EXPRESSIONS. 0-3 are Tim Churches'
+// DigitalOscillator::RenderBytebeat0..3, verbatim. 4-15 are widely reproduced
+// classics from viznut's 2011 countercomplex posts ("Algorithmic symphonies
+// from one line of code"), credited as in viznut's "Collection of oneliner
+// music formulas" (2011-10-18), checked 2026-11-29. In each classic, two of its constants
+// become Term A and Term B, and the knobs' noon gives back the original.
+// The arithmetic is unsigned 32-bit and wraps, as on the STM32F1.
+const int kNumExpressions = 16;
+
+// Out of line: inlined at its four call sites the sixteen-way switch costs
+// about 3 KB of flash, against one call per evaluation.
+__attribute__((noinline)) uint32_t Bytebeat(
+    int e, uint32_t t, uint32_t a, uint32_t b) {
+  switch (e) {
+    case 0:  // royal-paw.com ("atmospheric, hopeful")
+      return ((t * 3) & (t >> 10)) | ((t * a) & (t >> 10))
+          | ((t * 10) & ((t >> 8) * b) & 128);
+    case 1:  // stephth
+      return ((t * a) & (t >> 4)) | ((t * 5) & (t >> 7)) | ((t * b) & (t >> 10));
+    case 2:  // reddit r/bytebeat
+      return ((t >> a) & t) * (t >> b);
+    case 3:  // xifeng.weebly.com; b is 1..127 (upstream divided by zero at 0)
+      return ((((((t >> a) | t) | (t >> a)) * 10) & ((5 * t) | (t >> 10)))
+          | (t ^ (t % b)));
+    case 4:  // viznut
+      return t * (((t >> 12) | (t >> 8)) & (a & (t >> b)));
+    case 5:  // tejeez
+      return (t * ((t >> a) | (t >> b))) >> (t >> 16);
+    case 6:  // visy
+      return t * (((t >> 9) | (t >> 13)) & (a & (t >> b)));
+    case 7:  // tejeez
+      return t * (((t >> 11) & (t >> 8)) & (a & (t >> b)));
+    case 8:  // red-
+      return ((t | ((t >> a) | (t >> 7))) * t) & ((t >> b) | (t >> 9));
+    case 9:  // miiro
+      return ((t * a) & (t >> 7)) | ((t * b) & ((t * 4) >> 10));
+    case 10:  // viznut, xpansive, varjohukka
+      return (((t >> 7) | t | (t >> 6)) * a) + (b * ((t & (t >> 13)) | (t >> 6)));
+    case 11:  // xpansive
+      return ((t * ((t >> 8) | (t >> 9))) & a & (t >> 8))
+          ^ ((t & (t >> b)) | (t >> 6));
+    case 12:  // viznut
+      return ((t * a) & (t >> 7)) | ((t * b) & (t >> 10));
+    case 13:  // krcko
+      return (t & (t >> a)) * ((t >> 4) | (t >> b));
+    case 14:  // blueberry
+      return t * ((((t >> a) ^ ((t >> a) - 1)) ^ 1) % b);
+    default:  // droid; b >= 1, -t wraps as unsigned
+      return ((t >> a) & 1) ? (t >> b) : ((0u - t) >> 4);
   }
+}
+
+// Each expression's two terms. Churches' four keep his linear knob ranges
+// (truncating, as upstream); the classics map the knob through their original
+// constant at noon, and every shift stays below 32.
+struct TermRange { uint8_t lo, mid, hi; bool linear; };
+struct ExpressionTerms { TermRange a, b; };
+const ExpressionTerms kTerms[kNumExpressions] = {
+  { { 0, 0, 63, true }, { 0, 0, 15, true } },
+  { { 0, 0, 15, true }, { 0, 0, 15, true } },
+  { { 0, 0, 15, true }, { 0, 0, 15, true } },
+  { { 0, 0, 15, true }, { 1, 0, 127, true } },
+  { { 1, 63, 127, false }, { 1, 4, 8, false } },
+  { { 1, 5, 12, false }, { 1, 8, 14, false } },
+  { { 1, 25, 63, false }, { 1, 6, 10, false } },
+  { { 1, 123, 255, false }, { 1, 3, 8, false } },
+  { { 1, 9, 14, false }, { 1, 11, 14, false } },
+  { { 1, 5, 16, false }, { 1, 3, 16, false } },
+  { { 1, 10, 31, false }, { 1, 4, 15, false } },
+  { { 1, 46, 127, false }, { 1, 13, 16, false } },
+  { { 1, 5, 16, false }, { 1, 3, 16, false } },
+  { { 1, 12, 20, false }, { 1, 8, 16, false } },
+  { { 1, 9, 16, false }, { 1, 13, 31, false } },
+  { { 1, 6, 14, false }, { 1, 5, 12, false } },
+};
+
+// The noon detent: 0.46..0.54 reads as 0.5, the travel either side is
+// stretched to cover the rest. Only for the classics (non-linear terms).
+const float kDetent = 0.04f;
+inline float Detent(float knob) {
+  if (knob < 0.5f - kDetent) return knob / (0.5f - kDetent) * 0.5f;
+  if (knob > 0.5f + kDetent) return 0.5f + (knob - 0.5f - kDetent) / (0.5f - kDetent) * 0.5f;
+  return 0.5f;
+}
+
+inline uint32_t TermValue(const TermRange& r, float knob) {
+  if (!r.linear) knob = Detent(knob);
+  if (r.linear) {
+    return r.lo + static_cast<uint32_t>(knob * static_cast<float>(r.hi - r.lo));
+  }
+  const float v = knob < 0.5f
+      ? r.lo + (r.mid - r.lo) * 2.0f * knob
+      : r.mid + (r.hi - r.mid) * (2.0f * knob - 1.0f);
+  return static_cast<uint32_t>(v + 0.5f);
 }
 
 // Braids read the low byte as a signed 8-bit sample: `(expr & 0xFF) << 8`
@@ -76,6 +161,9 @@ void BytebeatEngine::Reset() {
   dc_out_ = 0.0f;
   dc_aux_in_ = 0.0f;
   dc_aux_out_ = 0.0f;
+  ms_wide_ = 0.0f;
+  ms_ref_ = 0.0f;
+  makeup_gain_ = 1.0f;
 }
 
 void BytebeatEngine::Render(
@@ -95,27 +183,35 @@ void BytebeatEngine::Render(
     aux_t_ = kBytebeatRestartTick;
   }
 
-  int formula = static_cast<int>(parameters.morph * kBytebeatNumFormulas);
-  CONSTRAIN(formula, 0, kBytebeatNumFormulas - 1);
-
-  // Upstream took different bit-widths off the two knobs per formula; those
-  // ranges are what each expression was tuned against, so they are kept.
-  uint32_t p0;
-  uint32_t p1;
-  if (formula == 0) {
-    p0 = static_cast<uint32_t>(parameters.harmonics * 63.0f);
-    p1 = static_cast<uint32_t>(parameters.timbre * 15.0f);
-  } else if (formula == 3) {
-    p0 = static_cast<uint32_t>(parameters.harmonics * 15.0f);
-    // 1..127. Upstream's 0 was a division by zero.
-    p1 = 1u + static_cast<uint32_t>(parameters.timbre * 126.0f);
-  } else {
-    p0 = static_cast<uint32_t>(parameters.harmonics * 15.0f);
-    p1 = static_cast<uint32_t>(parameters.timbre * 15.0f);
-  }
+  // MORPH sweeps the sixteen expressions continuously. Between neighbours it
+  // is a BIT-WISE crossfade, not an audio one: the next expression takes over
+  // the masked sample from its top bit down, one bit at a time, so the coarse
+  // shape changes first and the result is still a pure integer bytebeat.
+  const float position = parameters.morph * static_cast<float>(kNumExpressions - 1);
+  int e0 = static_cast<int>(position);
+  CONSTRAIN(e0, 0, kNumExpressions - 2);
+  const float fraction = position - static_cast<float>(e0);
+  const int e1 = e0 + 1;
+  const uint32_t a0 = TermValue(kTerms[e0].a, parameters.harmonics);
+  const uint32_t b0 = TermValue(kTerms[e0].b, parameters.timbre);
+  const uint32_t a1 = TermValue(kTerms[e1].a, parameters.harmonics);
+  const uint32_t b1 = TermValue(kTerms[e1].b, parameters.timbre);
 
   int width = static_cast<int>(ApplyMacro(8.0f, 2.0f, 12.0f, parameters.macro));
   CONSTRAIN(width, 2, 12);
+  int handed = static_cast<int>(fraction * static_cast<float>(width) + 0.5f);
+  CONSTRAIN(handed, 0, width);
+  const uint32_t span_mask = (1u << width) - 1u;
+  const uint32_t top_mask = handed >= width ? span_mask
+      : (((1u << handed) - 1u) << (width - handed));
+
+  // The make-up's ceiling: the level the widening can have cost.
+  const float max_gain = width > 8 ? static_cast<float>(1u << (width - 8)) : 1.0f;
+  // The follower's target, once a block (a square root per sample would be
+  // wasted on a gain smoothed over ~50 ms). Before the followers have heard
+  // anything, no lift (never a jump).
+  float target = ms_wide_ > 1e-7f ? Sqrt(ms_ref_ / ms_wide_) : 1.0f;
+  CONSTRAIN(target, 1.0f, max_gain);
 
   const float f0 = NoteToFrequency(parameters.note);
   const float tick_increment = f0 * kBytebeatTicksPerCycle;
@@ -154,10 +250,29 @@ void BytebeatEngine::Render(
     }
     }
 
-    const float sample = MaskedSample(
-        Bytebeat(formula, t_, p0, p1), width);
-    const float aux_sample = MaskedSample(
-        Bytebeat(formula, aux_t_, p0, p1), width);
+    const uint32_t v = (Bytebeat(e1, t_, a1, b1) & top_mask)
+        | (Bytebeat(e0, t_, a0, b0) & ~top_mask);
+    const uint32_t aux_v = (Bytebeat(e1, aux_t_, a1, b1) & top_mask)
+        | (Bytebeat(e0, aux_t_, a0, b0) & ~top_mask);
+    float sample = MaskedSample(v, width);
+    float aux_sample = MaskedSample(aux_v, width);
+    // Loudness follower: the mean square of this sample and of the same
+    // value read at 8 bits (the reference loudness), each over ~0.3 s; the
+    // gain is the ratio of their roots, held between 1 and max_gain and
+    // smoothed over ~50 ms so it never pumps. At 8 bits and below max_gain
+    // is 1, so nothing changes there.
+    if (max_gain > 1.0f) {
+      const float r8 = MaskedSample(v, 8);
+      ms_wide_ += (sample * sample - ms_wide_) * 0.00007f;
+      ms_ref_ += (r8 * r8 - ms_ref_) * 0.00007f;
+    }
+    if (makeup_gain_ != 1.0f || target != 1.0f) {
+      makeup_gain_ += (target - makeup_gain_) * 0.0004f;
+      // Land exactly on 1 once back, so an 8-bit mask is untouched again.
+      if (target == 1.0f && makeup_gain_ < 1.0001f) makeup_gain_ = 1.0f;
+      sample *= makeup_gain_;
+      aux_sample *= makeup_gain_;
+    }
 
     dc_out_ = sample - dc_in_ + kBytebeatDcPole * dc_out_;
     dc_in_ = sample;

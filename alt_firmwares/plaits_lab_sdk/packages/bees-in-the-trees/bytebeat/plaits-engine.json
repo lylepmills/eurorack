@@ -9,7 +9,7 @@
   "author": "Tim Churches",
   "origin": "Community",
   "license": "MIT",
-  "description": "Four integer expressions read as audio, pitch-tracked and with an openable mask width. From Tim Churches' Bees-in-the-Trees firmware for Braids.",
+  "description": "Sixteen integer expressions read as audio, crossfaded bit by bit, pitch-tracked and with an openable mask width. Tim Churches' four from his Bees-in-the-Trees Braids firmware, then twelve classic one-liners.",
   "family": "Digital",
   "tags": [
     "braids",
@@ -22,22 +22,22 @@
     {
       "id": "harmonics",
       "label": "Term A",
-      "description": "Sets the first coefficient inside the expression, which mostly governs its harmonic density."
+      "description": "Sets the first coefficient in the expression; on the twelve classics, noon holds the original constant."
     },
     {
       "id": "timbre",
       "label": "Term B",
-      "description": "Sets the second coefficient, which mostly governs how the pattern evolves over time."
+      "description": "Sets the second coefficient; on the twelve classics, noon holds the original constant."
     },
     {
       "id": "morph",
       "label": "Expression",
-      "description": "Selects one of four expressions, from the softest and most tonal to the harshest."
+      "description": "Sweeps sixteen expressions, Churches' four then twelve classics, crossfading bit by bit between neighbours."
     },
     {
       "id": "macro",
       "label": "Mask width",
-      "description": "Opens the mask from two bits of the expression to twelve, past the stock eight."
+      "description": "Opens the mask from two bits to twelve, past the stock eight; wider masks are lifted back toward the 8-bit level."
     }
   ],
   "outputs": {
