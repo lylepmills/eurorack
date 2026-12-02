@@ -31,7 +31,7 @@
     {
       "id": "morph",
       "label": "Shaping",
-      "description": "Shapes the symbol transitions from hard steps to smooth glides."
+      "description": "Shapes the symbol transitions from hard steps to glides lasting up to a whole symbol, where the phase wanders."
     },
     {
       "id": "macro",

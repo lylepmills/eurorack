@@ -8,7 +8,10 @@ Braids has two knobs here and neither is a frame control — parameter_[0] is
 the symbol rate, parameter_[1] the payload byte, and the packet is welded to
 1,088 symbols with its preamble and two sync words at 32, 48 and 64.
 HARMONICS opens the frame and MORPH shapes the symbol transitions; both are
-new, and MORPH at zero is Braids' hard-switched constellation.
+new, and MORPH at zero is Braids' hard-switched constellation. Above zero each
+transition is a one-pole glide lasting `shaping^2.6` symbols, so at full MORPH
+a glide never quite arrives (about 63% of the way by the next symbol) and the
+phase wanders.
 
 **TWIST is Braids' payload knob, quantised the way the module quantises it.**
 The knob is an int16 0..32767, a whole-number one-pole chases it, and the

@@ -21,6 +21,25 @@ using namespace stmlib;
 
 namespace {
 
+// The longest glide, in symbols.
+const float kMaxGlideSymbols = 1.0f;
+
+// log2(x) for x > 0, to about 1e-4 (as in struck_bell_engine.cc): the
+// firmware links no libm powf/logf.
+inline float Log2Approx(float x) {
+  union {
+    float f;
+    uint32_t i;
+  } u;
+  u.f = x;
+  const float exponent = static_cast<float>(
+      static_cast<int32_t>((u.i >> 23) & 0xff) - 127);
+  u.i = (u.i & 0x007fffffu) | 0x3f800000u;
+  const float m = u.f - 1.0f;
+  return exponent + ((((-0.08001883f * m + 0.31549743f) * m - 0.67296550f) *
+      m + 1.43731336f) * m + 0.00009916f);
+}
+
 // Braids' kConstellationI / kConstellationQ, as signs on the radius. The
 // table is four points at +-R in quadrature, so it reduces to sign lookups
 // and no table is carried across.
@@ -142,7 +161,25 @@ void DigitalModulationEngine::Render(
   // MORPH shapes the symbol transitions. At zero the constellation points are
   // hard steps, which is Braids; above it they glide.
   const float shaping = parameters.morph;
-  const float shape_pole = shaping * shaping * 0.9995f;
+  // MORPH is a glide between constellation points lasting up to one symbol
+  // (kMaxGlideSymbols * shaping^2.6 symbols): at 1.0 a glide never quite
+  // arrives (~63% of the way by the next symbol), so the phase wanders. The
+  // power puts the knob's former 0.35 and 0.6 near 67% and 82% of travel.
+  // At zero it is Braids' hard steps exactly (pole 0).
+  // The one-pole's step, 1 - exp(-1 / glide_samples), computed directly: for
+  // long glides the pole sits so near 1 that taking 1 - pole from a table
+  // value would lose most of the step's precision.
+  float shape_step = 1.0f;
+  if (shaping > 0.0f) {
+    const float glide_samples = kMaxGlideSymbols *
+        Exp2Safe(2.6f * Log2Approx(shaping)) / symbol_increment;
+    if (glide_samples > 0.05f) {
+      const float x = 1.0f / glide_samples;
+      shape_step = x < 0.125f
+          ? x * (1.0f - x * (0.5f - x * (1.0f / 6.0f - x * (1.0f / 24.0f))))
+          : 1.0f - Exp2Safe(-1.44269504f * x);
+    }
+  }
 
   const bool stereo = PLAITS_STEREO_DIGITAL_MODULATION && parameters.stereo;
 
@@ -193,8 +230,8 @@ void DigitalModulationEngine::Render(
     const int dibit = data_byte_ & 3;
     const float target_i = kDigitalModulationRadius * ConstellationI(dibit);
     const float target_q = kDigitalModulationRadius * ConstellationQ(dibit);
-    shaped_i_ += (target_i - shaped_i_) * (1.0f - shape_pole);
-    shaped_q_ += (target_q - shaped_q_) * (1.0f - shape_pole);
+    shaped_i_ += (target_i - shaped_i_) * shape_step;
+    shaped_q_ += (target_q - shaped_q_) * shape_step;
 
     const float in_phase = BraidsSine(phase_);
     const float quadrature = BraidsSine(phase_ + 0.25f);
