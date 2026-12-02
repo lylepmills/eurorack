@@ -1,7 +1,7 @@
 [
   {
     "id": "hero",
-    "name": "Snap, as the module's single knob has it",
+    "name": "Decay, the module's own ring through to its longest",
     "durationSeconds": 4,
     "note": 44,
     "triggerHz": 2,
@@ -26,8 +26,8 @@
     }
   },
   {
-    "id": "snap-balance",
-    "name": "Snap balance: tone only through to snap only",
+    "id": "snap",
+    "name": "Snap: tone alone, the snap rising under it, then snap alone",
     "durationSeconds": 3,
     "note": 44,
     "triggerHz": 2,

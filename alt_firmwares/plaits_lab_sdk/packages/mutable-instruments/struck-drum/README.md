@@ -27,10 +27,17 @@ the six-partial harmonics level, and the crossfade between two differently
 ring-modulated noise voices. Unlike bell, COLOR never touches pitch here —
 DRUM's six partial ratios are completely fixed, which is what MORPH's Spread
 spends its axis on instead: scaling all six together, unison at 0, the
-module's own voicing at noon, double at 1. TWIST's Decay spread is copied
-directly from struck-bell's identical control — TIMBRE can only slide every
-partial's decay together, this reshapes how far they diverge from each
-other, from uniform to 4x the module's own spread.
+module's own voicing at noon, double at 1. TWIST's Decay spread is the same
+control as struck-bell's — TIMBRE can only slide every partial's decay
+together, this reshapes how far they diverge from each other. Each partial's
+decay deficit is raised to a power (0 to 2) relative to the longest-lived
+partial's, which stays fixed: toward 0 every partial rings as long as the
+longest, stock (noon) is the module's own spread exactly, and toward 1 the
+upper partials die far faster. No setting rings longer than the module's own,
+so TWIST cannot turn the drum into a drone and TIMBRE alone sets how long it
+rings. (Until 2026-11-30 it pulled each partial toward or away from the mean
+rate, up to 4x the module's spread, which pushed the lowest partials into a
+drone at every TIMBRE.)
 
 ## A detail worth recording: two similar constants that are not the same
 

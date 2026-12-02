@@ -21,8 +21,8 @@
   "controls": [
     {
       "id": "harmonics",
-      "label": "Snap",
-      "description": "The noise burst's peak level, and past noon, how long both the snap and the tone ring."
+      "label": "Decay",
+      "description": "How long both the snap and the tone ring: the module's own ring at 0, its longest at 1."
     },
     {
       "id": "timbre",
@@ -31,8 +31,8 @@
     },
     {
       "id": "morph",
-      "label": "Snap balance",
-      "description": "Crossfades the tonal sum against the snap resonator. Centered is the module's own unweighted sum."
+      "label": "Snap",
+      "description": "Snap: fades in, then rises to its loudest by noon under the full tone; past noon the tone fades to snap alone."
     },
     {
       "id": "macro",

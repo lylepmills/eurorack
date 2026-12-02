@@ -77,7 +77,7 @@ AUDITED_BRAIDS_CONTROLS = {
     "saw-comb": ["Resonance", "Comb pitch", "Exciter", "Loop tilt"],
     "saw-square": ["Blend", "Shape", "Phase", "Square Level"],
     "saw-swarm": ["Color", "Detune", "Filter", "Resonance"],
-    "snare": ["Snap", "Tone", "Snap balance", "Spread"],
+    "snare": ["Decay", "Tone", "Snap", "Spread"],
     "struck-bell": ["Detune", "Decay", "Brightness", "Decay spread"],
     "struck-drum": ["Color", "Decay", "Spread", "Decay spread"],
     "sub-oscillator": ["Shape", "Width", "Sub level", "Sub width"],

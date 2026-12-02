@@ -26,26 +26,32 @@ an independent, continuously live `decay` knob — decay and tone are
 decoupled from the played note entirely. SNAR instead hardwires exactly two
 tonal partials at fixed intervals, and its decay is not an independent
 control: it is derived once per strike from the played pitch and the top
-half of COLOR, then held fixed for the rest of the hit. A higher note
+half of COLOR (here, Decay), then held fixed for the rest of the hit. A higher note
 strikes shorter, by construction, with nothing to dial that back out.
 
 ## The controls
 
 TIMBRE sets the live balance between the two tonal resonators (the note
 itself and an octave above it) — this one keeps tracking the knob live
-through a decaying hit. COLOR sets the snap burst's peak level, and — only
-over its top half — additionally stretches both the snap's own ring and the
-tonal resonators' resonance, coupled to the same pitch-derived decay. Snare
-maps those straight across to Tone and Snap, keeping the module's two axes
-intact; Snap balance and Spread are the two new ones, both at their stock
-position (0.5) reproducing the module exactly.
+through a decaying hit, and maps straight across to Tone. COLOR does two
+jobs on one knob: over its bottom half it sets the snap burst's peak level,
+and over its top half it stretches both the snap's own ring and the tonal
+resonators' resonance, coupled to the same pitch-derived decay. Snare pulls
+those apart (Palette screen review, 2026-12-01):
 
-- **Snap balance** (MORPH) crossfades the tonal sum against the snap
-  resonator, kick_engine.h's own crossfade idiom. Centred, both sit at
-  Braids' native unweighted sum — the module exactly. 0 isolates a pure
-  two-partial tone the module cannot make on its own; 1 isolates the snap
-  (AUX already exposes this alone, so this reaches the same material
-  through OUT without patching AUX).
+- **Decay** (HARMONICS) is COLOR's top half alone, over the knob's whole
+  travel: 0 is the module's own default ring (COLOR at noon), 1 its longest
+  (COLOR at full). It cannot ring shorter than the module does.
+- **Snap** (MORPH) is COLOR's bottom half folded together with what used to
+  be a separate Snap balance crossfade, because both set the same thing: how
+  loud the snap is against the tone. From 0 the snap fades in at the
+  module's quietest burst, the burst rises to its loudest by noon under the
+  full tone, and past noon the tone fades out under it, to snap alone at 1
+  (AUX still exposes the snap on its own). Every snap-to-tone ratio the two
+  knobs reached is still on this one path; only combinations that differed
+  in overall loudness are gone. The module's own settings lie on it too:
+  `tests/ab.json` maps each Braids COLOR to its HARMONICS and MORPH and
+  matches the module case by case.
 - **Spread** (TWIST) scales the two tonal resonators' fixed source offsets
   (`+12`/`+24`) around Braids' own hardwired 1x: 0.5 reproduces the module's
   own voicing exactly, 0 collapses both into unison an octave below the

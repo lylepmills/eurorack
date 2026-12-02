@@ -1,6 +1,6 @@
 {
   "shape": "SNARE",
-  "note": "Braids' TIMBRE is the live tonal balance and its COLOR is the snap level (plus, over its top half, the strike-time decay stretch), read directly (RenderSnare has no BEGIN_INTERPOLATE_PARAMETER macro to misread), so p1 maps to the engine's TIMBRE and p2 to HARMONICS. Both Braids axes are swept to BOTH ends: p1 at 0.0/0.5/1.0 (balance-low, stock-mid, balance-high) and p2 at 0.0/0.5/1.0 (snap-low, stock-mid, snap-high), which also straddles COLOR's own >= 16384 breakpoint in both directions. MORPH and MACRO sit at 0.5 in every case: Snap balance is the module's own unweighted sum there and Spread is the module's own voicing, which is the module exactly. triggerHz is nonzero in every case -- this is a self-enveloping, trigger-only model; an unpatched trigger renders silence on both sides and compares nothing. The trigger schedules line up (onsets measured at t=0 and every 1/triggerHz on BOTH sides), so the compared window holds the same whole hits either way. The `cents` tolerance IS declared on the five cases the estimator resolves, and it is a real check, not a formality: this model sits an octave below its own source constants (a 96 kHz coefficient table stepped at 48 kHz -- see the header's LINEAGE/RATE), so an octave slip is exactly the failure mode worth guarding. All five report -4.6 cents, which is ab_engine.py's own documented kCorrectedSampleRate offset (4.61 cents) and nothing else. `high-note-shorter-decay` alone declares no `cents`: at note 78 the estimator returns no usable f0 (its 0.25 s window lands in the noise-dominated part of a much shorter hit), and declaring a tolerance it cannot resolve would fail the case for a harness reason. Every case passes at the guide's standard targets with no widened tolerance; what residual remains is the top-octave zero-order-hold tilt quantified in the header's A/B NOTES.",
+  "note": "Braids' TIMBRE is the live tonal balance and its COLOR is the snap level (plus, over its top half, the strike-time decay stretch), read directly (RenderSnare has no BEGIN_INTERPOLATE_PARAMETER macro to misread), so p1 maps to the engine's TIMBRE. COLOR's two jobs are split across HARMONICS (its top half, the decay stretch) and MORPH (its bottom half, the snap level), so p2 = c maps to HARMONICS max(0, (c - 0.5) / 0.5) and MORPH (0.15 + 0.85 * sqrt(min(c, 0.4375) / 0.4375)) / 2, the header's THE FOURTH MACRO mapping, exact at each case's c. Both Braids axes are swept to BOTH ends: p1 at 0.0/0.5/1.0 (balance-low, stock-mid, balance-high) and p2 at 0.0/0.5/1.0 (snap-low, stock-mid, snap-high), which also straddles COLOR's own >= 16384 breakpoint in both directions. MACRO sits at 0.5 in every case: Spread is the module's own voicing there. triggerHz is nonzero in every case -- this is a self-enveloping, trigger-only model; an unpatched trigger renders silence on both sides and compares nothing. The trigger schedules line up (onsets measured at t=0 and every 1/triggerHz on BOTH sides), so the compared window holds the same whole hits either way. The `cents` tolerance IS declared on the five cases the estimator resolves, and it is a real check, not a formality: this model sits an octave below its own source constants (a 96 kHz coefficient table stepped at 48 kHz -- see the header's LINEAGE/RATE), so an octave slip is exactly the failure mode worth guarding. All five report -4.6 cents, which is ab_engine.py's own documented kCorrectedSampleRate offset (4.61 cents) and nothing else. `high-note-shorter-decay` alone declares no `cents`: at note 78 the estimator returns no usable f0 (its 0.25 s window lands in the noise-dominated part of a much shorter hit), and declaring a tolerance it cannot resolve would fail the case for a harness reason. Every case passes at the guide's standard targets with no widened tolerance; what residual remains is the top-octave zero-order-hold tilt quantified in the header's A/B NOTES.",
   "cases": [
     {
       "id": "stock-mid",
@@ -14,7 +14,7 @@
       },
       "engine": {
         "timbre": 0.5,
-        "harmonics": 0.5,
+        "harmonics": 0.0,
         "morph": 0.5,
         "macro": 0.5
       },
@@ -37,7 +37,7 @@
       "engine": {
         "timbre": 0.5,
         "harmonics": 0.0,
-        "morph": 0.5,
+        "morph": 0.075,
         "macro": 0.5
       },
       "tolerance": {
@@ -80,7 +80,7 @@
       },
       "engine": {
         "timbre": 0.0,
-        "harmonics": 0.5,
+        "harmonics": 0.0,
         "morph": 0.5,
         "macro": 0.5
       },
@@ -102,7 +102,7 @@
       },
       "engine": {
         "timbre": 1.0,
-        "harmonics": 0.5,
+        "harmonics": 0.0,
         "morph": 0.5,
         "macro": 0.5
       },
@@ -124,7 +124,7 @@
       },
       "engine": {
         "timbre": 0.5,
-        "harmonics": 0.5,
+        "harmonics": 0.0,
         "morph": 0.5,
         "macro": 0.5
       },

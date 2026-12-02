@@ -38,7 +38,7 @@
     {
       "id": "macro",
       "label": "Decay spread",
-      "description": "How much faster high partials decay than low: uniform toward 0, the module's own spread at noon, exaggerated toward 1."
+      "description": "How much faster high partials decay: all as long as the longest at 0, the module's spread at noon, far faster at 1."
     }
   ],
   "outputs": {
