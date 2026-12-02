@@ -30,6 +30,7 @@ void GendyEngine::Reset() {
 #endif
   segment_ = 0;
   num_breakpoints_ = 0;
+  curve_[0].segment = curve_[1].segment = -1;
 }
 
 float GendyEngine::Walk(
@@ -64,6 +65,121 @@ void GendyEngine::Randomize(int num_breakpoints) {
   segment_ = 0;
 }
 
+// The smooth side of MACRO. Over smoothness 0 to 1 the string goes from
+// straight lines, through a spline that passes every breakpoint without
+// corners (0.5: Catmull-Rom, tangents weighted by the segment lengths), to a
+// cubic B-spline (1) that the breakpoints only guide, drawing broad curves
+// that span several of them. The tangents only change with the segment or
+// the breakpoints, so they are kept in *curve between samples.
+float GendyEngine::SmoothSample(
+    GendySegmentCurve* curve,
+    int segment,
+    float t,
+    float smoothness) {
+  if (curve->segment != segment) {
+    const int previous = segment == 0 ? num_breakpoints_ - 1 : segment - 1;
+    const int next = segment + 1 == num_breakpoints_ ? 0 : segment + 1;
+    const int after_next = next + 1 == num_breakpoints_ ? 0 : next + 1;
+    const float p_previous = amplitude_[previous];
+    const float p0 = amplitude_[segment];
+    const float p1 = amplitude_[next];
+    const float p2 = amplitude_[after_next];
+    const float start = segment == 0 ? 0.0f : boundary_[segment - 1];
+    const float w = max(1e-6f, boundary_[segment] - start);
+    const float w_previous = max(1e-6f, previous == 0 ?
+        boundary_[0] : boundary_[previous] - boundary_[previous - 1]);
+    const float w_next = max(1e-6f, next == 0 ?
+        boundary_[0] : boundary_[next] - boundary_[next - 1]);
+    curve->segment = segment;
+    curve->p_previous = p_previous;
+    curve->p0 = p0;
+    curve->p1 = p1;
+    curve->p2 = p2;
+    curve->w = w;
+    curve->m0 = ((p0 - p_previous) / w_previous * w + \
+        (p1 - p0) / w * w_previous) / (w_previous + w);
+    curve->m1 = ((p1 - p0) / w * w_next + \
+        (p2 - p1) / w_next * w) / (w + w_next);
+  }
+
+  const float p0 = curve->p0;
+  const float p1 = curve->p1;
+  const float w = curve->w;
+  const float linear = p0 + (p1 - p0) * t;
+  const float t2 = t * t;
+  const float t3 = t2 * t;
+  const float spline = (2.0f * t3 - 3.0f * t2 + 1.0f) * p0 + \
+      (t3 - 2.0f * t2 + t) * w * curve->m0 + \
+      (-2.0f * t3 + 3.0f * t2) * p1 + (t3 - t2) * w * curve->m1;
+
+  float sample;
+  if (smoothness < 0.5f) {
+    sample = linear + (spline - linear) * 2.0f * smoothness;
+  } else {
+    const float u = 1.0f - t;
+    const float broad = (u * u * u * curve->p_previous + \
+        (3.0f * t3 - 6.0f * t2 + 4.0f) * p0 + \
+        (-3.0f * t3 + 3.0f * t2 + 3.0f * t + 1.0f) * p1 + \
+        t3 * curve->p2) / 6.0f;
+    sample = spline + (broad - spline) * (2.0f * smoothness - 1.0f);
+  }
+  CONSTRAIN(sample, -1.0f, 1.0f);
+  return sample;
+}
+
+void GendyEngine::Resize(int num_breakpoints) {
+  // One breakpoint at a time, so the wave survives a HARMONICS sweep.
+  while (num_breakpoints_ < num_breakpoints) {
+    // A new breakpoint splits the longest segment at the point where the
+    // string already runs, leaving the straight-line wave unchanged.
+    int longest = 0;
+    for (int i = 1; i < num_breakpoints_; ++i) {
+      if (duration_[i] > duration_[longest]) {
+        longest = i;
+      }
+    }
+    const int next = longest + 1 == num_breakpoints_ ? 0 : longest + 1;
+    const float middle = 0.5f * (amplitude_[longest] + amplitude_[next]);
+    const float half = 0.5f * duration_[longest];
+    for (int i = num_breakpoints_; i > longest + 1; --i) {
+      amplitude_[i] = amplitude_[i - 1];
+      duration_[i] = duration_[i - 1];
+    }
+    duration_[longest] = half;
+    amplitude_[longest + 1] = middle;
+    duration_[longest + 1] = half;
+    ++num_breakpoints_;
+    UpdateBoundaries();
+    segment_ = 0;
+  }
+  while (num_breakpoints_ > num_breakpoints) {
+    // The breakpoint that goes is the one whose loss changes the shape least:
+    // the smallest distance from the line through its neighbours, weighted by
+    // the time it spans. Its time goes to the segment before it.
+    int best = 1;
+    float best_cost = 1e9f;
+    for (int j = 1; j < num_breakpoints_; ++j) {
+      const int next = j + 1 == num_breakpoints_ ? 0 : j + 1;
+      const float span = duration_[j - 1] + duration_[j];
+      const float line = amplitude_[j - 1] + \
+          (amplitude_[next] - amplitude_[j - 1]) * duration_[j - 1] / span;
+      const float cost = fabsf(amplitude_[j] - line) * span;
+      if (cost < best_cost) {
+        best_cost = cost;
+        best = j;
+      }
+    }
+    duration_[best - 1] += duration_[best];
+    for (int i = best; i < num_breakpoints_ - 1; ++i) {
+      amplitude_[i] = amplitude_[i + 1];
+      duration_[i] = duration_[i + 1];
+    }
+    --num_breakpoints_;
+    UpdateBoundaries();
+    segment_ = 0;
+  }
+}
+
 void GendyEngine::UpdateBoundaries() {
   float total = 0.0f;
   for (int i = 0; i < num_breakpoints_; ++i) {
@@ -75,6 +191,7 @@ void GendyEngine::UpdateBoundaries() {
     boundary_[i] = cumulative;
   }
   boundary_[num_breakpoints_ - 1] = 1.0f;
+  curve_[0].segment = curve_[1].segment = -1;
 }
 
 void GendyEngine::Mutate(float amplitude_step, float duration_step) {
@@ -102,9 +219,12 @@ void GendyEngine::Render(
   // noise-like upper extreme of the original twelve-breakpoint mapping.
   const int num_breakpoints = 3 + static_cast<int>(
       parameters.harmonics * 6.999f);
-  if (num_breakpoints != num_breakpoints_ ||
-      (parameters.trigger & TRIGGER_RISING_EDGE)) {
+  // A trigger rerolls the whole wave; HARMONICS only adds or removes
+  // breakpoints, keeping the rest of it.
+  if (num_breakpoints_ < 3 || (parameters.trigger & TRIGGER_RISING_EDGE)) {
     Randomize(num_breakpoints);
+  } else if (num_breakpoints != num_breakpoints_) {
+    Resize(num_breakpoints);
   }
 
   const float frequency = min(0.24f, NoteToFrequency(parameters.note));
@@ -116,6 +236,8 @@ void GendyEngine::Render(
   const float duration_step = (0.005f + \
       0.75f * parameters.morph * parameters.morph) * \
       complexity_compensation;
+
+  const float smoothness = parameters.macro * 2.0f - 1.0f;
 
   for (size_t i = 0; i < size; ++i) {
     float f = frequency;
@@ -161,13 +283,13 @@ void GendyEngine::Render(
 
     const float stepped = amplitude_[segment_];
     const float linear = stepped + (amplitude_[next] - stepped) * t;
-    const float smooth_t = t * t * (3.0f - 2.0f * t);
-    const float smooth = stepped + (amplitude_[next] - stepped) * smooth_t;
     float sample;
     if (parameters.macro < 0.5f) {
       sample = stepped + (linear - stepped) * parameters.macro * 2.0f;
+    } else if (smoothness == 0.0f) {
+      sample = linear;
     } else {
-      sample = linear + (smooth - linear) * (parameters.macro * 2.0f - 1.0f);
+      sample = SmoothSample(&curve_[0], segment_, t, smoothness);
     }
     out[i] = sample * 0.8f;
     if ((PLAITS_STEREO_GENDY && parameters.stereo)) {
@@ -192,15 +314,13 @@ void GendyEngine::Render(
 
       const float stepped_r = amplitude_[segment_r];
       const float linear_r = stepped_r + (amplitude_[next_r] - stepped_r) * t_r;
-      const float smooth_t_r = t_r * t_r * (3.0f - 2.0f * t_r);
-      const float smooth_r = stepped_r + \
-          (amplitude_[next_r] - stepped_r) * smooth_t_r;
       float sample_r;
       if (parameters.macro < 0.5f) {
         sample_r = stepped_r + (linear_r - stepped_r) * parameters.macro * 2.0f;
+      } else if (smoothness == 0.0f) {
+        sample_r = linear_r;
       } else {
-        sample_r = linear_r + \
-            (smooth_r - linear_r) * (parameters.macro * 2.0f - 1.0f);
+        sample_r = SmoothSample(&curve_[1], segment_r, t_r, smoothness);
       }
       aux[i] = sample_r * 0.8f;
     } else {
