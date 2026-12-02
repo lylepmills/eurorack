@@ -1,16 +1,14 @@
 // Copyright 2026 Lyle Mills.
 // SPDX-License-Identifier: MIT
 //
-// Mean-field coupled phase-oscillator synthesis engine.
+// Mean-field coupled phase-oscillator synthesis engine: seven band-limited
+// voices, detuned like a supersaw, pull on each other through a Kuramoto
+// coupling. Unlocked they are a detuned chorus; locked, one focused wave.
 //
-// OUT: first circular moment of the flock (mean of sines). AUX: second
-// circular moment, an octave-flavoured projection that survives two-cluster
-// cancellation. In stereo mode, OUT/AUX become L/R: each oscillator holds a
-// fixed equal-power pan position spread across the field in detune order,
-// with the near-zero-detune oscillator centred, and both channels reuse the
-// mono moment's normalization so loudness matches. Synchronization audibly
-// collapses the stereo width toward mono — that emergent behaviour is the
-// point of this mode.
+// OUT: the flock. AUX: the same seven phases as sines. In stereo mode,
+// OUT/AUX become L/R: each voice holds a fixed equal-power pan position in
+// detune order, with the near-zero-detune voice centred, so synchronization
+// audibly collapses the stereo width toward mono.
 
 #ifndef PLAITS_DSP_ENGINE2_PHASE_FLOCK_ENGINE_H_
 #define PLAITS_DSP_ENGINE2_PHASE_FLOCK_ENGINE_H_
@@ -41,9 +39,16 @@ class PhaseFlockEngine : public Engine {
  private:
   void Scatter();
 
-  float sine_[kNumPhaseFlockOscillators];
-  float cosine_[kNumPhaseFlockOscillators];
-  int scatter_count_;
+  float phase_[kNumPhaseFlockOscillators];
+  float increment_[kNumPhaseFlockOscillators];
+  // One-sample-delayed band-limited outputs: the saw, the triangle and the
+  // saw's half-cycle-shifted copy, and the copy's high-pass state.
+  float next_sample_[kNumPhaseFlockOscillators];
+  float tri_next_[kNumPhaseFlockOscillators];
+  float copy_next_[kNumPhaseFlockOscillators];
+  float copy_lp_[kNumPhaseFlockOscillators];
+  float gain_;
+  float coherence_;
   bool reset_pending_;
 
   DISALLOW_COPY_AND_ASSIGN(PhaseFlockEngine);

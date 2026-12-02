@@ -4,6 +4,11 @@
 // Clap: a burst of gated noise through a wide band, in the shape of the TR-808's
 // handclap — four fast slaps about ten milliseconds apart, and a longer tail
 // behind them standing in for the room.
+//
+// TWIST below noon tightens the slaps (10 ms down to 4 ms); above noon it
+// loosens them, like several people clapping not quite together: uneven gaps,
+// each hand its own level, length and place, and hands that may land over one
+// another. HARMONICS is only how many hands.
 
 #ifndef PLAITS_DSP_ENGINE2_CLAP_ENGINE_H_
 #define PLAITS_DSP_ENGINE2_CLAP_ENGINE_H_
@@ -64,6 +69,7 @@ class ClapEngine : public Engine {
       }
     }
     slap_env_ *= slap_decay_;
+    slap2_env_ *= slap2_decay_;
     tail_env_ *= tail_decay_;
   }
 
@@ -108,6 +114,8 @@ class ClapEngine : public Engine {
   int free_run_gap_;
 
   float slap_decay_;
+  float slap_tau_;
+  float looseness_;
   float tail_decay_;
 
   float prev_makeup_;
@@ -119,6 +127,11 @@ class ClapEngine : public Engine {
   float burst_gain_;
   int slap_index_;
   float slap_env_;
+  // A second hand voice, so a loose hand landing early overlaps the last.
+  float slap2_env_;
+  float slap2_decay_;
+  float slap2_gain_l_;
+  float slap2_gain_r_;
   float tail_env_;
 
   float slap_gain_l_;

@@ -127,7 +127,7 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
     "attractor": "sha256:8876de4803dacb7ffd801b56e4cffcbd9ee27d5ece2d14b84f8b0ec2faecd6c0",
     "undertow": "sha256:355e1efde585a8822ff8c8aaa1f53b25798e32b4878d24233d872f425f3a80a6",
     "reed-pipe": "sha256:08eb4b2000fff1efcd710089749689b251ed74e8d682f7ab325c01563e5d9476",
-    "phase-flock": "sha256:ded6ef2c36c94eadb1bd37606605cd882114b6b1359574cefa8da34e630423e1",
+    "phase-flock": "sha256:c1eae5a6384f8ac24f59e7baf616a52a40af6a766a4d5fbe7a95fd2f243ef1f7",
     "rulefield": "sha256:1463741d326d01c87240f534c4a955986f7252bcb0907ef70a5b07ff8b43c9b0",
     "spectral-spiral": "sha256:16ccf227fdceea2257d2bb262ef4deeeb1ef50313ec6dba150fad36dce72d86c",
     "bytebeat": "sha256:0c0b4488c8f191460f1b6a64a3ccf3b86816055b94800c3f01dab52a85767ceb",
@@ -143,7 +143,7 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
     "skins": "sha256:993a4a474162525da929028be61bdf97ba7394430155a2005327fb3bd0e92e36",
     "circuit-zaps": "sha256:bacacca0e506d6d5b72754ba825f1e50da317d1034931b7962e3fd29a7e57bb9",
     "metalwork": "sha256:4dfaf831a027ee4719af94269446d431ab2886b73b706003a3672bc885ffae09",
-    "clap": "sha256:3e20922123ae803deb63ca13ad4ba0266a8cf5512ef3c4c82b7adbb69a2cec1c",
+    "clap": "sha256:6e68bc59413f9e7ef1471cd77f2b1d2a5cf51737be7b38cbb9fa19f74c878fb3",
     "analog-percussion": "sha256:79efa32554e14638049f474b2705fe451c7eef216a5a0c35d415a4e01f90d82b",
     "freshets-formant": "sha256:5b17fc800bf990df2a8091a893999d6493974a8f139119eaef188039fd8f7306",
     # Combust community engines: source, stereo behavior, controls, and

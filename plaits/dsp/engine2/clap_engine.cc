@@ -45,6 +45,12 @@ void ClapEngine::Reset() {
   slaps_remaining_ = 0;
   slap_index_ = 0;
   slap_env_ = 0.0f;
+  slap2_env_ = 0.0f;
+  slap2_decay_ = 0.0f;
+  slap2_gain_l_ = kClapTailPan;
+  slap2_gain_r_ = kClapTailPan;
+  slap_tau_ = 1.0f;
+  looseness_ = 0.0f;
   tail_env_ = 0.0f;
   slap_gain_l_ = kClapTailPan;
   slap_gain_r_ = kClapTailPan;
@@ -69,12 +75,30 @@ void ClapEngine::FireSlap() {
   burst_gain_ *= kClapHandDecline;
   float position = 0.5f;
 
+  float tau = slap_tau_;
   if (slap_index_ > 0 || free_run_) {
     const float level_draw = Random::GetFloat();
     const float position_draw = Random::GetFloat();
     amplitude *= 1.0f - jitter_ * level_draw;
     position += (position_draw - 0.5f) * pan_spread_;
   }
+  if (looseness_ > 0.0f) {
+    // Each loose hand is its own: its level, how long it rings, and where.
+    amplitude *= 1.0f - 0.55f * looseness_ * Random::GetFloat();
+    tau *= 1.0f + 1.1f * looseness_ * (Random::GetFloat() - 0.4f);
+    position += (Random::GetFloat() - 0.5f) * 0.7f * looseness_;
+    CONSTRAIN(position, 0.0f, 1.0f);
+  }
+
+  // The hand still ringing moves to the second voice, so the new one lands
+  // over it rather than cutting it off.
+  if (slap_env_ > slap2_env_) {
+    slap2_env_ = slap_env_;
+    slap2_decay_ = slap_decay_;
+    slap2_gain_l_ = slap_gain_l_;
+    slap2_gain_r_ = slap_gain_r_;
+  }
+  slap_decay_ = 1.0f - 1.0f / tau;
 
   if (slap_index_ == num_slaps_ - 1) {
     amplitude *= last_slap_gain_;
@@ -91,7 +115,14 @@ void ClapEngine::FireSlap() {
     const float base = static_cast<float>(spacing_samples_) *
         (slaps_remaining_ == 1 ? kClapLastGapRatio : 1.0f);
     const float interval_draw = Random::GetFloat();
-    const float interval = base * (1.0f + jitter_ * (interval_draw - 0.5f));
+    float interval = base * (1.0f + jitter_ * (interval_draw - 0.5f));
+    if (looseness_ > 0.0f) {
+      // Uneven gaps: each one anything from a quarter to about 2.3 times the
+      // average, so no beat is heard between the hands, and none hangs back
+      // so far that it sounds like a second clap.
+      interval *= SemitonesToRatio(looseness_ *
+          (-24.0f + 38.4f * Random::GetFloat()));
+    }
     countdown_ = static_cast<int>(interval);
     if (countdown_ < 1) {
       countdown_ = 1;
@@ -139,23 +170,28 @@ void ClapEngine::Render(
   }
   CONSTRAIN(slaps, 1, kClapMaxSlaps);
 
-  float jitter = (parameters.harmonics - 0.5f) * 2.0f;
-  CONSTRAIN(jitter, 0.0f, 1.0f);
-
   num_slaps_ = slaps;
   last_slap_gain_ = last_gain;
-  jitter_ = jitter * 0.45f;
-  pan_spread_ = 0.2f + 0.8f * parameters.harmonics;
+  // HARMONICS is only how many hands; all looseness is TWIST's.
+  jitter_ = 0.0f;
+  pan_spread_ = 0.6f;
   slap_level_ = 0.3f + 0.7f * parameters.accent;
   free_run_ = sustain;
 
-  // MACRO
-  const float spacing_ms = ApplyMacro(10.0f, 4.0f, 35.0f, parameters.macro);
+  // MACRO: below noon the hands tighten; above noon they loosen.
+  looseness_ = (parameters.macro - 0.5f) * 2.0f;
+  CONSTRAIN(looseness_, 0.0f, 1.0f);
+  const float spacing_ms = parameters.macro < 0.5f
+      ? ApplyMacro(10.0f, 4.0f, 35.0f, parameters.macro)
+      : 10.0f + 8.0f * looseness_;
   spacing_samples_ = static_cast<int>(spacing_ms * 1.0e-3f * kSampleRate);
 
   // MORPH
   const float slap_tau = (2.2f + 1.4f * parameters.morph) * 1.0e-3f * kSampleRate;
-  slap_decay_ = 1.0f - 1.0f / slap_tau;
+  slap_tau_ = slap_tau;
+  if (countdown_ == kClapIdle && slaps_remaining_ == 0) {
+    slap_decay_ = 1.0f - 1.0f / slap_tau;
+  }
   const float tail_semitones = (2.0f * parameters.morph - 1.0f) *
       (parameters.morph < 0.5f ? kClapTailSemitonesDown : kClapTailSemitonesUp);
   const float tail_tau = kClapTailTau * kSampleRate *
@@ -239,10 +275,10 @@ void ClapEngine::Render(
         const float noise_right = 2.0f * Random::GetFloat() - 1.0f;
         const float room = tail_env_ * kClapTailPan;
         out[i] = SoftClip(
-            Band(noise_left * (slap_env_ * slap_gain_l_ + room)) *
+            Band(noise_left * (slap_env_ * slap_gain_l_ + slap2_env_ * slap2_gain_l_ + room)) *
             last_makeup);
         aux[i] = SoftClip(
-            BandAux(noise_right * (slap_env_ * slap_gain_r_ + room)) *
+            BandAux(noise_right * (slap_env_ * slap_gain_r_ + slap2_env_ * slap2_gain_r_ + room)) *
             last_makeup);
       }
       prev_makeup_ = last_makeup;
@@ -283,7 +319,7 @@ void ClapEngine::Render(
 
       Tick();
       const float noise = 2.0f * Random::GetFloat() - 1.0f;
-      const float hands_only = noise * slap_env_;
+      const float hands_only = noise * (slap_env_ + slap2_env_);
       out[i] = SoftClip(
           Band(hands_only + noise * tail_env_) * last_makeup);
       aux[i] = SoftClip(BandAux(hands_only) * last_makeup_aux);
@@ -305,9 +341,9 @@ void ClapEngine::Render(
       const float noise_left = 2.0f * Random::GetFloat() - 1.0f;
       const float noise_right = 2.0f * Random::GetFloat() - 1.0f;
       const float room = tail_env_ * kClapTailPan;
-      out[i] = SoftClip(Band(noise_left * (slap_env_ * slap_gain_l_ + room)) *
+      out[i] = SoftClip(Band(noise_left * (slap_env_ * slap_gain_l_ + slap2_env_ * slap2_gain_l_ + room)) *
           gain.Next());
-      aux[i] = SoftClip(BandAux(noise_right * (slap_env_ * slap_gain_r_ + room)) *
+      aux[i] = SoftClip(BandAux(noise_right * (slap_env_ * slap_gain_r_ + slap2_env_ * slap2_gain_r_ + room)) *
           gain_aux.Next());
     }
     return;
@@ -331,7 +367,7 @@ void ClapEngine::Render(
   for (size_t i = 0; i < size; ++i) {
     Tick();
     const float noise = 2.0f * Random::GetFloat() - 1.0f;
-    const float hands_only = noise * slap_env_;
+    const float hands_only = noise * (slap_env_ + slap2_env_);
     out[i] = SoftClip(Band(hands_only + noise * tail_env_) * gain.Next());
     aux[i] = SoftClip(BandAux(hands_only) * gain_aux.Next());
   }
