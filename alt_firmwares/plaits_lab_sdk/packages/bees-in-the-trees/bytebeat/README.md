@@ -17,7 +17,7 @@ and four Braids models fit in one slot.
 MORPH now sweeps sixteen expressions: Churches' four first (at MORPH 0, 1/15,
 2/15 and 3/15 each is exactly his model, with his knob ranges), then twelve
 classics from viznut's 2011 "Collection of oneliner music formulas", credited
-in the source. Between neighbours the sweep is a **bit-wise crossfade**: the
+in `LICENSE` and the source. Between neighbours the sweep is a **bit-wise crossfade**: the
 next expression takes over the masked sample from its top bit down, so the
 coarse shape changes first and every in-between value is still a pure integer
 bytebeat.
