@@ -5,6 +5,13 @@
 //
 // OUT = weighted sum of four phase-offset harmonic-wave voices.
 // AUX = orthogonal pair-difference field emphasizing the rejected partials.
+//
+// TWIST is motion: away from noon the copies' offsets drift against each other
+// (rates 1 : -0.63 : 0.37 for copies 2..4, up to about 1.5 Hz at the ends,
+// quadratic), so the cancellation sweeps in a phaser-like weave; the drive
+// keeps its law on |TWIST - noon|. HARMONICS' parity runs from odd partials
+// only (hollow) to full even partials. (Until the screen review, 2026-12,
+// TWIST was a fixed rotation and the even partials ran 0.35 to 1.)
 // In stereo mode OUT/AUX become the left/right channels: the same four
 // weighted voices are panned across the field (reference voice centered, the
 // three spread voices fanned out) instead of summed, and the pair-difference
@@ -78,6 +85,9 @@ void PhaseWeaveEngine::Reset() {
   spread_ = 0.0f;
   cancellation_ = 0.0f;
   rotation_ = 0.0f;
+  for (int j = 0; j < 4; ++j) {
+    drift_[j] = 0.0f;
+  }
 }
 
 void PhaseWeaveEngine::Render(
@@ -103,7 +113,7 @@ void PhaseWeaveEngine::Render(
         0.0f, 1.0f - 2.0f * frequency * static_cast<float>(harmonic));
     const float parity = harmonic & 1
         ? 1.0f - 0.22f * parameters.harmonics
-        : 0.35f + 0.65f * parameters.harmonics;
+        : parameters.harmonics;
     partial_amplitude[i] = anti_alias * parity / \
         static_cast<float>(harmonic);
     partial_sum += fabsf(partial_amplitude[i]);
@@ -117,6 +127,20 @@ void PhaseWeaveEngine::Render(
 
   const float target_spread = 0.48f * parameters.timbre * parameters.timbre;
   const float target_rotation = (parameters.macro - 0.5f) * 0.36f;
+  // The drift advances once per block: at most 1.5 Hz, that is under 0.001
+  // of a cycle a block, so it costs no more per sample than a fixed offset.
+  const float twist = (parameters.macro - 0.5f) * 2.0f;
+  const float drift_step = twist * fabsf(twist) * (1.5f / 48000.0f) * \
+      static_cast<float>(size);
+  const float kDriftRatio[4] = { 0.0f, 1.0f, -0.63f, 0.37f };
+  for (int j = 1; j < 4; ++j) {
+    drift_[j] += kDriftRatio[j] * drift_step;
+    if (drift_[j] >= 1.0f) {
+      drift_[j] -= 1.0f;
+    } else if (drift_[j] < 0.0f) {
+      drift_[j] += 1.0f;
+    }
+  }
   ParameterInterpolator constellation_modulation(
       &constellation_, parameters.harmonics, size);
   ParameterInterpolator spread_modulation(&spread_, target_spread, size);
@@ -164,11 +188,9 @@ void PhaseWeaveEngine::Render(
     // continuous path between clustered, skewed, and near-quadrature layouts.
     float offset[4];
     offset[0] = 0.0f;
-    offset[1] = spread * (0.28f + 0.28f * constellation) + rotation;
-    offset[2] = spread * (-0.64f + 0.20f * constellation) - \
-        0.63f * rotation;
-    offset[3] = spread * (0.86f - 0.32f * constellation) + \
-        0.37f * rotation;
+    offset[1] = spread * (0.28f + 0.28f * constellation) + drift_[1];
+    offset[2] = spread * (-0.64f + 0.20f * constellation) + drift_[2];
+    offset[3] = spread * (0.86f - 0.32f * constellation) + drift_[3];
 
     float voice[4];
     for (int j = 0; j < 4; ++j) {

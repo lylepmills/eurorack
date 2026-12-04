@@ -36,6 +36,8 @@ class PhaseWeaveEngine : public Engine {
   float spread_;
   float cancellation_;
   float rotation_;
+  // Copies 2..4's drift phases (cycles), each wrapped on its own cycle.
+  float drift_[4];
 
   DISALLOW_COPY_AND_ASSIGN(PhaseWeaveEngine);
 };

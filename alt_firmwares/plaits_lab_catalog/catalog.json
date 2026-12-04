@@ -1741,7 +1741,7 @@
         "Constellation",
         "Phase spread",
         "Cancellation",
-        "Rotation and drive"
+        "Drift and drive"
       ],
       "outputs": [
         "Mono: weighted cancellation field. Stereo: left spread of the four harmonic voices.",
@@ -4506,10 +4506,10 @@
     },
     "phase-weave": {
       "controls": {
-        "harmonics": "Changes the asymmetric voice constellation and even/odd balance.",
+        "harmonics": "Changes the asymmetric voice constellation, and the even partials from none (hollow) at the left to full at the right.",
         "timbre": "Spreads relative phase among the four harmonic voices.",
         "morph": "Moves the summed field from positive through bipolar cancellation.",
-        "macro": "Rotates the voice pairs and increases drive into the cancellation geometry."
+        "macro": "Drifts the voices' phases against each other, still at noon and faster either way, sweeping the cancellation, and adds drive."
       },
       "trigger": "Rephases the harmonic voice bank."
     },
