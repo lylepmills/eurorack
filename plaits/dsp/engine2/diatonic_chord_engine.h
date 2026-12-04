@@ -68,7 +68,10 @@ class DiatonicChordEngine : public Engine {
       float* aux,
       size_t size,
       bool* already_enveloped);
-  virtual bool stereo_capable() const { return true; }
+  // Stereo spreads the voicing around a centred root; AUX's root-alone signal
+  // moves to mono_aux.
+  virtual bool stereo_capable() const { return PLAITS_STEREO_DIATONIC_CHORD; }
+  virtual bool mono_aux_capable() const { return PLAITS_STEREO_DIATONIC_CHORD; }
 
 #if PLAITS_BUILD_EXTENDED_TZFM
   // Qualified separately from the stock Plaits catalog's CPU policy.

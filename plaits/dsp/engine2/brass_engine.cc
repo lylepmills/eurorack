@@ -41,6 +41,8 @@ void BrassEngine::Reset() {
   out_dc_y1_ = 0.0f;
   aux_dc_x1_ = 0.0f;
   aux_dc_y1_ = 0.0f;
+  pickup_dc_x1_ = 0.0f;
+  pickup_dc_y1_ = 0.0f;
 }
 
 void BrassEngine::Render(
@@ -151,6 +153,12 @@ void BrassEngine::Render(
   // number of samples: a short bore has less room before the read pointer would
   // overtake the write pointer.
   const float steepening_limit = kBrassSteepeningLimit * read_offset;
+
+  // Stereo: the right channel is a second pressure pickup a third of the way
+  // down the bore, where the standing wave has a different balance of
+  // partials than at the mouthpiece. The left channel stays the mouthpiece;
+  // the valve flow moves to mono_aux.
+  const bool stereo = PLAITS_STEREO_BRASS && parameters.stereo;
 
   for (size_t i = 0; i < size; ++i) {
     float sample_read_offset = read_offset;
@@ -279,6 +287,27 @@ void BrassEngine::Render(
     const float aux_ac = valve_flow - aux_dc_x1_ + 0.9995f * aux_dc_y1_;
     aux_dc_x1_ = valve_flow;
     aux_dc_y1_ = aux_ac;
+
+    if (stereo) {
+      // The delay line holds the round trip, so a point a fraction of the way
+      // down the bore hears the outgoing wave that far along and the
+      // returning wave the same distance short of the full trip.
+      const float outgoing_delay = sample_read_offset * kBrassPickupPosition;
+      // Negated: down the bore the dominant partials sit in opposite phase
+      // to the mouthpiece, and an antiphase pair collapses when summed to mono.
+      const float pickup = -(Tap(outgoing_delay) +
+          kBrassReflection * Tap(sample_read_offset - outgoing_delay));
+      const float pickup_ac = pickup - pickup_dc_x1_ +
+          0.9995f * pickup_dc_y1_;
+      pickup_dc_x1_ = pickup;
+      pickup_dc_y1_ = pickup_ac;
+      if (parameters.mono_aux) {
+        parameters.mono_aux[i] = SoftClip(aux_ac * 6.0f);
+      }
+      out[i] = SoftClip(out_ac * 1.6f);
+      aux[i] = SoftClip(pickup_ac * kBrassPickupGain);
+      continue;
+    }
 
     // OUT is the pressure inside the mouthpiece: flat to 0.7 dB from note 40
     // up, where the radiated tap humps by 17 dB.

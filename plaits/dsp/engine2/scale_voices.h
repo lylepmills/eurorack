@@ -40,6 +40,7 @@
 #include "stmlib/stmlib.h"
 
 #include "plaits/dsp/dsp.h"
+#include "plaits/dsp/engine/engine.h"
 
 namespace plaits {
 
@@ -83,6 +84,26 @@ int QuantizeToScale(float note, int scale, float* residual);
 // The MIDI note of an absolute scale degree.
 float ScaleDegreeToNote(int degree, int scale);
 
+// Stereo placement of the voicing, used when `stereo` is set. The root stays
+// in the centre -- it is also what mono_aux carries, so the third output is
+// the centre of the image -- and the other voices alternate left and right in
+// voicing order, each pair a little wider than the one below it. Equal-power
+// gains with the mix level folded in.
+const float kScaleVoicesStereoSpread[kScaleVoicesMaxVoices] = {
+  0.0f, 0.25f, 0.25f, 0.33f, 0.33f, 0.4f
+};
+
+inline void ScaleVoicePanGains(int voice, float mix, float* left, float* right) {
+  float position = 0.5f;
+  if (voice > 0) {
+    const float spread = kScaleVoicesStereoSpread[voice];
+    position += (voice & 1) ? -spread : spread;
+  }
+  StereoPanGains(position, left, right);
+  *left *= mix;
+  *right *= mix;
+}
+
 // A bank of oscillators shared by the four classical scale models and their
 // dedicated wavetable counterparts. Naive rather than
 // band-limited on purpose: Braids rendered these models with plain phase
@@ -125,7 +146,9 @@ class ScaleVoiceBank {
       float fold,
       float* out,
       float* aux,
-      size_t size);
+      size_t size,
+      bool stereo = false,
+      float* mono_aux = NULL);
 
   // Positive-frequency, per-sample transposition of the whole scale-derived
   // voicing. The offset is expressed at the played root; every upper voice
@@ -139,7 +162,9 @@ class ScaleVoiceBank {
       const float* root_frequency_offset,
       float* out,
       float* aux,
-      size_t size);
+      size_t size,
+      bool stereo = false,
+      float* mono_aux = NULL);
 
   // The dedicated WTCH/WTx6 path. MORPH supplies `scan`; TIMBRE remains an
   // independent spread control through `detune_cents`.
@@ -150,7 +175,9 @@ class ScaleVoiceBank {
       float detune_cents,
       float* out,
       float* aux,
-      size_t size);
+      size_t size,
+      bool stereo = false,
+      float* mono_aux = NULL);
 
   void RenderWavetableFrequencyOffset(
       const float* notes,
@@ -160,7 +187,9 @@ class ScaleVoiceBank {
       const float* root_frequency_offset,
       float* out,
       float* aux,
-      size_t size);
+      size_t size,
+      bool stereo = false,
+      float* mono_aux = NULL);
 
  private:
   bool quantized_;
@@ -173,6 +202,8 @@ class ScaleVoiceBank {
   float dc_out_;
   float dc_aux_in_;
   float dc_aux_out_;
+  float dc_right_in_;
+  float dc_right_out_;
 
   DISALLOW_COPY_AND_ASSIGN(ScaleVoiceBank);
 };

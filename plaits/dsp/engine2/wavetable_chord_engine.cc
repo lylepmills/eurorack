@@ -93,17 +93,20 @@ void WavetableChordEngine::Render(
       notes[i] += 12.0f;
     }
   }
+  const bool stereo = PLAITS_STEREO_WAVETABLE_CHORD && parameters.stereo;
   const float detune = 0.0f;
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM
   if (parameters.frequency_offset) {
     voices_.RenderWavetableFrequencyOffset(
         notes, num_voices, parameters.morph, detune,
-        parameters.frequency_offset, out, aux, size);
+        parameters.frequency_offset, out, aux, size,
+        stereo, parameters.mono_aux);
     return;
   }
 #endif
   voices_.RenderWavetable(
-      notes, num_voices, parameters.morph, detune, out, aux, size);
+      notes, num_voices, parameters.morph, detune, out, aux, size,
+        stereo, parameters.mono_aux);
 }
 
 }  // namespace plaits

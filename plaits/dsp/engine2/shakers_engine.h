@@ -124,12 +124,29 @@ class ShakersEngine : public Engine {
       float* aux,
       size_t size,
       bool* already_enveloped);
-  // Pattern A: the resonated instrument against the bare collisions.
-  virtual bool stereo_capable() const { return true; }
+  // Mono: the resonated instrument against the bare collisions. Stereo: two
+  // resonator banks with each collision placed at its own position; the bare
+  // collisions move to mono_aux.
+  virtual bool stereo_capable() const { return PLAITS_STEREO_SHAKERS; }
+  virtual bool mono_aux_capable() const { return PLAITS_STEREO_SHAKERS; }
   virtual bool fast_fm_capable() const { return true; }
 
  private:
   void SetInstrument(int instrument);
+
+  // A stereo collision of the given strength at a fresh random position:
+  // equal-power gains scaled so a centred collision reaches each side at the
+  // mono level.
+  inline void Collide(float strength) {
+    pan_state_ = pan_state_ * 1664525u + 1013904223u;
+    const float position = 0.05f + 0.9f *
+        static_cast<float>(pan_state_ >> 8) * (1.0f / 16777216.0f);
+    float left;
+    float right;
+    StereoPanGains(position, &left, &right);
+    sound_level_left_ += strength * left * 1.4142f;
+    sound_level_right_ += strength * right * 1.4142f;
+  }
 
   int instrument_;
   float shake_energy_;
@@ -151,6 +168,16 @@ class ShakersEngine : public Engine {
 
   float eq_x1_;
   float eq_x2_;
+
+  // Stereo render: the right-hand resonator bank and equalizer, the two
+  // per-side collision levels, and the collision placement generator.
+  float y1_right_[kShakersMaxResonances];
+  float y2_right_[kShakersMaxResonances];
+  float eq_x1_right_;
+  float eq_x2_right_;
+  float sound_level_left_;
+  float sound_level_right_;
+  uint32_t pan_state_;
 
   // Ratchet mechanism.
   float ratchet_count_;

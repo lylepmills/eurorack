@@ -166,6 +166,12 @@ const float kBrassSteepening = 112.0f;
 // end of the buffer.
 const float kBrassSteepeningLimit = 0.25f;
 
+// Stereo pickup: a fraction of the one-way bore length (expressed against the
+// round-trip delay, so 1/3 of the bore is 1/6 of the delay), and its level
+// against the mouthpiece tap.
+const float kBrassPickupPosition = 1.0f / 6.0f;
+const float kBrassPickupGain = 2.6f;
+
 class BrassEngine : public Engine {
  public:
   BrassEngine() { }
@@ -179,10 +185,27 @@ class BrassEngine : public Engine {
       float* aux,
       size_t size,
       bool* already_enveloped);
-  // Pattern A: the flow at the bell against the pressure in the mouthpiece.
-  virtual bool stereo_capable() const { return true; }
+  // Mono: the pressure in the mouthpiece against the valve flow. Stereo: the
+  // mouthpiece against a second pickup down the bore; the valve flow moves to
+  // mono_aux.
+  virtual bool stereo_capable() const { return PLAITS_STEREO_BRASS; }
+  virtual bool mono_aux_capable() const { return PLAITS_STEREO_BRASS; }
 
  private:
+  // Linearly interpolated read, the given number of samples behind the write
+  // pointer.
+  inline float Tap(float delay) const {
+    float position = static_cast<float>(delay_write_) - delay;
+    while (position < 0.0f) {
+      position += static_cast<float>(kBrassDelaySize);
+    }
+    const int integral = static_cast<int>(position);
+    const float fractional = position - static_cast<float>(integral);
+    const int a = integral % kBrassDelaySize;
+    const int b = (integral + 1) % kBrassDelaySize;
+    return delay_line_[a] + (delay_line_[b] - delay_line_[a]) * fractional;
+  }
+
   float* delay_line_;
   int delay_write_;
 
@@ -199,6 +222,8 @@ class BrassEngine : public Engine {
   float out_dc_y1_;
   float aux_dc_x1_;
   float aux_dc_y1_;
+  float pickup_dc_x1_;
+  float pickup_dc_y1_;
 
   DISALLOW_COPY_AND_ASSIGN(BrassEngine);
 };

@@ -220,4 +220,39 @@
 #define PLAITS_STEREO_DIGITAL_MODULATION 1
 #endif
 
+// Engines whose stereo used to be their fixed MAIN/AUX pair, now rendering a
+// stereo image of MAIN and keeping the pair's second signal for mono_aux. Not
+// yet in the hosted builder's STEREO_MACROS, so it never passes =0 for them and
+// they stay stereo in every hosted build, as they were.
+#ifndef PLAITS_STEREO_DIATONIC_CHORD
+#define PLAITS_STEREO_DIATONIC_CHORD 1
+#endif
+#ifndef PLAITS_STEREO_SCALE_STACK
+#define PLAITS_STEREO_SCALE_STACK 1
+#endif
+#ifndef PLAITS_STEREO_WAVETABLE_CHORD
+#define PLAITS_STEREO_WAVETABLE_CHORD 1
+#endif
+#ifndef PLAITS_STEREO_WAVETABLE_SCALE_STACK
+#define PLAITS_STEREO_WAVETABLE_SCALE_STACK 1
+#endif
+#ifndef PLAITS_STEREO_TRIPLE
+#define PLAITS_STEREO_TRIPLE 1
+#endif
+#ifndef PLAITS_STEREO_SUB_OSCILLATOR
+#define PLAITS_STEREO_SUB_OSCILLATOR 1
+#endif
+#ifndef PLAITS_STEREO_RAW_FM
+#define PLAITS_STEREO_RAW_FM 1
+#endif
+#ifndef PLAITS_STEREO_Z_FILTER
+#define PLAITS_STEREO_Z_FILTER 1
+#endif
+#ifndef PLAITS_STEREO_SHAKERS
+#define PLAITS_STEREO_SHAKERS 1
+#endif
+#ifndef PLAITS_STEREO_BRASS
+#define PLAITS_STEREO_BRASS 1
+#endif
+
 #endif  // PLAITS_DSP_ENGINE_STEREO_CONFIG_H_
