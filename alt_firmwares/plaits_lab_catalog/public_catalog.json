@@ -1533,25 +1533,25 @@
       ],
       "controls": [
         "Lock ratio",
-        "Loop bandwidth",
+        "Pull",
         "Detector character",
-        "Capture and damping"
+        "Detune"
       ],
       "outputs": [
         "Mono: PLL follower. Stereo: left blend of the follower and reference oscillators.",
         "Mono: acquisition charge-pump and phase error. Stereo: right blend of the follower and reference oscillators."
       ],
       "version": "1.0.0",
-      "digest": "sha256:e76e68df4f5c29dbdb4e7e244cc695e3b80125034ece6490899fb2cee77a9634",
-      "documentationDigest": "sha256:2733940a7ad58fe6af698c30213ceeda8900d2aeb1fd5a8a7db713e28c061f5d",
+      "digest": "sha256:d8c9a6598b91ae5ff5c414f5019c0f68d2ad813d45d46b0b9d55f342b2a73e57",
+      "documentationDigest": "sha256:ce3e52eb585b9e4a8b040e08d41c137829dbe46d9714ef3448a50204a3236795",
       "manual": {
         "controls": {
           "harmonics": "Selects the stepped ratio pursued by the internal phase-locked loop.",
-          "timbre": "Changes loop bandwidth from slow hunting to tight tracking.",
+          "timbre": "How hard the loop can pull the follower onto the ratio: a loose hold and lazy slips at the left, a firm hold that buzzes once it lets go at the right.",
           "morph": "Moves the phase detector from sinusoidal to increasingly wrapped behavior.",
-          "macro": "Changes capture range and damping around the selected lock ratio."
+          "macro": "Detunes the follower from the ratio either way: near noon it holds, leaning in phase; further out it slips cycles, lurching, then faster until it buzzes."
         },
-        "trigger": "Knocks the follower out of lock so it must reacquire the input ratio."
+        "trigger": "Knocks the follower's phase, so the loop must settle back into lock (or slip on, if detuned past its pull)."
       },
       "implementation": {
         "className": "LockstepEngine"
@@ -1615,21 +1615,21 @@
         "Constellation",
         "Phase spread",
         "Cancellation",
-        "Rotation and drive"
+        "Drift and drive"
       ],
       "outputs": [
         "Mono: weighted cancellation field. Stereo: left spread of the four harmonic voices.",
         "Mono: orthogonal pair differences. Stereo: right spread of the four harmonic voices."
       ],
       "version": "1.0.0",
-      "digest": "sha256:705a8d66bc09047a973cdd5cedbe960d472b2d988cbef02bbe3bd91504026b83",
-      "documentationDigest": "sha256:5f492bf51980be3696ef0beec78e251ebc6f201a9d300b12381ca29e5fbdb650",
+      "digest": "sha256:70b72cf91cde6883dc9eb99a734f0005305be3abb9c79f9637e27acf5915573a",
+      "documentationDigest": "sha256:7e40df61566c0d0f3cd0a503ee84ca969a17d53dea8a51b1b2a3813eddb97255",
       "manual": {
         "controls": {
-          "harmonics": "Changes the asymmetric voice constellation and even/odd balance.",
+          "harmonics": "Changes the asymmetric voice constellation, and the even partials from none (hollow) at the left to full at the right.",
           "timbre": "Spreads relative phase among the four harmonic voices.",
           "morph": "Moves the summed field from positive through bipolar cancellation.",
-          "macro": "Rotates the voice pairs and increases drive into the cancellation geometry."
+          "macro": "Drifts the voices' phases against each other, still at noon and faster either way, sweeping the cancellation, and adds drive."
         },
         "trigger": "Rephases the harmonic voice bank."
       },
@@ -1893,7 +1893,7 @@
       ],
       "controls": [
         "Source richness",
-        "Shift spacing",
+        "Shift and loop",
         "Feedback",
         "Shift direction"
       ],
@@ -1902,12 +1902,12 @@
         "Quadrature counter-shift projection; the stereo toggle does not change this fixed MAIN/AUX pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:326a0726efbd4be1ad5e1088eee7ef2a67d8420d318202eb375295b7092e7dc7",
-      "documentationDigest": "sha256:ff544970c515865dd74301543a6ed5690b3f3bac532890b3861d1b355d7c4523",
+      "digest": "sha256:bda57d6442a2c5f3ffcba22e744781b34a6f953e65e41e73e5b8dac54d194a7c",
+      "documentationDigest": "sha256:1bf6c2320b278d8b3fcbf7d85210e4fb0e9a7079a2bc12099e56121a6e3ef06f",
       "manual": {
         "controls": {
           "harmonics": "Changes the richness of the analytic harmonic source.",
-          "timbre": "Changes frequency-shift spacing on every trip around the complex loop.",
+          "timbre": "Sets the frequency-shift step and the loop's length, an eighth of the note's cycle to a whole one; stationary, it still recolours the tone.",
           "morph": "Raises feedback to extend the spectral spiral through more rotations.",
           "macro": "Moves the shift direction from downward through stationary to upward."
         },
@@ -3200,21 +3200,21 @@
         "Resonance",
         "Comb pitch",
         "Exciter",
-        "Loop tilt"
+        "Tone"
       ],
       "outputs": [
         "Comb output.",
         "Second comb tap a fifth below the main one. The stereo toggle does not change this fixed two-tap pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:b37e6ffe90efd6cc38d88cb828476121e23a8b045c9a4cc5cc8c148bb0e3e387",
-      "documentationDigest": "sha256:0906814a14531cc504adb93d90c6e7ff31088f86ce3eb85a9d6d80eececa5c04",
+      "digest": "sha256:968134c16d0af9c7144dc49eaaa77678a1ea1b0fbfed1cdbebdba3d1c8bca691",
+      "documentationDigest": "sha256:032fd48d0b2e52a4bbcfec0fa2ffec573fab38364834205388e087803b89fe88",
       "manual": {
         "controls": {
           "harmonics": "Sweeps comb feedback from inverted through a single echo to a ringing resonance that still decays.",
           "timbre": "Detunes the comb up to 64 semitones either side of the note; the upward end stops at MIDI 128.",
           "morph": "Morphs the exciter from a bright saw to a narrow pulse.",
-          "macro": "Damps the feedback loop below noon and brightens it above."
+          "macro": "Darkens the tone below noon and brightens it above, at any resonance; a ringing comb also dies dull or glassy."
         },
         "trigger": "The engine itself ignores TRIG and the comb keeps ringing; Plaits' shared envelope still shapes a patched note."
       },
