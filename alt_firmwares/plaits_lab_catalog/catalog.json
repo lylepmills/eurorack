@@ -2005,7 +2005,7 @@
       ],
       "controls": [
         "Source richness",
-        "Shift spacing",
+        "Shift and loop",
         "Feedback",
         "Shift direction"
       ],
@@ -4570,7 +4570,7 @@
     "spectral-spiral": {
       "controls": {
         "harmonics": "Changes the richness of the analytic harmonic source.",
-        "timbre": "Changes frequency-shift spacing on every trip around the complex loop.",
+        "timbre": "Sets the frequency-shift step and the loop's length, an eighth of the note's cycle to a whole one; stationary, it still recolours the tone.",
         "morph": "Raises feedback to extend the spectral spiral through more rotations.",
         "macro": "Moves the shift direction from downward through stationary to upward."
       },

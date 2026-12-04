@@ -19,7 +19,9 @@
 
 namespace plaits {
 
-const int kSpectralSpiralDelay = 32;
+// The loop's buffer, from the shared allocator: room for a loop of one period
+// down to about 47 Hz (MIDI 30); lower notes clamp at the longest loop.
+const int kSpectralSpiralDelay = 1024;
 
 class SpectralSpiralEngine : public Engine {
  public:
@@ -43,9 +45,10 @@ class SpectralSpiralEngine : public Engine {
  private:
   void ClearLoop();
 
-  float delay_i_[kSpectralSpiralDelay];
-  float delay_q_[kSpectralSpiralDelay];
+  float* delay_i_;
+  float* delay_q_;
   int write_index_;
+  float loop_length_;
   float source_phase_;
   float shift_phase_;
   bool reset_pending_;

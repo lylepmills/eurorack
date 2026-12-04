@@ -48,6 +48,8 @@ inline float LimitAudio(float sample) {
 }  // namespace
 
 void SpectralSpiralEngine::Init(BufferAllocator* allocator) {
+  delay_i_ = allocator->Allocate<float>(kSpectralSpiralDelay);
+  delay_q_ = allocator->Allocate<float>(kSpectralSpiralDelay);
   Reset();
 }
 
@@ -55,6 +57,7 @@ void SpectralSpiralEngine::ClearLoop() {
   fill(&delay_i_[0], &delay_i_[kSpectralSpiralDelay], 0.0f);
   fill(&delay_q_[0], &delay_q_[kSpectralSpiralDelay], 0.0f);
   write_index_ = 0;
+  loop_length_ = 32.0f;
 }
 
 void SpectralSpiralEngine::Reset() {
@@ -104,6 +107,27 @@ void SpectralSpiralEngine::Render(
   const float injection = 0.76f * (1.0f - feedback);
 
   const int harmonic[4] = { 1, 2, 3, 5 };
+
+  // TIMBRE also sets the loop's length, an eighth of the note's cycle at the
+  // left to a whole one at the right, so it recolours the tone even with
+  // TWIST at noon, where there is no shift for its spacing to act on. At the
+  // ends the loop's resonances fall on the note's harmonics. The length is
+  // smoothed per sample and read with interpolation, so it sweeps smoothly.
+  const float period = 1.0f / max(source_frequency, 1.0e-4f);
+  float target_length = period * (0.125f + 0.875f * parameters.timbre * \
+      parameters.timbre);
+  CONSTRAIN(target_length, 4.0f, static_cast<float>(kSpectralSpiralDelay - 2));
+  // A loop of a whole period reinforces the fundamental, one of half a period
+  // nearly cancels it. Scale the outputs (not the loop) by the loop's gain at
+  // the fundamental relative to an in-phase loop, at most 4x, so TIMBRE moves
+  // the colour rather than the loudness.
+  const float theta = source_frequency * loop_length_;
+  const float theta_phase = theta - static_cast<float>(static_cast<int>(theta));
+  const float re = 1.0f - feedback * SineNoWrap(theta_phase + 0.25f);
+  const float im = feedback * SineNoWrap(theta_phase);
+  const float comb_gain = (1.0f - feedback) / max(
+      stmlib::Sqrt(re * re + im * im), 1.0e-6f);
+  const float level = 1.05f / max(comb_gain, 0.25f);
   for (size_t i = 0; i < size; ++i) {
     float instantaneous_source_frequency = source_frequency;
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM
@@ -127,8 +151,19 @@ void SpectralSpiralEngine::Render(
     shift_phase_ = Wrap(shift_phase_ + shift_frequency);
     const float shift_sine = SineNoWrap(shift_phase_);
     const float shift_cosine = SineNoWrap(shift_phase_ + 0.25f);
-    const float delayed_i = delay_i_[write_index_];
-    const float delayed_q = delay_q_[write_index_];
+    loop_length_ += 0.002f * (target_length - loop_length_);
+    float read = static_cast<float>(write_index_) - loop_length_;
+    if (read < 0.0f) {
+      read += static_cast<float>(kSpectralSpiralDelay);
+    }
+    const int read_integral = static_cast<int>(read);
+    const int read_next = read_integral + 1 >= kSpectralSpiralDelay
+        ? 0 : read_integral + 1;
+    const float read_fractional = read - static_cast<float>(read_integral);
+    const float delayed_i = delay_i_[read_integral] + \
+        (delay_i_[read_next] - delay_i_[read_integral]) * read_fractional;
+    const float delayed_q = delay_q_[read_integral] + \
+        (delay_q_[read_next] - delay_q_[read_integral]) * read_fractional;
 
     // The delayed analytic signal is multiplied by a complex oscillator before
     // returning to the loop. Each circulation therefore adds another signed
@@ -147,7 +182,7 @@ void SpectralSpiralEngine::Render(
       write_index_ = 0;
     }
 
-    out[i] = LimitAudio(write_i * 1.05f);
+    out[i] = LimitAudio(write_i * level);
     // AUX listens to the quadrature component of a counter-rotated return.
     // Quadrature source injection keeps it distinct even at the stationary
     // macro midpoint, while the opposite rotation emphasizes complementary
@@ -155,7 +190,7 @@ void SpectralSpiralEngine::Render(
     const float counter_shift_q = -delayed_i * shift_sine + \
         delayed_q * shift_cosine;
     aux[i] = LimitAudio(
-        (injection * source_q + feedback * counter_shift_q) * 1.05f);
+        (injection * source_q + feedback * counter_shift_q) * level);
   }
 }
 

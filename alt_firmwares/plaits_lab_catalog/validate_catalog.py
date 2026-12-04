@@ -129,7 +129,7 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
     "reed-pipe": "sha256:08eb4b2000fff1efcd710089749689b251ed74e8d682f7ab325c01563e5d9476",
     "phase-flock": "sha256:c1eae5a6384f8ac24f59e7baf616a52a40af6a766a4d5fbe7a95fd2f243ef1f7",
     "rulefield": "sha256:1463741d326d01c87240f534c4a955986f7252bcb0907ef70a5b07ff8b43c9b0",
-    "spectral-spiral": "sha256:16ccf227fdceea2257d2bb262ef4deeeb1ef50313ec6dba150fad36dce72d86c",
+    "spectral-spiral": "sha256:7def63fc3f97b34186c64580bbb91de12f3ba467ed42d10728b6915a5ce854d7",
     "bytebeat": "sha256:0c0b4488c8f191460f1b6a64a3ccf3b86816055b94800c3f01dab52a85767ceb",
     "diatonic-chord": "sha256:a371bf948b5dec7234ae430b96e7995f913b1f5881e4a829c23ff75135fca3b2",
     "scale-stack": "sha256:a8a5495c369487f5310590720bc70b625b0cd0e5b021cdfce64f8822b02d8d15",
