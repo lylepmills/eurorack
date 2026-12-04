@@ -48,6 +48,7 @@ class LockstepEngine : public Engine {
   float follower_phase_;
   float follower_frequency_;
   float detector_lp_;
+  float loop_pull_;
   bool reset_pending_;
 
   DISALLOW_COPY_AND_ASSIGN(LockstepEngine);

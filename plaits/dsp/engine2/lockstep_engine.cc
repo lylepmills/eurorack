@@ -2,6 +2,14 @@
 // SPDX-License-Identifier: MIT
 //
 // Internal phase-locked-loop synthesis engine.
+//
+// The loop is proportional only: the follower runs at its own natural
+// frequency, detuned from the lock ratio by TWIST, and the loop can pull it at
+// most a fixed range (TIMBRE). Detuned within that range it locks, leaning in
+// phase; beyond it the loop cannot hold and the follower slips cycles, slowly
+// just past the edge (lurching), faster further out, until it buzzes. (Until
+// the screen review, 2026-12, the loop had an integrator, which cancels any
+// steady offset, so it nearly always ended locked.)
 
 #include "plaits/dsp/engine2/lockstep_engine.h"
 
@@ -64,6 +72,7 @@ void LockstepEngine::Reset() {
   follower_phase_ = 0.0f;
   follower_frequency_ = 0.0f;
   detector_lp_ = 0.0f;
+  loop_pull_ = 0.0f;
   reset_pending_ = true;
 }
 
@@ -103,17 +112,36 @@ void LockstepEngine::Render(
     detector_lp_ = 0.0f;
   }
 
-  const float bandwidth = 0.00012f + 0.0075f * parameters.timbre * \
+  // TIMBRE: the most the loop can pull the follower, as a fraction of the
+  // target frequency.
+  const float pull_range = 0.004f + 0.12f * parameters.timbre * \
       parameters.timbre;
-  const float damping = 0.35f + 1.45f * parameters.macro;
-  const float proportional_gain = min(0.08f, 2.0f * damping * bandwidth);
-  const float integral_gain = bandwidth * bandwidth;
+  // TWIST: the follower's natural detuning from the ratio, in units of the
+  // pull range. Inside +-0.4 of noon the loop holds the gap (it locks,
+  // leaning its phase); past that the gap grows as a fourth power, so the
+  // slow, lurching slips just beyond the edge take up a wide arc of the knob,
+  // at the same place whatever TIMBRE is.
+  const float twist = (parameters.macro - 0.5f) * 2.0f;
+  const float twist_excess = max(fabsf(twist) - 0.4f, 0.0f);
+  const float twist_excess_2 = twist_excess * twist_excess;
+  const float gap = fabsf(twist) < 0.4f
+      ? fabsf(twist) * 2.5f
+      : 1.0f + 225.0f * twist_excess_2 * twist_excess_2;
+  // The most the blended detector can pull (1 for either pure shape, less
+  // between), so gap 1 is exactly where the loop lets go.
+  float detector_peak = 0.0f;
+  for (int k = 0; k < 32; ++k) {
+    const float e = (static_cast<float>(k) + 0.5f) * (1.0f / 64.0f);
+    const float sine = Sine(8.0f + e);
+    detector_peak = max(detector_peak,
+        sine + (2.0f * e - sine) * parameters.morph);
+  }
+  const float detune = 1.0f + (twist < 0.0f ? -gap : gap) * pull_range * \
+      detector_peak;
+  const float kLoopCoefficient = 0.004f;
 
-  // MACRO simultaneously changes the range over which the loop is allowed to
-  // hunt and its damping. Low values give long, fragile acquisition gestures;
-  // high values pull decisively across almost two octaves.
-  const float feedthrough_index = kLockstepFeedthrough * parameters.macro;
-  const float capture_octaves = 0.10f + 1.85f * parameters.macro;
+  const float feedthrough_index = kLockstepFeedthrough * 0.25f;
+  const float capture_octaves = 1.0f;
   const float capture_min_ratio = SemitonesToRatio(-12.0f * capture_octaves);
   const float capture_max_ratio = SemitonesToRatio(12.0f * capture_octaves);
   const float detector_smoothing = 0.002f + \
@@ -163,22 +191,20 @@ void LockstepEngine::Render(
     const float detector = sine_detector + \
         (saw_detector - sine_detector) * parameters.morph;
 
-    follower_frequency_ += integral_gain * detector;
-    // A very weak centre pull prevents parameter jumps from leaving the
-    // follower permanently on the wrong side of its new capture window.
-    follower_frequency_ += bandwidth * 0.0015f * \
-        (target_frequency - follower_frequency_);
+    // Proportional pull through the loop filter, at most pull_range of the
+    // target either way, around the detuned natural frequency. Both follow
+    // the instantaneous target, so the follower tracks FM.
+    loop_pull_ += kLoopCoefficient * (detector - loop_pull_);
+    follower_frequency_ = target_frequency * (detune + pull_range * loop_pull_);
     CONSTRAIN(follower_frequency_, capture_min, capture_max);
 
 #if PLAITS_BUILD_EXTENDED_TZFM
     if (parameters.extended_tzfm_active()) {
       follower_phase_ = Wrap(follower_phase_ + TzfmLimit(
-          follower_frequency_ + proportional_gain * detector, 0.49f));
+          follower_frequency_, 0.49f));
     } else
 #endif
-    follower_phase_ = Wrap(
-        follower_phase_ + follower_frequency_ + \
-        proportional_gain * detector);
+    follower_phase_ = Wrap(follower_phase_ + follower_frequency_);
 
     const float deadband = 0.012f + 0.055f * (1.0f - parameters.morph);
     const float charge = phase_error > deadband
@@ -186,10 +212,8 @@ void LockstepEngine::Render(
         : (phase_error < -deadband ? -1.0f : 0.0f);
     detector_lp_ += detector_smoothing * (charge - detector_lp_);
 
-    // MACRO leaks reference ripple onto the follower's output phase. Unlike
-    // the loop error, this ripple persists at clean integer locks, so MACRO
-    // stays audible on a held note instead of only colouring the capture
-    // transient through its damping and capture-window terms.
+    // A little reference ripple leaks onto the follower's output phase (a
+    // fixed amount), so a clean integer lock still has some movement.
     const float ripple = SineNoWrap(reference_compare);
     const float carrier = SineNoWrap(
         Wrap(follower_phase_ + feedthrough_index * ripple));

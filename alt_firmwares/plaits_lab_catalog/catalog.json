@@ -1663,9 +1663,9 @@
       ],
       "controls": [
         "Lock ratio",
-        "Loop bandwidth",
+        "Pull",
         "Detector character",
-        "Capture and damping"
+        "Detune"
       ],
       "outputs": [
         "Mono: PLL follower. Stereo: left blend of the follower and reference oscillators.",
@@ -4489,11 +4489,11 @@
     "lockstep": {
       "controls": {
         "harmonics": "Selects the stepped ratio pursued by the internal phase-locked loop.",
-        "timbre": "Changes loop bandwidth from slow hunting to tight tracking.",
+        "timbre": "How hard the loop can pull the follower onto the ratio: a loose hold and lazy slips at the left, a firm hold that buzzes once it lets go at the right.",
         "morph": "Moves the phase detector from sinusoidal to increasingly wrapped behavior.",
-        "macro": "Changes capture range and damping around the selected lock ratio."
+        "macro": "Detunes the follower from the ratio either way: near noon it holds, leaning in phase; further out it slips cycles, lurching, then faster until it buzzes."
       },
-      "trigger": "Knocks the follower out of lock so it must reacquire the input ratio."
+      "trigger": "Knocks the follower's phase, so the loop must settle back into lock (or slip on, if detuned past its pull)."
     },
     "tapfield": {
       "controls": {

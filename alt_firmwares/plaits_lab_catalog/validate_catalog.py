@@ -120,7 +120,7 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
     "scanned": "sha256:1a5502bb909e427b1cdd05154f413c6fee384d82e60465bcf30044b7a0eb516e",
     "pulsar": "sha256:a0315377a7a47b4baaf0d39f6364dcc16a03ee17c515652f1ed298b62db00821",
     "loopback": "sha256:8a911176af0bfe0e293039804e3ca05e2bb1631616edb0fa454c481aeeecbaa0",
-    "lockstep": "sha256:00cb95b7c04fd4301fb24d63365f6f1e9856d1a37818edbe3af5a326fcc24a78",
+    "lockstep": "sha256:0fad68ecfd1ea03acc609dc32f58aa36fb47b0182ba1c4644bbdce79c2aeaafd",
     "tapfield": "sha256:6578f7d5917bb2ec47614f15bb6e9eb2cffb4134e1a7762079cc10f794cc66c3",
     "phase-weave": "sha256:4d3c9735a774a99ec4083f1f4a771b36b85ee478411c7f5bc3d30a9d8af781e6",
     "sideband-bank": "sha256:8e7e18b53e53f0a4c691b96c8442dac9325fe88a00d8b8d69f5cc3bf91d1d8b8",
