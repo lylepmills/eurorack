@@ -3248,7 +3248,7 @@
         "Resonance",
         "Comb pitch",
         "Exciter",
-        "Loop tilt"
+        "Tone"
       ],
       "outputs": [
         "Comb output.",
@@ -4860,7 +4860,7 @@
         "harmonics": "Sweeps comb feedback from inverted through a single echo to a ringing resonance that still decays.",
         "timbre": "Detunes the comb up to 64 semitones either side of the note; the upward end stops at MIDI 128.",
         "morph": "Morphs the exciter from a bright saw to a narrow pulse.",
-        "macro": "Damps the feedback loop below noon and brightens it above."
+        "macro": "Darkens the tone below noon and brightens it above, at any resonance; a ringing comb also dies dull or glassy."
       },
       "trigger": "The engine itself ignores TRIG and the comb keeps ringing; Plaits' shared envelope still shapes a patched note."
     },

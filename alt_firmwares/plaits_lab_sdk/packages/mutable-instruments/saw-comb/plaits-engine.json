@@ -35,8 +35,8 @@
     },
     {
       "id": "macro",
-      "label": "Loop tilt",
-      "description": "Damps the feedback loop below noon and brightens it above."
+      "label": "Tone",
+      "description": "Darkens the tone below noon and brightens it above, at any resonance; a ringing comb also dies dull or glassy."
     }
   ],
   "outputs": {

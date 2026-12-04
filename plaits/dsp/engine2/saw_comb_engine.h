@@ -148,7 +148,13 @@ const float kSawCombWarpTop = 0.9921875f;
 // feedback needs the reciprocal compensation rather than a fixed pre-scale.
 const float kSawCombShelfPole = 0.35f;
 const float kSawCombShelfHf = 0.788f;
-const float kSawCombTilt = 0.6f;
+// TWIST's in-loop shelf depth. 0.95 (was 0.6) so a ringing comb dies audibly
+// dull at the left and glassy at the right.
+const float kSawCombTilt = 0.95f;
+// TWIST's output tone tilt: a one-pole split (coefficient 0.08, near 600 Hz),
+// the highs scaled by 4^b and the lows by 4^(-b/4), b = TWIST bipolar. It
+// acts at any resonance, where the in-loop shelf needs the comb ringing.
+const float kSawCombToneSplit = 0.08f;
 
 class SawCombEngine : public Engine {
  public:
@@ -181,6 +187,8 @@ class SawCombEngine : public Engine {
   // units, smoothed by an integer recursion whose `>> 4` floors.
   int32_t filtered_pitch_;
   float loop_lp_;
+  float tone_lp_main_;
+  float tone_lp_aux_;
 
   DISALLOW_COPY_AND_ASSIGN(SawCombEngine);
 };

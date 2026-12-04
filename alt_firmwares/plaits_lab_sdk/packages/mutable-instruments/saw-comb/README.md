@@ -27,8 +27,18 @@ measurable distance away, not a nuance (`morph-noon-not-stock` pins it at
 the output is `0.5*dry` plus one echo — a fully audible FIR comb. Resonance
 runs from inverted, through that, to ringing.
 
-The bright half of TWIST needed care. The in-loop shelf has an HF gain of
-`1 - 0.788*tilt`, reaching 1.473 at the extreme, so a fixed pre-scale leaves
+TWIST is **Tone**, in two parts. It tilts the whole output, a one-pole split
+near 600 Hz with the highs from -12 dB (left) to +12 dB (right) and the lows a
+quarter of that the other way, so it works at any resonance. And it sets the
+shelf inside the comb loop (depth 0.95), so a ringing comb dies dull at the
+left and glassy at the right. Noon skips both and is bit-identical to the
+untilted engine. (Until the screen review, 2026-12, the output tilt did
+not exist and the loop shelf was 0.6 deep: with HARMONICS at noon there is no
+feedback, so TWIST did nothing at its own rest position, and little
+elsewhere.)
+
+The bright half of the loop shelf needed care. Its HF gain is
+`1 - 0.788*tilt`, reaching 1.749 at the extreme, so a fixed pre-scale leaves
 net HF loop gain above unity and the comb self-oscillates well below the
 HARMONICS setting that should do it. The feedback is divided by the actual
 shelf peak instead, and the `loop-gain` scenario pins that corner.

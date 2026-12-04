@@ -74,7 +74,7 @@ AUDITED_BRAIDS_CONTROLS = {
     "question-mark": ["Static", "Speed", "Bed", "Chirp"],
     "raw-fm": ["Ratio", "Index", "Character", "Depth"],
     "ring-mod": ["Detune 1", "Detune 2", "Depth", "Drive"],
-    "saw-comb": ["Resonance", "Comb pitch", "Exciter", "Loop tilt"],
+    "saw-comb": ["Resonance", "Comb pitch", "Exciter", "Tone"],
     "saw-square": ["Blend", "Shape", "Phase", "Square Level"],
     "saw-swarm": ["Color", "Detune", "Filter", "Resonance"],
     "snare": ["Decay", "Tone", "Snap", "Spread"],

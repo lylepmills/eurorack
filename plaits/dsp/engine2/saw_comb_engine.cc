@@ -12,6 +12,7 @@
 #include <cmath>
 
 #include "stmlib/dsp/dsp.h"
+#include "stmlib/dsp/units.h"
 
 #include "plaits/build_config.h"
 
@@ -81,6 +82,8 @@ void SawCombEngine::Reset() {
   // has no counterpart for.
   filtered_pitch_ = 0;
   loop_lp_ = 0.0f;
+  tone_lp_main_ = 0.0f;
+  tone_lp_aux_ = 0.0f;
 }
 
 void SawCombEngine::Render(
@@ -166,7 +169,8 @@ void SawCombEngine::Render(
   // including the truncated table top that keeps the loop sub-unity.
   float feedback = WarpResonance(2.0f * parameters.harmonics - 1.0f);
 
-  // MACRO tilts the loop: damped below noon, bright above.
+  // MACRO tilts the loop: damped below noon, bright above. (It also tilts the
+  // whole output, below, so it is heard without resonance too.)
   const float tilt = ApplyMacro(
       0.0f, kSawCombTilt, -kSawCombTilt, parameters.macro);
 
@@ -201,6 +205,13 @@ void SawCombEngine::Render(
 #else
   exciter_.Render(frequency, pw, waveshape, exciter, size);
 #endif
+
+  // TWIST's output tone tilt (see kSawCombToneSplit). Noon skips it, so the
+  // detent stays bit-identical to the untilted engine.
+  const float tone = 2.0f * parameters.macro - 1.0f;
+  const bool tone_active = tone != 0.0f;
+  const float tone_high = tone_active ? SemitonesToRatioSafe(24.0f * tone) : 1.0f;
+  const float tone_low = tone_active ? SemitonesToRatioSafe(-6.0f * tone) : 1.0f;
 
   for (size_t i = 0; i < size; ++i) {
     const float in = exciter[i];
@@ -247,9 +258,19 @@ void SawCombEngine::Render(
     // `CLIP(out)` (digital_oscillator.cc:277-278). Not SoftClip: SoftLimit
     // attenuates everywhere below the rail, not only at it.
     float main_out = 0.5f * in + delayed;
+    float aux_out = 0.5f * in + delayed_aux;
+    if (tone_active) {
+      tone_lp_main_ += kSawCombToneSplit * (main_out - tone_lp_main_);
+      tone_lp_aux_ += kSawCombToneSplit * (aux_out - tone_lp_aux_);
+      main_out = tone_low * tone_lp_main_ + \
+          tone_high * (main_out - tone_lp_main_);
+      aux_out = tone_low * tone_lp_aux_ + tone_high * (aux_out - tone_lp_aux_);
+    } else {
+      tone_lp_main_ = main_out;
+      tone_lp_aux_ = aux_out;
+    }
     CONSTRAIN(main_out, -1.0f, 1.0f);
     out[i] = main_out;
-    float aux_out = 0.5f * in + delayed_aux;
     CONSTRAIN(aux_out, -1.0f, 1.0f);
     aux[i] = aux_out;
   }
