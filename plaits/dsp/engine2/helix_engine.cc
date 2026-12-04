@@ -67,6 +67,42 @@ const float kNyquistLimit = 0.49f;
 const float kNyquistFadeStart = 0.40f;
 const float kInvNyquistFade = 1.0f / (kNyquistLimit - kNyquistFadeStart);
 
+// MORPH = wave shape, every voice the same: sine, triangle, saw, square and a
+// narrow pulse across its travel, each as its first three harmonics (the
+// voices' own sine and cosine give them for a few multiplies; a band-limited
+// oscillator per voice cost ~5x the whole engine). Rows are harmonics 1-3, in
+// sine phase, each set scaled to the sine's RMS so the level holds.
+const float kHelixShapes[5][3] = {
+  { 1.0f, 0.0f, 0.0f },                 // sine
+  { 1.0f, 0.0f, -1.0f / 9.0f },         // triangle
+  { 1.0f, 0.5f, 1.0f / 3.0f },          // saw
+  { 1.0f, 0.0f, 1.0f / 3.0f },          // square
+  { 1.0f, 0.9f, 0.7f },                 // narrow pulse
+};
+
+inline void HelixShape(float morph, float* a) {
+  float position = morph * 4.0f;
+  CONSTRAIN(position, 0.0f, 4.0f);
+  int k = static_cast<int>(position);
+  if (k > 3) k = 3;
+  const float f = position - static_cast<float>(k);
+  float power = 0.0f;
+  for (int h = 0; h < 3; ++h) {
+    a[h] = kHelixShapes[k][h] + (kHelixShapes[k + 1][h] - kHelixShapes[k][h]) * f;
+    power += a[h] * a[h];
+  }
+  const float scale = 1.0f / stmlib::Sqrt(power);
+  for (int h = 0; h < 3; ++h) {
+    a[h] *= scale;
+  }
+}
+
+// Harmonic h of a voice at `inc` cycles/sample fades out as it nears Nyquist.
+inline float HelixHarmonicFade(float inc, float h) {
+  return std::min(1.0f, std::max(0.0f,
+      (kNyquistLimit - h * fabsf(inc)) * kInvNyquistFade));
+}
+
 }  // namespace
 
 void HelixEngine::Init(stmlib::BufferAllocator* allocator) {
@@ -80,7 +116,9 @@ void HelixEngine::Reset() {
   for (int i = 0; i < kHelixOctaves * kChordNumNotes; ++i) {
     osc_x_[i] = 1.0f;  // unit vector at phase 0, so the sine component starts at 0
     osc_y_[i] = 0.0f;
-    gain_[i] = 0.0f;
+    shape_p_[i] = 0.0f;
+    shape_q_[i] = 0.0f;
+    shape_r_[i] = 0.0f;
     cos_w_[i] = 1.0f;
     sin_w_[i] = 0.0f;
     pan_l_[i] = 0.0f;
@@ -133,7 +171,8 @@ void HelixEngine::Render(const EngineParameters& parameters, float* out,
 #if PLAITS_BUILD_EXTENDED_TZFM
   if (parameters.frequency_offset) {
     *already_enveloped = false;
-    const float fold_depth = 0.25f + parameters.morph * 1.7507f;
+    float shape[3];
+    HelixShape(parameters.morph, shape);
     for (size_t s = 0; s < size; ++s) {
       float sum = 0.0f, left = 0.0f, right = 0.0f, weight = 0.0f;
       weight_half_[0] = weight_half_[1] = 0.0f;
@@ -152,10 +191,17 @@ void HelixEngine::Render(const EngineParameters& parameters, float* out,
         const float x = osc_x_[idx], y = osc_y_[idx];
         osc_x_[idx] = (x * cs - y * sn) * norm;
         osc_y_[idx] = (x * sn + y * cs) * norm;
-        gain_[idx] = gain; sin_w_[idx] = sn; cos_w_[idx] = cs;
+        const float a2 = shape[1] * HelixHarmonicFade(inc, 2.0f);
+        const float a3 = shape[2] * HelixHarmonicFade(inc, 3.0f);
+        shape_p_[idx] = gain * (shape[0] + 3.0f * a3);
+        shape_q_[idx] = -4.0f * gain * a3;
+        shape_r_[idx] = 2.0f * gain * a2;
+        sin_w_[idx] = sn; cos_w_[idx] = cs;
         pan_l_[idx] = Sine(p * inv_octaves * 0.25f + 0.25f);
         pan_r_[idx] = Sine(p * inv_octaves * 0.25f);
-        const float value = gain * osc_y_[idx];
+        const float vy = osc_y_[idx], vx = osc_x_[idx];
+        const float value = vy * (shape_p_[idx] + shape_q_[idx] * vy * vy) + \
+            shape_r_[idx] * vy * vx;
         sum += value; left += value * pan_l_[idx]; right += value * pan_r_[idx];
         weight += gain;
         weight_half_[idx / ((kHelixOctaves * kChordNumNotes) / 2)] += gain;
@@ -164,8 +210,8 @@ void HelixEngine::Render(const EngineParameters& parameters, float* out,
       inv_w_ = inv;
       const float l = (stereo ? left : sum) * inv;
       const float r = right * inv;
-      out[s] = 0.6f * (l + parameters.morph * (Sine(l * fold_depth + 4.0f) - l));
-      aux[s] = stereo ? 0.6f * (r + parameters.morph * (Sine(r * fold_depth + 4.0f) - r)) : 0.6f * l;
+      out[s] = 0.6f * l;
+      aux[s] = stereo ? 0.6f * r : 0.6f * l;
       shift_ += shift_inc;
       if (shift_ >= kHelixOctaves) shift_ -= kHelixOctaves;
       if (shift_ < 0.0f) shift_ += kHelixOctaves;
@@ -201,6 +247,8 @@ void HelixEngine::Render(const EngineParameters& parameters, float* out,
   // glide. Only the two coefficients need a table lookup, once per block instead
   // of every sample.
   const int kVoices = kHelixOctaves * kChordNumNotes;
+  float shape[3];
+  HelixShape(parameters.morph, shape);
   const float shift_mid = shift_ + shift_inc * (static_cast<float>(size) * 0.5f);
   // Refresh HALF the palette's coefficients each block (staggered): every
   // voice still updates at 2 kHz, but the setup cost is flat across blocks
@@ -239,7 +287,13 @@ void HelixEngine::Render(const EngineParameters& parameters, float* out,
           w *= std::min(1.0f,
               std::max(0.0f, (kNyquistLimit - inc) * kInvNyquistFade));
         }
-        gain_[idx] = w;
+        {
+          const float a2 = shape[1] * HelixHarmonicFade(inc, 2.0f);
+          const float a3 = shape[2] * HelixHarmonicFade(inc, 3.0f);
+          shape_p_[idx] = w * (shape[0] + 3.0f * a3);
+          shape_q_[idx] = -4.0f * w * a3;
+          shape_r_[idx] = 2.0f * w * a2;
+        }
         weight += w;
         // Sine(t) is sin(2*pi*t), so the rotation by one sample of a voice at
         // `inc` cycles/sample is Sine(inc) / Sine(inc + 0.25).
@@ -273,10 +327,6 @@ void HelixEngine::Render(const EngineParameters& parameters, float* out,
   }
   const float inv_w = inv_w_;
 
-  // MORPH = brightness: a wavefolder that folds harder as MORPH opens. sin(k*s)
-  // via the LUT; the +4 keeps the (possibly negative) phase in Sine's range.
-  const float fold_depth = 0.25f + parameters.morph * 1.7507f;  // (pi/2 + morph*11) / 2pi
-
   // Two separate loops rather than one with `if (stereo)` inside: that test ran
   // once per voice per sample, and a branch costs a pipeline refill on a core
   // with no branch prediction.
@@ -304,14 +354,21 @@ void HelixEngine::Render(const EngineParameters& parameters, float* out,
         const float nb = xb * sb + yb * cb;
         const float nc = xc * sc + yc * cc;
         const float nd = xd * sd + yd * cd;
-        osc_x_[idx]     = xa * ca - ya * sa;  osc_y_[idx]     = na;
-        osc_x_[idx + 1] = xb * cb - yb * sb;  osc_y_[idx + 1] = nb;
-        osc_x_[idx + 2] = xc * cc - yc * sc;  osc_y_[idx + 2] = nc;
-        osc_x_[idx + 3] = xd * cd - yd * sd;  osc_y_[idx + 3] = nd;
-        s0 += gain_[idx] * na;
-        s1 += gain_[idx + 1] * nb;
-        s2 += gain_[idx + 2] * nc;
-        s3 += gain_[idx + 3] * nd;
+        const float ma = xa * ca - ya * sa, mb = xb * cb - yb * sb;
+        const float mc = xc * cc - yc * sc, md = xd * cd - yd * sd;
+        osc_x_[idx]     = ma;  osc_y_[idx]     = na;
+        osc_x_[idx + 1] = mb;  osc_y_[idx + 1] = nb;
+        osc_x_[idx + 2] = mc;  osc_y_[idx + 2] = nc;
+        osc_x_[idx + 3] = md;  osc_y_[idx + 3] = nd;
+        // The shaped voice: harmonics 1-3 from the vector (see shape_p_).
+        s0 += na * (shape_p_[idx] + shape_q_[idx] * na * na + \
+            shape_r_[idx] * ma);
+        s1 += nb * (shape_p_[idx + 1] + shape_q_[idx + 1] * nb * nb + \
+            shape_r_[idx + 1] * mb);
+        s2 += nc * (shape_p_[idx + 2] + shape_q_[idx + 2] * nc * nc + \
+            shape_r_[idx + 2] * mc);
+        s3 += nd * (shape_p_[idx + 3] + shape_q_[idx + 3] * nd * nd + \
+            shape_r_[idx + 3] * md);
       }
     } else {
       for (int idx = 0; idx < kVoices; idx += 2) {
@@ -321,9 +378,13 @@ void HelixEngine::Render(const EngineParameters& parameters, float* out,
         const float cb = cos_w_[idx + 1], sb = sin_w_[idx + 1];
         const float na = xa * sa + ya * ca;
         const float nb = xb * sb + yb * cb;
-        osc_x_[idx]     = xa * ca - ya * sa;  osc_y_[idx]     = na;
-        osc_x_[idx + 1] = xb * cb - yb * sb;  osc_y_[idx + 1] = nb;
-        const float va = gain_[idx] * na, vb = gain_[idx + 1] * nb;
+        const float ma = xa * ca - ya * sa, mb = xb * cb - yb * sb;
+        osc_x_[idx]     = ma;  osc_y_[idx]     = na;
+        osc_x_[idx + 1] = mb;  osc_y_[idx + 1] = nb;
+        const float va = na * (shape_p_[idx] + shape_q_[idx] * na * na + \
+            shape_r_[idx] * ma);
+        const float vb = nb * (shape_p_[idx + 1] + \
+            shape_q_[idx + 1] * nb * nb + shape_r_[idx + 1] * mb);
         s0 += va;             s1 += vb;
         l0 += va * pan_l_[idx]; l1 += vb * pan_l_[idx + 1];
         r0 += va * pan_r_[idx]; r1 += vb * pan_r_[idx + 1];
@@ -334,15 +395,11 @@ void HelixEngine::Render(const EngineParameters& parameters, float* out,
     const float sum_r = r0 + r1;
 
     if (stereo) {
-      const float l = sum_l * inv_w, r = sum_r * inv_w;
-      const float fold_l = Sine(l * fold_depth + 4.0f);
-      const float fold_r = Sine(r * fold_depth + 4.0f);
-      out[i] = 0.6f * (l + parameters.morph * (fold_l - l));   // left
-      aux[i] = 0.6f * (r + parameters.morph * (fold_r - r));   // right
+      out[i] = 0.6f * sum_l * inv_w;   // left
+      aux[i] = 0.6f * sum_r * inv_w;   // right
     } else {
       const float s = sum * inv_w;
-      const float folded = Sine(s * fold_depth + 4.0f);
-      out[i] = 0.6f * (s + parameters.morph * (folded - s));
+      out[i] = 0.6f * s;
       aux[i] = 0.6f * s;
     }
   }

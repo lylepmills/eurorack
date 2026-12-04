@@ -137,7 +137,7 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
     "wavetable-scale-stack": "sha256:f4d32f3e629f54094fc04f1be65b2bc8cfeed914848c0bb61169f5dae9c1a554",
     "shakers": "sha256:872e4a48cb8cedf49859e475ecee7cf0762e45e161b4dc88067ea9d25347db18",
     "brass": "sha256:c21801b6b3248f3216e57f9157848868a6c014216be6d4ffa6a49f9616741c88",
-    "helix": "sha256:209c5191778a23c1286e875abaeeb6bdd200a4741795ec29e9bdf6fa01c64086",
+    "helix": "sha256:8e06b59ebc0b955cacf1a7141210989a1e9ec632f1125c0be17c2f468ee8c74e",
     # Rubato percussion trio: control behavior, trigger semantics, mono AUX,
     # and the dedicated stereo paths audited during the 2026-09-01 review.
     "skins": "sha256:993a4a474162525da929028be61bdf97ba7394430155a2005327fb3bd0e92e36",

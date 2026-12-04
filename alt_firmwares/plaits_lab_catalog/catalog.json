@@ -3688,7 +3688,7 @@
       "controls": [
         "Chord",
         "Glide",
-        "Fold",
+        "Wave",
         "Spread"
       ],
       "outputs": [
@@ -4958,7 +4958,7 @@
       "controls": {
         "harmonics": "Selects the chord, voiced at every octave of the helix at once.",
         "timbre": "Sets the glide: centered is still, either side sends the stack endlessly rising or falling.",
-        "morph": "Folds the summed voices, from clean through progressively harder wavefolding.",
+        "morph": "Shapes every voice's wave, sine at the left, then triangle, saw and square, to a narrow pulse at the right, at an even loudness.",
         "macro": "Sets how much of the helix you hear at once, from a tight chord to a wide cloud of octaves."
       },
       "trigger": "Strikes the low-pass gate while the helix keeps gliding underneath."

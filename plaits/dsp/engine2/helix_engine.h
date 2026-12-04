@@ -53,7 +53,13 @@ class HelixEngine : public Engine {
   // staggering keeps every block's setup cost equal, where a full refresh on
   // alternate blocks left the heavy block as heavy as no optimization at all
   // (the audio deadline is per block, not on average).
-  float gain_[kHelixOctaves * kChordNumNotes];
+  // Each voice's shaped output is y*(shape_p_ + shape_q_*y*y) + shape_r_*y*x:
+  // harmonics 1-3 of its rotating vector (sin 2t = 2yx, sin 3t = 3y - 4y^3),
+  // weighted by MORPH's wave shape and the window gain, each harmonic faded
+  // out as it nears Nyquist. Refreshed with the other per-voice coefficients.
+  float shape_p_[kHelixOctaves * kChordNumNotes];
+  float shape_q_[kHelixOctaves * kChordNumNotes];
+  float shape_r_[kHelixOctaves * kChordNumNotes];
   float cos_w_[kHelixOctaves * kChordNumNotes];
   float sin_w_[kHelixOctaves * kChordNumNotes];
   float pan_l_[kHelixOctaves * kChordNumNotes];
