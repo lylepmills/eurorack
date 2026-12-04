@@ -17,6 +17,9 @@
 
 namespace plaits {
 
+// Notch side-signal level of NOIS's stereo render.
+const float kNoiseBankStereoNotchSide = 0.5f;
+
 using namespace std;
 using namespace stmlib;
 
@@ -608,6 +611,35 @@ void NoiseBankEngine::Render(
       }
       out[i] = Decimate(decimator_main_, decimator_write_);
       aux[i] = Decimate(decimator_aux_, decimator_write_);
+    }
+  }
+
+  // Stereo, applied to the finished pair so every model's mono render stays
+  // exactly what the module does. NOIS: the filter in the middle with its
+  // notch as the side signal, as in z-filter. TWNQ: OUT/AUX are the two
+  // resonators' sum and difference, so the side transform with unit weight
+  // gives back each resonator on its own side. CLKN: the two independent
+  // sequences already are a stereo pair. In every case AUX's mono signal is
+  // what mono_aux gets.
+  if (PLAITS_STEREO_NOISE_BANK && parameters.stereo) {
+    float side = 0.0f;
+    float scale = 1.0f;
+    if (model == NOISE_BANK_MODEL_FILTERED) {
+      side = kNoiseBankStereoNotchSide;
+    } else if (model == NOISE_BANK_MODEL_TWIN_PEAKS) {
+      side = 1.0f;
+      scale = 0.7071f;
+    }
+    for (size_t i = 0; i < size; ++i) {
+      const float main = out[i];
+      const float alternate = aux[i];
+      if (parameters.mono_aux) {
+        parameters.mono_aux[i] = alternate;
+      }
+      if (side != 0.0f) {
+        out[i] = (main + side * alternate) * scale;
+        aux[i] = (main - side * alternate) * scale;
+      }
     }
   }
 }

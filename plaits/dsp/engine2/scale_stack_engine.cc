@@ -56,18 +56,21 @@ void ScaleStackEngine::Render(
     notes[v] = ScaleDegreeToNote(root_degree + degree, scale) + residual;
   }
   const float waveform = parameters.morph;
+  const bool stereo = PLAITS_STEREO_SCALE_STACK && parameters.stereo;
   const float detune = parameters.timbre * kScaleVoicesMaxDetuneCents;
   const float fold = parameters.timbre;
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM
   if (parameters.frequency_offset) {
     voices_.RenderFrequencyOffset(
         notes, kScaleStackNumVoices, waveform, detune, fold,
-        parameters.frequency_offset, out, aux, size);
+        parameters.frequency_offset, out, aux, size,
+        stereo, parameters.mono_aux);
     return;
   }
 #endif
   voices_.Render(
-      notes, kScaleStackNumVoices, waveform, detune, fold, out, aux, size);
+      notes, kScaleStackNumVoices, waveform, detune, fold, out, aux, size,
+        stereo, parameters.mono_aux);
 }
 
 }  // namespace plaits

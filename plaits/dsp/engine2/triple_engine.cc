@@ -17,6 +17,9 @@
 
 namespace plaits {
 
+// How far either detuned voice sits from the centre in a stereo render.
+const float kTripleStereoSpread = 0.45f;
+
 using namespace std;
 using namespace stmlib;
 
@@ -106,6 +109,24 @@ void TripleEngine::Render(
 
   float voice_buffer[kMaxBlockSize];
 
+  // Stereo: the undetuned root in the centre and the two detuned voices on
+  // either side, so the beating becomes movement across the image. AUX's
+  // root-alone signal moves to mono_aux, written exactly as mono writes AUX.
+  const bool stereo = PLAITS_STEREO_TRIPLE && parameters.stereo;
+  float* const root_out = stereo ? static_cast<float*>(parameters.mono_aux) : aux;
+  float gain_left[kTripleNumVoices];
+  float gain_right[kTripleNumVoices];
+  if (stereo) {
+    const float positions[kTripleNumVoices] = {
+      0.5f, 0.5f - kTripleStereoSpread, 0.5f + kTripleStereoSpread
+    };
+    for (int v = 0; v < kTripleNumVoices; ++v) {
+      StereoPanGains(positions[v], &gain_left[v], &gain_right[v]);
+      gain_left[v] *= kTripleVoiceGain;
+      gain_right[v] *= kTripleVoiceGain;
+    }
+  }
+
   for (size_t i = 0; i < size; ++i) {
     out[i] = 0.0f;
     aux[i] = 0.0f;
@@ -180,11 +201,16 @@ void TripleEngine::Render(
         const float sine = Sine(sine_phase_[v]);
         sample += (sine - sample) * sine_amount;
       }
-      out[i] += sample * kTripleVoiceGain;
-      if (v == 0) {
+      if (stereo) {
+        out[i] += sample * gain_left[v];
+        aux[i] += sample * gain_right[v];
+      } else {
+        out[i] += sample * kTripleVoiceGain;
+      }
+      if (v == 0 && root_out) {
         // AUX carries the undetuned root alone, which gives a clean pitch
         // reference against the beating mix.
-        aux[i] = sample;
+        root_out[i] = sample;
       }
     }
   }

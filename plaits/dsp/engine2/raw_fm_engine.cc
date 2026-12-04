@@ -18,6 +18,9 @@
 
 namespace plaits {
 
+// How much harder the stereo render drives the right-hand carrier.
+const float kRawFmStereoIndexOffset = 0.15f;
+
 using namespace std;
 using namespace stmlib;
 
@@ -30,6 +33,8 @@ void RawFmEngine::Reset() {
   phase_ = 0.0f;
   modulator_phase_ = 0.0f;
   previous_sample_ = 0.0f;
+  modulator_phase_right_ = 0.0f;
+  previous_sample_right_ = 0.0f;
 }
 
 void RawFmEngine::Render(
@@ -44,6 +49,8 @@ void RawFmEngine::Render(
     phase_ = 0.0f;
     modulator_phase_ = 0.0f;
     previous_sample_ = 0.0f;
+    modulator_phase_right_ = 0.0f;
+    previous_sample_right_ = 0.0f;
   }
 
   const float frequency = NoteToFrequency(parameters.note);
@@ -99,6 +106,13 @@ void RawFmEngine::Render(
   const float index = parameters.timbre * \
       (kRawFmEdgeIndex + (kRawFmCentreIndex - kRawFmEdgeIndex) * centre) * \
       (1.0f + (attenuation - 1.0f) * phase_feedback);
+  // Stereo: OUT stays the carrier exactly as in mono, and R is a second
+  // carrier, at the same pitch, driven harder by its own modulator with its own
+  // feedback loop. Plain FM puts the two sides a little apart in brightness;
+  // in the feedback modes the two loops wander apart, and WTFM's chaos makes
+  // them fully independent. AUX's bare modulator moves to mono_aux.
+  const bool stereo = PLAITS_STEREO_RAW_FM && parameters.stereo;
+  const float index_right = index * (1.0f + kRawFmStereoIndexOffset);
   const float modulator_ratio = modulator_frequency /
       (frequency > 1.0e-9f ? frequency : 1.0e-9f);
 
@@ -157,7 +171,38 @@ void RawFmEngine::Render(
 
     previous_sample_ = Sine(phase_ + kRawFmPhaseOffset + index * modulator);
     out[i] = previous_sample_;
-    aux[i] = modulator;
+    if (!stereo) {
+      aux[i] = modulator;
+      continue;
+    }
+    if (parameters.mono_aux) {
+      parameters.mono_aux[i] = modulator;
+    }
+
+    // The right-hand carrier's own loop: the same arithmetic as above, on its
+    // own modulator phase and its own previous sample.
+    float feedback_steps_right = floorf(
+        previous_sample_right_ * kRawFmWtfmFeedbackSteps);
+    CONSTRAIN(feedback_steps_right, -kRawFmWtfmFeedbackSteps,
+        kRawFmWtfmFeedbackSteps - 1.0f);
+    float increment_right =
+        (modulator_frequency + root_offset * modulator_ratio) *
+        (centre_ratio + \
+        kRawFmFrequencyFeedback * frequency_feedback * depth * \
+        feedback_steps_right * (1.0f / kRawFmWtfmFeedbackSteps));
+    CONSTRAIN(increment_right, -0.5f, 0.499999f);
+    modulator_phase_right_ += increment_right;
+    if (modulator_phase_right_ >= 1.0f) {
+      modulator_phase_right_ -= 1.0f;
+    } else if (modulator_phase_right_ < 0.0f) {
+      modulator_phase_right_ += 1.0f;
+    }
+    const float modulator_right = Sine(
+        modulator_phase_right_ + kRawFmPhaseOffset + \
+        kRawFmPhaseFeedback * phase_feedback * depth * previous_sample_right_);
+    previous_sample_right_ = Sine(
+        phase_ + kRawFmPhaseOffset + index_right * modulator_right);
+    aux[i] = previous_sample_right_;
   }
 }
 

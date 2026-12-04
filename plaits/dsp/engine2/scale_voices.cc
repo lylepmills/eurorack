@@ -125,6 +125,8 @@ struct ScaleVoiceState {
   float* dc_out;
   float* dc_aux_in;
   float* dc_aux_out;
+  float* dc_right_in;
+  float* dc_right_out;
 };
 
 // Not unrolled: each voice's loop is a chain on its phase, and six template
@@ -143,8 +145,11 @@ void RenderScaleVoices(
     float fold_drive,
     float fold_amount,
     float mix,
+    const float* gain_left,
+    const float* gain_right,
     float* out,
     float* aux,
+    float* mono_aux,
     size_t size) {
   float* phase = state.phase;
   float dc_in = *state.dc_in;
@@ -156,10 +161,16 @@ void RenderScaleVoices(
   // sat behind pointers and were reloaded around every store to out/aux,
   // which could alias them. The per-sample sums still add the voices in the
   // same order, so the output is bit-identical.
+  //
+  // Stereo (gain_right non-null): `mixed` is the left channel and `right` the
+  // right, each voice placed by its own gain pair. The root is accumulated
+  // exactly as in mono, so mono_aux equals a mono render's AUX.
   float mixed[kMaxBlockSize];
+  float right[kMaxBlockSize];
   float root[kMaxBlockSize];
   for (size_t i = 0; i < size; ++i) {
     mixed[i] = 0.0f;
+    right[i] = 0.0f;
     root[i] = 0.0f;
   }
   for (int n = 0; n < num_audible; ++n) {
@@ -167,6 +178,8 @@ void RenderScaleVoices(
     const float f = frequency[v];
     float p = phase[v];
     const bool is_root = root_audible && n == 0;
+    const float left_gain = gain_right ? gain_left[v] : mix;
+    const float right_gain = gain_right ? gain_right[v] : 0.0f;
     for (size_t i = 0; i < size; ++i) {
       p += f;
       if (p >= 1.0f) {
@@ -178,7 +191,10 @@ void RenderScaleVoices(
         const float folded = Sine(1.0f + sample * fold_drive * 0.25f);
         sample += (folded - sample) * fold_amount;
       }
-      mixed[i] += sample * mix;
+      mixed[i] += sample * left_gain;
+      if (gain_right) {
+        right[i] += sample * right_gain;
+      }
       if (is_root) {
         root[i] = sample;
       }
@@ -191,7 +207,24 @@ void RenderScaleVoices(
     out[i] = dc_out;
     dc_aux_out = root[i] - dc_aux_in + 0.999f * dc_aux_out;
     dc_aux_in = root[i];
-    aux[i] = dc_aux_out;
+    if (gain_right) {
+      if (mono_aux) {
+        mono_aux[i] = dc_aux_out;
+      }
+    } else {
+      aux[i] = dc_aux_out;
+    }
+  }
+  if (gain_right) {
+    float dc_right_in = *state.dc_right_in;
+    float dc_right_out = *state.dc_right_out;
+    for (size_t i = 0; i < size; ++i) {
+      dc_right_out = right[i] - dc_right_in + 0.999f * dc_right_out;
+      dc_right_in = right[i];
+      aux[i] = dc_right_out;
+    }
+    *state.dc_right_in = dc_right_in;
+    *state.dc_right_out = dc_right_out;
   }
   *state.dc_in = dc_in;
   *state.dc_out = dc_out;
@@ -262,6 +295,8 @@ void ScaleVoiceBank::Reset() {
   dc_out_ = 0.0f;
   dc_aux_in_ = 0.0f;
   dc_aux_out_ = 0.0f;
+  dc_right_in_ = 0.0f;
+  dc_right_out_ = 0.0f;
 }
 
 void ScaleVoiceBank::Render(
@@ -272,7 +307,9 @@ void ScaleVoiceBank::Render(
     float fold,
     float* out,
     float* aux,
-    size_t size) {
+    size_t size,
+    bool stereo,
+    float* mono_aux) {
   CONSTRAIN(num_voices, 1, kScaleVoicesMaxVoices);
 
   float frequency[kScaleVoicesMaxVoices];
@@ -303,7 +340,17 @@ void ScaleVoiceBank::Render(
   }
   const bool root_audible = num_audible > 0 && voices[0] == 0;
   const ScaleVoiceState state = {
-    phase_, &dc_in_, &dc_out_, &dc_aux_in_, &dc_aux_out_ };
+    phase_, &dc_in_, &dc_out_, &dc_aux_in_, &dc_aux_out_,
+    &dc_right_in_, &dc_right_out_ };
+  float gain_left[kScaleVoicesMaxVoices];
+  float gain_right[kScaleVoicesMaxVoices];
+  if (stereo) {
+    for (int v = 0; v < num_voices; ++v) {
+      ScaleVoicePanGains(v, mix, &gain_left[v], &gain_right[v]);
+    }
+  }
+  const float* left_gains = stereo ? gain_left : NULL;
+  const float* right_gains = stereo ? gain_right : NULL;
   // Waveform()'s region choice and blend, taken once per block.
   const float scaled = waveform * 3.0f;
   const bool folding = fold_amount > 0.0f;
@@ -311,21 +358,24 @@ void ScaleVoiceBank::Render(
     if (folding) {
       RenderScaleVoices<WAVE_REGION_SINE_TRIANGLE, true>(
           state, voices, num_audible, root_audible, frequency, scaled,
-          fold_drive, fold_amount, mix, out, aux, size);
+          fold_drive, fold_amount, mix, left_gains, right_gains, out, aux,
+          mono_aux, size);
     } else {
       RenderScaleVoices<WAVE_REGION_SINE_TRIANGLE, false>(
           state, voices, num_audible, root_audible, frequency, scaled,
-          fold_drive, fold_amount, mix, out, aux, size);
+          fold_drive, fold_amount, mix, left_gains, right_gains, out, aux,
+          mono_aux, size);
     }
   } else if (scaled < 2.0f) {
     RenderScaleVoices<WAVE_REGION_TRIANGLE_SAW, false>(
         state, voices, num_audible, root_audible, frequency, scaled - 1.0f,
-        fold_drive, fold_amount, mix, out, aux, size);
+        fold_drive, fold_amount, mix, left_gains, right_gains, out, aux,
+          mono_aux, size);
   } else {
     RenderScaleVoices<WAVE_REGION_SAW_SQUARE, false>(
         state, voices, num_audible, root_audible, frequency,
-        min(scaled - 2.0f, 1.0f), fold_drive, fold_amount, mix, out, aux,
-        size);
+        min(scaled - 2.0f, 1.0f), fold_drive, fold_amount, mix, left_gains,
+        right_gains, out, aux, mono_aux, size);
   }
 }
 
@@ -338,7 +388,9 @@ void ScaleVoiceBank::RenderFrequencyOffset(
     const float* root_frequency_offset,
     float* out,
     float* aux,
-    size_t size) {
+    size_t size,
+    bool stereo,
+    float* mono_aux) {
   CONSTRAIN(num_voices, 1, kScaleVoicesMaxVoices);
 
   const float root_frequency = NoteToFrequency(notes[0]);
@@ -354,9 +406,20 @@ void ScaleVoiceBank::RenderFrequencyOffset(
   const float mix = 1.0f / static_cast<float>(max(num_voices, 1));
   const float fold_drive = 1.0f + fold * (kScaleVoicesMaxFoldDrive - 1.0f);
   const float fold_amount = max(1.0f - waveform * 3.0f, 0.0f);
+  float gain_left[kScaleVoicesMaxVoices];
+  float gain_right[kScaleVoicesMaxVoices];
+  for (int v = 0; v < num_voices; ++v) {
+    if (stereo) {
+      ScaleVoicePanGains(v, mix, &gain_left[v], &gain_right[v]);
+    } else {
+      gain_left[v] = mix;
+      gain_right[v] = 0.0f;
+    }
+  }
 
   for (size_t i = 0; i < size; ++i) {
     float mixed = 0.0f;
+    float mixed_right = 0.0f;
     float root = 0.0f;
     for (int v = 0; v < num_voices; ++v) {
       float f = frequency[v] +
@@ -377,7 +440,8 @@ void ScaleVoiceBank::RenderFrequencyOffset(
         const float folded = Sine(1.0f + sample * fold_drive * 0.25f);
         sample += (folded - sample) * fold_amount;
       }
-      mixed += sample * mix;
+      mixed += sample * gain_left[v];
+      mixed_right += sample * gain_right[v];
       if (v == 0) {
         root = sample;
       }
@@ -388,7 +452,16 @@ void ScaleVoiceBank::RenderFrequencyOffset(
     out[i] = dc_out_;
     dc_aux_out_ = root - dc_aux_in_ + 0.999f * dc_aux_out_;
     dc_aux_in_ = root;
-    aux[i] = dc_aux_out_;
+    if (stereo) {
+      dc_right_out_ = mixed_right - dc_right_in_ + 0.999f * dc_right_out_;
+      dc_right_in_ = mixed_right;
+      aux[i] = dc_right_out_;
+      if (mono_aux) {
+        mono_aux[i] = dc_aux_out_;
+      }
+    } else {
+      aux[i] = dc_aux_out_;
+    }
   }
 }
 

@@ -321,6 +321,35 @@ const float kSubOscillatorColourCentre = 16384.0f;
 const float kSubOscillatorSubPwStock = 0.5f;
 const float kSubOscillatorSubPwMin = 0.12f;
 
+// The stereo render's right-hand main oscillator: the same square/saw pair as
+// the engine's own, a few cents sharp, so L and R beat slowly against each
+// other while the sub stays in the centre of both. The engine's own oscillator
+// code is left untouched (it is matched against the module), so this carries a
+// plain copy of the non-TZFM edge logic.
+struct SubOscillatorTwin {
+  float phase;
+  float next_square;
+  float next_saw;
+  float previous_pw_square;
+  float previous_pw_saw;
+  bool high_square;
+  bool high_saw;
+
+  void Reset() {
+    phase = 0.5f;  // Not in phase with the main oscillator at a cold start.
+    next_square = 0.0f;
+    next_saw = 0.0f;
+    previous_pw_square = 0.5f;
+    previous_pw_saw = 0.25f;
+    high_square = true;
+    high_saw = true;
+  }
+
+  // One sample: the naive square in 0..1 and the variable saw in +-1, both
+  // band-limited as the main oscillator's are.
+  void Next(float f, float pw_square, float pw_saw, float* square, float* saw);
+};
+
 class SubOscillatorEngine : public Engine {
  public:
   SubOscillatorEngine() { }
@@ -334,8 +363,10 @@ class SubOscillatorEngine : public Engine {
       float* aux,
       size_t size,
       bool* already_enveloped);
-  // Pattern A: the mix against the bare sub, decorrelated at matched gain.
-  virtual bool stereo_capable() const { return true; }
+  // Stereo: the mix with a slightly sharp twin of the main oscillator on R and
+  // the sub centred in both; AUX's bare sub moves to mono_aux.
+  virtual bool stereo_capable() const { return PLAITS_STEREO_SUB_OSCILLATOR; }
+  virtual bool mono_aux_capable() const { return PLAITS_STEREO_SUB_OSCILLATOR; }
   virtual bool fast_fm_capable() const { return true; }
 #if PLAITS_BUILD_ENABLE_SYNC_INPUT
   virtual void HardSync() {
@@ -375,6 +406,8 @@ class SubOscillatorEngine : public Engine {
   float pw_sub_;
   float colour_;
   float shape_;
+
+  SubOscillatorTwin twin_;
 
   DISALLOW_COPY_AND_ASSIGN(SubOscillatorEngine);
 };

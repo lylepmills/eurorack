@@ -219,6 +219,10 @@ void ShakersEngine::Init(BufferAllocator* allocator) {
 void ShakersEngine::Reset() {
   shake_energy_ = 0.0f;
   sound_level_ = 0.0f;
+  sound_level_left_ = 0.0f;
+  sound_level_right_ = 0.0f;
+  eq_x1_right_ = 0.0f;
+  eq_x2_right_ = 0.0f;
   ratchet_count_ = 0.0f;
   ratchet_delta_ = kShakersGuiroRatchetDelta;
   eq_x1_ = 0.0f;
@@ -226,7 +230,10 @@ void ShakersEngine::Reset() {
   for (int i = 0; i < kShakersMaxResonances; ++i) {
     y1_[i] = 0.0f;
     y2_[i] = 0.0f;
+    y1_right_[i] = 0.0f;
+    y2_right_[i] = 0.0f;
   }
+  pan_state_ = 0x2545f491u;
   const int instrument = instrument_ < 0 ? 0 : instrument_;
   instrument_ = -1;
   SetInstrument(instrument);
@@ -265,6 +272,10 @@ void ShakersEngine::SetInstrument(int instrument) {
   }
   shake_energy_ = 0.0f;
   sound_level_ = 0.0f;
+  sound_level_left_ = 0.0f;
+  sound_level_right_ = 0.0f;
+  eq_x1_right_ = 0.0f;
+  eq_x2_right_ = 0.0f;
   ratchet_count_ = 0.0f;
   ratchet_delta_ = p.ratchet_delta;
   eq_x1_ = 0.0f;
@@ -405,8 +416,19 @@ void ShakersEngine::Render(
     }
   }
 
+  // Stereo: every collision lands somewhere of its own across the image, as
+  // if each bead struck a different part of the shell. The mono collision
+  // train is accumulated exactly as before (it is what mono_aux carries); two
+  // more sound levels take each collision's share for left and right and
+  // excite a second, identically tuned resonator bank. Positions come from a
+  // private generator so the shared Random stream -- and with it the mono
+  // render -- is untouched.
+  const bool stereo = PLAITS_STEREO_SHAKERS && parameters.stereo;
+
   for (size_t i = 0; i < size; ++i) {
     float input = 0.0f;
+    float input_left = 0.0f;
+    float input_right = 0.0f;
     float sample_note_ratio = note_ratio_;
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM
     if (parameters.frequency_offset) {
@@ -440,9 +462,16 @@ void ShakersEngine::Render(
           ratchet_count_ -= 1.0f;
         }
         if (Random::GetFloat() * 1024.0f < object_threshold) {
-          sound_level_ += shake_energy_ * shake_energy_ * click_scale;
+          const float click = shake_energy_ * shake_energy_ * click_scale;
+          sound_level_ += click;
+          if (stereo) {
+            Collide(click);
+          }
         }
-        input = sound_level_ * Noise() * shake_energy_;
+        const float noise = Noise();
+        input = sound_level_ * noise * shake_energy_;
+        input_left = sound_level_left_ * noise * shake_energy_;
+        input_right = sound_level_right_ * noise * shake_energy_;
       }
     } else {
       shake_energy_ += shake_rate * kShakersMaxShake * 0.1f * inject_scale;
@@ -459,6 +488,11 @@ void ShakersEngine::Render(
         // around the middle resonance and then swept upward as it rings.
         if (Random::GetFloat() * 32767.0f < object_threshold) {
           sound_level_ = shake_energy_;
+          if (stereo) {
+            sound_level_left_ = 0.0f;
+            sound_level_right_ = 0.0f;
+            Collide(shake_energy_);
+          }
           const int j = static_cast<int>(Random::GetFloat() * 3.0f) % 3;
           for (int k = 0; k < 3; ++k) {
             const int slot = (j + k) % 3;
@@ -484,9 +518,16 @@ void ShakersEngine::Render(
           }
         }
         input = sound_level_;
+        input_left = sound_level_left_;
+        input_right = sound_level_right_;
       } else if (Random::GetFloat() * 1024.0f < object_threshold) {
         sound_level_ += shake_energy_;
         input = sound_level_;
+        if (stereo) {
+          Collide(shake_energy_);
+        }
+        input_left = sound_level_left_;
+        input_right = sound_level_right_;
         // Instruments whose colliding objects are themselves resonant --
         // timbrels, bells, bamboo, gravel -- jitter their resonances on each
         // collision, which is what stops them sounding like one struck object.
@@ -510,7 +551,31 @@ void ShakersEngine::Render(
     // layer, useful under a different body or as a trigger source. Scaled by
     // the same object gain that feeds the resonators, because a dense
     // instrument's sound level accumulates well past 1.0 on its own.
-    aux[i] = SoftClip(input * current_gain_ * p.makeup);
+    const float collisions = SoftClip(input * current_gain_ * p.makeup);
+    if (stereo) {
+      sound_level_left_ *= sound_decay;
+      sound_level_right_ *= sound_decay;
+      if (parameters.mono_aux) {
+        parameters.mono_aux[i] = collisions;
+      }
+      float summed_right = 0.0f;
+      for (int k = 0; k < p.num_resonances; ++k) {
+        const float y = input_right * gain_[k] * current_gain_ *
+            normalization[k] - a1_[k] * y1_right_[k] - a2_[k] * y2_right_[k];
+        y2_right_[k] = y1_right_[k];
+        y1_right_[k] = y;
+        summed_right += y;
+      }
+      const float equalized_right = (p.eq_b0 * summed_right +
+          p.eq_b1 * eq_x1_right_ + p.eq_b2 * eq_x2_right_) * p.makeup;
+      eq_x2_right_ = eq_x1_right_;
+      eq_x1_right_ = summed_right;
+      aux[i] = SoftClip(equalized_right);
+      // The left channel takes the main bank below, driven by its own share.
+      input = input_left;
+    } else {
+      aux[i] = collisions;
+    }
 
     float summed = 0.0f;
     for (int k = 0; k < p.num_resonances; ++k) {

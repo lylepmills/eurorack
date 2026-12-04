@@ -138,8 +138,10 @@ class TripleEngine : public Engine {
       size_t size,
       bool* already_enveloped);
   virtual bool linear_tzfm_capable() const { return true; }
-  // Pattern A: the three-voice mix against the undetuned root.
-  virtual bool stereo_capable() const { return true; }
+  // Mono: the three-voice mix against the undetuned root. Stereo: the root
+  // centred with the detuned voices either side; the root moves to mono_aux.
+  virtual bool stereo_capable() const { return PLAITS_STEREO_TRIPLE; }
+  virtual bool mono_aux_capable() const { return PLAITS_STEREO_TRIPLE; }
 
  private:
   VariableShapeOscillator voice_[kTripleNumVoices];

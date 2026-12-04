@@ -18,6 +18,9 @@
 
 namespace plaits {
 
+// Side-signal level of the stereo render, relative to the selected model.
+const float kZFilterStereoSide = 0.5f;
+
 using namespace std;
 using namespace stmlib;
 
@@ -186,6 +189,8 @@ void ZFilterEngine::Render(
   ParameterInterpolator mod_increment_modulation(
       &mod_increment_, target_mod_increment, size * 2);
 
+  const bool stereo = PLAITS_STEREO_Z_FILTER && parameters.stereo;
+
   for (size_t i = 0; i < size; ++i) {
     float f0 = base_f0;
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM
@@ -316,8 +321,24 @@ void ZFilterEngine::Render(
     // the cost of -1.4 dB at 12 kHz and -6.0 dB at 24 kHz. The residual grit
     // near Nyquist is part of the model's character, and a sharper filter
     // costs flash this engine does not need to spend.
-    out[i] = 0.25f * out_decimator_ + 0.5f * out_sub[0] + 0.25f * out_sub[1];
-    aux[i] = 0.25f * aux_decimator_ + 0.5f * aux_sub[0] + 0.25f * aux_sub[1];
+    const float main = 0.25f * out_decimator_ + 0.5f * out_sub[0] +
+        0.25f * out_sub[1];
+    const float complement = 0.25f * aux_decimator_ + 0.5f * aux_sub[0] +
+        0.25f * aux_sub[1];
+    if (stereo) {
+      // Mid/side: the selected model in the middle, its complement as the
+      // side signal, so the two channels differ in exactly the part of the
+      // spectrum the selected model leaves out. AUX's bare complement moves
+      // to mono_aux.
+      out[i] = main + kZFilterStereoSide * complement;
+      aux[i] = main - kZFilterStereoSide * complement;
+      if (parameters.mono_aux) {
+        parameters.mono_aux[i] = complement;
+      }
+    } else {
+      out[i] = main;
+      aux[i] = complement;
+    }
     out_decimator_ = out_sub[1];
     aux_decimator_ = aux_sub[1];
   }

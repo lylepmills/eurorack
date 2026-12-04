@@ -147,7 +147,9 @@ void ScaleVoiceBank::RenderWavetable(
     float detune_cents,
     float* out,
     float* aux,
-    size_t size) {
+    size_t size,
+    bool stereo,
+    float* mono_aux) {
 #if PLAITS_SHARED_WAVE_SCALE_AUTOSWEEP
   const size_t block_size = size;
   const uint32_t cycle_position =
@@ -213,7 +215,45 @@ void ScaleVoiceBank::RenderWavetable(
   WaveTap wave_tap;
   ResolveWaveTap(scan, &wave_tap);
   const float mix = 1.0f / static_cast<float>(max(num_voices, 1));
-  for (size_t i = 0; i < size; ++i) {
+  if (stereo) {
+    // The mono loop below stays exactly as costed; stereo pays for its second
+    // accumulator only when it is asked for. The root is read exactly as in
+    // mono, so mono_aux equals a mono render's AUX.
+    float gain_left[kScaleVoicesMaxVoices];
+    float gain_right[kScaleVoicesMaxVoices];
+    for (int v = 0; v < num_voices; ++v) {
+      ScaleVoicePanGains(v, mix, &gain_left[v], &gain_right[v]);
+    }
+    for (size_t i = 0; i < size; ++i) {
+      float left = 0.0f;
+      float right = 0.0f;
+      float root = 0.0f;
+      if (root_audible) {
+        phase_[0] += frequency[0];
+        if (phase_[0] >= 1.0f) {
+          phase_[0] -= 1.0f;
+        }
+        root = ReadWave(wave_tap, phase_[0]);
+        left = root * gain_left[0];
+        right = root * gain_right[0];
+      }
+      for (int a = 0; a < num_audible_upper; ++a) {
+        const int v = audible_upper[a];
+        phase_[v] += frequency[v];
+        if (phase_[v] >= 1.0f) {
+          phase_[v] -= 1.0f;
+        }
+        const float sample = ReadWave(wave_tap, phase_[v]);
+        left += sample * gain_left[v];
+        right += sample * gain_right[v];
+      }
+      out[i] = left;
+      aux[i] = right;
+      if (mono_aux) {
+        mono_aux[i] = root;
+      }
+    }
+  } else for (size_t i = 0; i < size; ++i) {
     float mixed = 0.0f;
     float root = 0.0f;
     if (root_audible) {
@@ -241,6 +281,9 @@ void ScaleVoiceBank::RenderWavetable(
   if (autosweep_silent) {
     fill(&out[0], &out[block_size], 0.0f);
     fill(&aux[0], &aux[block_size], 0.0f);
+    if (mono_aux) {
+      fill(&mono_aux[0], &mono_aux[block_size], 0.0f);
+    }
   }
   scale_wavetable_autosweep_samples =
       (scale_wavetable_autosweep_samples + block_size) %
@@ -256,7 +299,9 @@ void ScaleVoiceBank::RenderWavetableFrequencyOffset(
     const float* root_frequency_offset,
     float* out,
     float* aux,
-    size_t size) {
+    size_t size,
+    bool stereo,
+    float* mono_aux) {
   CONSTRAIN(num_voices, 1, kScaleVoicesMaxVoices);
 
   const float root_frequency = NoteToFrequency(notes[0]);
@@ -272,8 +317,19 @@ void ScaleVoiceBank::RenderWavetableFrequencyOffset(
   WaveTap wave_tap;
   ResolveWaveTap(scan, &wave_tap);
   const float mix = 1.0f / static_cast<float>(max(num_voices, 1));
+  float gain_left[kScaleVoicesMaxVoices];
+  float gain_right[kScaleVoicesMaxVoices];
+  for (int v = 0; v < num_voices; ++v) {
+    if (stereo) {
+      ScaleVoicePanGains(v, mix, &gain_left[v], &gain_right[v]);
+    } else {
+      gain_left[v] = mix;
+      gain_right[v] = 0.0f;
+    }
+  }
   for (size_t i = 0; i < size; ++i) {
     float mixed = 0.0f;
+    float mixed_right = 0.0f;
     float root = 0.0f;
     for (int v = 0; v < num_voices; ++v) {
       float f = frequency[v] +
@@ -290,13 +346,21 @@ void ScaleVoiceBank::RenderWavetableFrequencyOffset(
         phase_[v] -= 1.0f;
       }
       const float sample = ReadWave(wave_tap, phase_[v]);
-      mixed += sample * mix;
+      mixed += sample * gain_left[v];
+      mixed_right += sample * gain_right[v];
       if (v == 0) {
         root = sample;
       }
     }
     out[i] = mixed;
-    aux[i] = root;
+    if (stereo) {
+      aux[i] = mixed_right;
+      if (mono_aux) {
+        mono_aux[i] = root;
+      }
+    } else {
+      aux[i] = root;
+    }
   }
 }
 

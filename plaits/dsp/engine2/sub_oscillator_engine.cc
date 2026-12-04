@@ -28,6 +28,60 @@ void SubOscillatorEngine::Init(BufferAllocator* allocator) {
   Reset();
 }
 
+// How far the stereo twin sits above the main oscillator.
+const float kSubOscillatorTwinCents = 7.0f;
+
+void SubOscillatorTwin::Next(
+    float f, float pw_square, float pw_saw, float* square, float* saw) {
+  float this_square = next_square;
+  float this_saw = next_saw;
+  next_square = 0.0f;
+  next_saw = 0.0f;
+  phase += f;
+  while (true) {
+    if (!high_square && phase >= pw_square) {
+      float t = (phase - pw_square) / (previous_pw_square - pw_square + f);
+      CONSTRAIN(t, 0.0f, 1.0f);
+      this_square += ThisBlepSample(t);
+      next_square += NextBlepSample(t);
+      high_square = true;
+      continue;
+    }
+    if (!high_saw && phase >= pw_saw) {
+      float t = (phase - pw_saw) / (previous_pw_saw - pw_saw + f);
+      CONSTRAIN(t, 0.0f, 1.0f);
+      this_saw -= ThisBlepSample(t);
+      next_saw -= NextBlepSample(t);
+      high_saw = true;
+      continue;
+    }
+    if (phase >= 1.0f) {
+      phase -= 1.0f;
+      const float t = phase / f;
+      if (high_square) {
+        this_square -= ThisBlepSample(t);
+        next_square -= NextBlepSample(t);
+        high_square = false;
+      }
+      if (high_saw) {
+        this_saw -= ThisBlepSample(t);
+        next_saw -= NextBlepSample(t);
+        high_saw = false;
+      }
+      continue;
+    }
+    break;
+  }
+  next_square += phase < pw_square ? 0.0f : 1.0f;
+  next_saw += phase < pw_saw
+      ? (2.0f * phase - pw_saw)
+      : (2.0f * phase - pw_saw - 1.0f);
+  previous_pw_square = pw_square;
+  previous_pw_saw = pw_saw;
+  *square = this_square;
+  *saw = this_saw;
+}
+
 void SubOscillatorEngine::Reset() {
   phase_ = 0.0f;
   phase_sub_ = 0.0f;
@@ -46,6 +100,7 @@ void SubOscillatorEngine::Reset() {
   pw_sub_ = kSubOscillatorSubPwStock;
   colour_ = kSubOscillatorColourCentre;
   shape_ = 0.0f;
+  twin_.Reset();
 }
 
 void SubOscillatorEngine::Render(
@@ -130,6 +185,9 @@ void SubOscillatorEngine::Render(
   ParameterInterpolator colour_modulation(
       &colour_, static_cast<float>(colour), size);
   ParameterInterpolator shape_modulation(&shape_, shape, size);
+
+  const bool stereo = PLAITS_STEREO_SUB_OSCILLATOR && parameters.stereo;
+  const float twin_ratio = SemitonesToRatio(kSubOscillatorTwinCents * 0.01f);
 
   float next_square = next_sample_square_;
   float next_saw = next_sample_saw_;
@@ -279,7 +337,22 @@ void SubOscillatorEngine::Render(
     // AUX carries the sub on its own, at full level rather than scaled by the
     // blend -- otherwise it would go silent at the centre of MORPH, which is
     // the first place anyone would look for it.
-    aux[i] = sub;
+    if (stereo) {
+      float twin_f = f * twin_ratio;
+      CONSTRAIN(twin_f, 1.0e-6f, kMaxFrequency);
+      float twin_square;
+      float twin_saw;
+      twin_.Next(twin_f, pw_square, pw_saw, &twin_square, &twin_saw);
+      const float twin_main = (2.0f * twin_square - 1.0f -
+          (1.0f - 2.0f * pw_square)) * (1.0f - shape) + twin_saw * shape;
+      aux[i] = (twin_main * (65535.0f - gain) + sub * gain) *
+          kSubOscillatorParameterScale;
+      if (parameters.mono_aux) {
+        parameters.mono_aux[i] = sub;
+      }
+    } else {
+      aux[i] = sub;
+    }
   }
 
   next_sample_square_ = next_square;
