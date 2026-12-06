@@ -2130,27 +2130,28 @@
         "pulse",
         "wavetable",
         "detune",
+        "sync",
         "buzz"
       ],
       "controls": [
         "Detune",
         "Buzz",
         "Spread",
-        "Reach"
+        "Sync"
       ],
       "outputs": [
         "The two voices summed, or the first voice alone in stereo.",
         "The two voices' difference, or the second voice alone in stereo."
       ],
       "version": "1.0.0",
-      "digest": "sha256:9a94ee757f6c4a863aba2e85b26570a672cd6a6a1efc544a64f3eafb0f1dfd34",
-      "documentationDigest": "sha256:c128db9b5395a7e2ed0cb205c35faf0e10cc2713e0a38c3e824e3adfebd3c111",
+      "digest": "sha256:7f946ad608523c934290a0b129468fdc91af7ed83839556d05f83ce6dd3cf14a",
+      "documentationDigest": "sha256:f6f6fbbfd9b6ebb1e978f63ba81b36448690a993f99ef3f5779bf2ebf17c45e4",
       "manual": {
         "controls": {
-          "harmonics": "Detunes the second voice from unison, within whatever reach TWIST sets.",
-          "timbre": "Sweeps harmonic count upward from a bare sine to the fullest stack the module holds for that note.",
+          "harmonics": "Detunes the second voice from unison up to just under a semitone, as Braids does.",
+          "timbre": "Sweeps harmonic count across its whole travel, from a bare sine at 0 to the fullest stack the module holds for that note at 1.",
           "morph": "Offsets the second voice's harmonic content away from the first, zero at noon.",
-          "macro": "Widens the detune past the module's own sub-semitone ceiling, up to an octave apart."
+          "macro": "Hard-syncs a faster copy inside each voice, Braids at noon: above noon both voices, up to four times as fast; below noon the second voice alone."
         },
         "trigger": "Realigns the two oscillator phases so each triggered note starts alike."
       },
