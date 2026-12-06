@@ -16,18 +16,19 @@
     "pulse",
     "wavetable",
     "detune",
+    "sync",
     "buzz"
   ],
   "controls": [
     {
       "id": "harmonics",
       "label": "Detune",
-      "description": "Detunes the second voice from unison, within whatever reach TWIST sets."
+      "description": "Detunes the second voice from unison up to just under a semitone, as Braids does."
     },
     {
       "id": "timbre",
       "label": "Buzz",
-      "description": "Sweeps harmonic count upward from a bare sine to the fullest stack the module holds for that note."
+      "description": "Sweeps harmonic count across its whole travel, from a bare sine at 0 to the fullest stack the module holds for that note at 1."
     },
     {
       "id": "morph",
@@ -36,8 +37,8 @@
     },
     {
       "id": "macro",
-      "label": "Reach",
-      "description": "Widens the detune past the module's own sub-semitone ceiling, up to an octave apart."
+      "label": "Sync",
+      "description": "Hard-syncs a faster copy inside each voice, Braids at noon: above noon both voices, up to four times as fast; below noon the second voice alone."
     }
   ],
   "outputs": {

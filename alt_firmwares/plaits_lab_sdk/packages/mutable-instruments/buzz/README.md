@@ -73,17 +73,36 @@ paying a sin-over-sin per sample, eight times over between two oscillators and
 
 ## The fourth macro
 
-TWIST widens HARMONICS' detune reach past the module's own sub-semitone
-ceiling, with a detent at noon that reproduces the ceiling to within a third
-of a cent (the module's own offset is a 128-step staircase ending at 99.22
-cents; the port's is continuous and ends at 100.00 — see the declared
-deviations). MORPH
-gives the second oscillator the independent harmonic-content axis the trap
-above almost invented by accident — zero at noon (both voices read the same
-TIMBRE-chosen zone, exactly Braids), a bipolar zone offset away from it.
+TWIST is hard sync inside each voice, and exactly Braids at noon. Each voice
+reads its pulse train k times as fast and restarts it at every one of its own
+cycles, so a burst of k pulses fits in each cycle and the last one is cut
+short. Above noon both voices sync, k rising to 4; below noon the second voice
+alone does, against a plain first. The faster read comes from a zone log2(k)
+octaves higher so it stays band-limited, its level falls as k^-1/4 so the
+sweep does not simply get louder, and the restart's step is smoothed with
+PolyBLEP. HARMONICS keeps Braids' own detune, so the two voices still beat
+against each other at any sync.
+
+Until December 2026 TWIST widened HARMONICS' detune reach past the module's
+sub-semitone ceiling, up to an octave. That made two controls of one
+dimension (the detune was reach times amount), so it gave way to sync.
+
+MORPH gives the second oscillator the independent harmonic-content axis the
+trap above almost invented by accident — zero at noon (both voices read the
+same TIMBRE-chosen zone, exactly Braids), a bipolar zone offset away from it.
 Braids' single TIMBRE knob cannot separate the two voices' harmonic content at
 all; MORPH is that missing control, built deliberately instead of by
 misreading two lines of source.
+
+## TIMBRE's range
+
+Braids shifts the zone by up to 128 semitones, which reaches the last zone, a
+bare sine, long before TIMBRE 0: at note 48 everything below noon is one sine,
+at note 72 everything below 70%. The port scales the shift to the note's own
+distance to that zone, so TIMBRE 0 is the sine and every step of travel
+changes the harmonic count. TIMBRE 1 (no shift) is unchanged. `tests/ab.json`
+therefore sets each case's TIMBRE to the one with Braids' shift (see its
+note), and the comparison still holds within its tolerances.
 
 Both copyright lines are carried in `LICENSE` and in each source file;
 declared deviations are listed in the header comment of

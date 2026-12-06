@@ -1,6 +1,6 @@
 {
   "shape": "BUZZ",
-  "note": "p1 is Braids' TIMBRE (the shared harmonic-count shift, both oscillators). p2 is COLOR, which drives ONLY the second oscillator's detune -- not harmonic content, the trap this engine's header documents. MORPH and MACRO sit at noon in every case: Spread is zero there (both voices share TIMBRE's zone, exactly Braids) and Reach's detune ceiling equals the module's own ~1-semitone maximum, so engine.harmonics reproduces braids.p2 directly. The color-half-detune case exercises the exact axis a wrong reading (COLOR driving harmonic content, like a two-band FOLD) would have gotten wrong. The rate fix (SPEC R5, reading the 96kHz-generated zone tables at 2x then decimating) matters most at a LOW note with TIMBRE near 1, and not for the zones' own harmonics: the zone index tracks the played note, so the stack read tops out around 17-27kHz whatever you play. What sits above 24kHz is the image of the 256-point table read, around 256*f0. Measured on the reference renderer at 96kHz: note 48 / TIMBRE 1 puts 0.49% of its energy above 24kHz (timbre-high is that case), where note 84 / TIMBRE 1 puts 0.0003% there.",
+  "note": "p1 is Braids' TIMBRE (the shared harmonic-count shift, both oscillators). p2 is COLOR, which drives ONLY the second oscillator's detune -- not harmonic content, the trap this engine's header documents. MORPH and MACRO sit at noon in every case: Spread is zero there (both voices share TIMBRE's zone, exactly Braids) and Sync is off (ratio 1), and HARMONICS is the module's own ~1-semitone detune, so engine.harmonics reproduces braids.p2 directly. engine.timbre is NOT braids.p1: the port scales TIMBRE's zone shift to the note's distance to the bare-sine zone (see the header), so each case's engine.timbre is the setting with the same shift, 1 - (32767/256) * (1 - p1) / (112 - note), clamped to [0, 1] (0 where Braids' shift already reaches the sine). The color-half-detune case exercises the exact axis a wrong reading (COLOR driving harmonic content, like a two-band FOLD) would have gotten wrong. The rate fix (SPEC R5, reading the 96kHz-generated zone tables at 2x then decimating) matters most at a LOW note with TIMBRE near 1, and not for the zones' own harmonics: the zone index tracks the played note, so the stack read tops out around 17-27kHz whatever you play. What sits above 24kHz is the image of the 256-point table read, around 256*f0. Measured on the reference renderer at 96kHz: note 48 / TIMBRE 1 puts 0.49% of its energy above 24kHz (timbre-high is that case), where note 84 / TIMBRE 1 puts 0.0003% there.",
   "cases": [
     {
       "id": "stock-mid",
@@ -12,7 +12,7 @@
         "p2": 0.0
       },
       "engine": {
-        "timbre": 0.5,
+        "timbre": 0.0,
         "harmonics": 0.0,
         "morph": 0.5,
         "macro": 0.5
@@ -75,7 +75,7 @@
         "p2": 1.0
       },
       "engine": {
-        "timbre": 0.7,
+        "timbre": 0.4,
         "harmonics": 1.0,
         "morph": 0.5,
         "macro": 0.5
@@ -96,7 +96,7 @@
         "p2": 0.5
       },
       "engine": {
-        "timbre": 0.7,
+        "timbre": 0.4,
         "harmonics": 0.5,
         "morph": 0.5,
         "macro": 0.5
@@ -137,7 +137,7 @@
         "p2": 0.2
       },
       "engine": {
-        "timbre": 0.5,
+        "timbre": 0.0,
         "harmonics": 0.2,
         "morph": 0.5,
         "macro": 0.5

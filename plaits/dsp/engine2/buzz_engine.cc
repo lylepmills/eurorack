@@ -13,6 +13,7 @@
 
 #include "stmlib/dsp/dsp.h"
 #include "stmlib/dsp/parameter_interpolator.h"
+#include "stmlib/dsp/polyblep.h"
 
 namespace plaits {
 
@@ -626,6 +627,67 @@ inline float ReadZoneCrossfade(float zone_position, float phase) {
   return a + (b - a) * blend;
 }
 
+// MACRO's sync ratio k (1 to 4) as the faster read's zone offset, log2(k)
+// octaves in zones, and its level, k^-1/4: cubic fits in (k - 1), exactly 0
+// and 1 at k = 1 (Braids), within 0.03 zones and 0.004 of level elsewhere.
+// Polynomials, not std::log and std::sqrt, which no other engine links.
+inline float SyncZoneOffset(float k) {
+  const float x = k - 1.0f;
+  const float log2_k = x * (1.3152879f + x * (-0.3577120f + x * 0.0478195f));
+  return log2_k * 12.0f / kBuzzZoneSemitones;
+}
+
+inline float SyncGain(float k) {
+  const float x = k - 1.0f;
+  return 1.0f + x * (-0.2205906f + x * (0.0701056f + x * -0.0098492f));
+}
+
+// The sync restart's step: from where the faster train had got to, `end`
+// of a cycle into its last pass, back to its start. Once a voice cycle at
+// most, so it stays out of line and the per-sample path keeps a single
+// table read.
+__attribute__((noinline)) float SyncRestartStep(
+    float zone_position, float end) {
+  return ReadZoneCrossfade(zone_position, 0.0f) -
+      ReadZoneCrossfade(zone_position, end);
+}
+
+// One voice, one 2x sub-sample: advance the phase and read the pulse train at
+// k times the voice's rate, restarting it at every wrap of the voice's own
+// phase (k = 1 reads the train plainly, as Braids does). PolyBLEP spreads the
+// restart's step over this sub-sample and the next, so every voice runs one
+// sub-sample (1/96 kHz) late, at k = 1 too, which keeps the output
+// continuous as k crosses 1. A through-zero FM wrap runs the restart
+// backwards.
+inline float RenderSyncedVoice(
+    float zone_position, float frequency, float ratio, float gain,
+    float* phase, float* next) {
+  float this_sample = *next;
+  *next = 0.0f;
+  *phase += frequency;
+  float direction = 0.0f;
+  if (*phase >= 1.0f) {
+    *phase -= 1.0f;
+    direction = 1.0f;
+  } else if (*phase < 0.0f) {
+    *phase += 1.0f;
+    direction = -1.0f;
+  }
+  if (direction != 0.0f && ratio > 1.0001f &&
+      direction * frequency > 1.0e-9f) {
+    float end = ratio;
+    end -= static_cast<float>(static_cast<int>(end));
+    const float t = (direction > 0.0f ? *phase : *phase - 1.0f) / frequency;
+    const float step = direction * gain * SyncRestartStep(zone_position, end);
+    this_sample += step * ThisBlepSample(t);
+    *next += step * NextBlepSample(t);
+  }
+  float read = ratio * *phase;
+  read -= static_cast<float>(static_cast<int>(read));
+  *next += ReadZoneCrossfade(zone_position, read) * gain;
+  return this_sample;
+}
+
 }  // namespace
 
 void BuzzEngine::Init(BufferAllocator* allocator) {
@@ -645,6 +707,12 @@ void BuzzEngine::Reset() {
   zone_position1_ = 0.0f;
   osc0_decimator_ = 0.0f;
   osc1_decimator_ = 0.0f;
+  sync_ratio0_ = 1.0f;
+  sync_ratio1_ = 1.0f;
+  sync_gain0_ = 1.0f;
+  sync_gain1_ = 1.0f;
+  next0_ = 0.0f;
+  next1_ = 0.0f;
 }
 
 void BuzzEngine::Render(
@@ -674,18 +742,37 @@ void BuzzEngine::Render(
   // pitch below.
   float zone_note0 = parameters.note;
   CONSTRAIN(zone_note0, 0.0f, kBuzzZoneSelectMaxNote);
-  const float harmonic_shift =
-      kBuzzShiftSemitones * (1.0f - parameters.timbre);
+  // Braids' shift is (32767 - parameter_) >> 1, up to 128 semitones, which
+  // overshoots the last zone (the bare sine) for much of TIMBRE's travel:
+  // below noon at note 48, below 70% at note 72. The shift is scaled to
+  // this note's own distance to that zone instead, so TIMBRE 0 is exactly
+  // the sine and every step of travel changes the harmonic count. TIMBRE 1
+  // (no shift) is Braids' own brightest setting. See the header.
+  const float harmonic_shift = std::max(0.0f, kBuzzSineZoneNote - zone_note0) *
+      (1.0f - parameters.timbre);
 
-  // MACRO: widens HARMONICS' detune reach past the module's own sub-semitone
-  // ceiling. The detent at noon reproduces that ceiling exactly.
-  const float detune_range = ApplyMacro(
-      kBuzzStockDetuneSemitones, 0.0f, kBuzzMacroMaxDetuneSemitones,
-      parameters.macro);
-  // HARMONICS (Braids' parameter_[1] / COLOR): the detune amount within
-  // whatever range MACRO sets (analog_oscillator.cc:339's only use of
-  // COLOR -- it never touches harmonic content, see the header).
-  const float detune = detune_range * parameters.harmonics;
+  // HARMONICS (Braids' parameter_[1] / COLOR): voice 2's detune, 0 to just
+  // under a semitone (analog_oscillator.cc:339's only use of COLOR -- it
+  // never touches harmonic content, see the header).
+  const float detune = kBuzzStockDetuneSemitones * parameters.harmonics;
+
+  // MACRO: hard sync inside each voice, Braids at noon. Each voice reads its
+  // pulse train k times as fast and restarts it at every one of its own
+  // cycles. Right of noon both voices sync, up to k = 4; left of noon voice
+  // 2 alone does, so it buzzes against a plain voice 1. The faster read
+  // comes from a zone log2(k) octaves higher, to stay band-limited, and its
+  // level falls as k^-1/4: k pulses a cycle carry about sqrt(k) times the
+  // level of one, and a near-sine none, so the fourth root keeps the sweep
+  // even across TIMBRE.
+  const float sync = (parameters.macro - 0.5f) * 2.0f;
+  const float target_sync_ratio0 =
+      1.0f + kBuzzMaxSyncRatioOffset * std::max(sync, 0.0f);
+  const float target_sync_ratio1 =
+      1.0f + kBuzzMaxSyncRatioOffset * std::fabs(sync);
+  const float target_zone_offset0 = SyncZoneOffset(target_sync_ratio0);
+  const float target_zone_offset1 = SyncZoneOffset(target_sync_ratio1);
+  const float target_sync_gain0 = SyncGain(target_sync_ratio0);
+  const float target_sync_gain1 = SyncGain(target_sync_ratio1);
 
   // MORPH: the independent per-voice harmonic-content axis Braids' single
   // TIMBRE knob cannot reach. Zero at noon reproduces Braids (both voices
@@ -697,9 +784,11 @@ void BuzzEngine::Render(
   CONSTRAIN(zone_note1, 0.0f, kBuzzZoneSelectMaxNote);
 
   const float target_zone_position0 =
-      (zone_note0 + harmonic_shift) / kBuzzZoneSemitones;
+      (zone_note0 + harmonic_shift) / kBuzzZoneSemitones +
+      target_zone_offset0;
   const float target_zone_position1 =
-      (zone_note1 + harmonic_shift) / kBuzzZoneSemitones + spread;
+      (zone_note1 + harmonic_shift) / kBuzzZoneSemitones + spread +
+      target_zone_offset1;
 
   // RATE (SPEC R5): RenderBuzz has no internal oversampling of its own, but
   // its wavetable was generated at 96 kHz (see header). The port runs both
@@ -716,6 +805,14 @@ void BuzzEngine::Render(
       &zone_position0_, target_zone_position0, size * 2);
   ParameterInterpolator zone1_modulation(
       &zone_position1_, target_zone_position1, size * 2);
+  ParameterInterpolator ratio0_modulation(
+      &sync_ratio0_, target_sync_ratio0, size * 2);
+  ParameterInterpolator ratio1_modulation(
+      &sync_ratio1_, target_sync_ratio1, size * 2);
+  ParameterInterpolator gain0_modulation(
+      &sync_gain0_, target_sync_gain0, size * 2);
+  ParameterInterpolator gain1_modulation(
+      &sync_gain1_, target_sync_gain1, size * 2);
   const float voice_ratio = target_frequency1 /
       (target_frequency0 > 1.0e-9f ? target_frequency0 : 1.0e-9f);
 
@@ -737,21 +834,10 @@ void BuzzEngine::Render(
       const float zp0 = zone0_modulation.Next();
       const float zp1 = zone1_modulation.Next();
 
-      phase0_ += f0;
-      if (phase0_ >= 1.0f) {
-        phase0_ -= 1.0f;
-      } else if (phase0_ < 0.0f) {
-        phase0_ += 1.0f;
-      }
-      phase1_ += f1;
-      if (phase1_ >= 1.0f) {
-        phase1_ -= 1.0f;
-      } else if (phase1_ < 0.0f) {
-        phase1_ += 1.0f;
-      }
-
-      osc0_sub[s] = ReadZoneCrossfade(zp0, phase0_);
-      osc1_sub[s] = ReadZoneCrossfade(zp1, phase1_);
+      osc0_sub[s] = RenderSyncedVoice(zp0, f0, ratio0_modulation.Next(),
+          gain0_modulation.Next(), &phase0_, &next0_);
+      osc1_sub[s] = RenderSyncedVoice(zp1, f1, ratio1_modulation.Next(),
+          gain1_modulation.Next(), &phase1_, &next1_);
     }
 
     // [0.25, 0.5, 0.25] decimation to the output rate: a null at 48 kHz for

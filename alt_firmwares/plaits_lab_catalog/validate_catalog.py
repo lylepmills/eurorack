@@ -57,7 +57,7 @@ AUDITED_STOCK_CONTROLS = {
 AUDITED_BRAIDS_CONTROLS = {
     "blown": ["Body", "Focus", "Blow", "Reed"],
     "bowed": ["Bow position", "Bow pressure", "Nut damping", "Body"],
-    "buzz": ["Detune", "Buzz", "Spread", "Reach"],
+    "buzz": ["Detune", "Buzz", "Spread", "Sync"],
     "csaw": ["Depth", "Width", "Bend", "Tilt"],
     "cymbal": ["Color", "Tone", "Spread", "Resonance"],
     "digital-modulation": ["Frame", "Symbol rate", "Shaping", "Payload"],

@@ -139,18 +139,20 @@
 // sum's partial cancellation into a real two-voice width instead of
 // discarding it.
 //
-// THE FOURTH MACRO, and the trap made useful on purpose. MACRO widens
-// HARMONICS' detune reach past the module's own sub-semitone ceiling, with a
-// detent at noon that reproduces the ceiling to within a third of a cent
-// (kBuzzStockDetuneSemitones = 32767/32768 st: the DE-QUANTIZED form of
-// `(parameter_[1] >> 8) / 128`, whose integer shift actually lands on
-// 127/128 = 0.9922 st at parameter_[1] = 32767 -- see the declared deviation
-// below). MORPH gives oscillator 2 the independent
-// harmonic-content axis the parameter-index trap above could have been
-// mistaken for -- zero at noon (both oscillators read the same TIMBRE-chosen
-// zone, exactly Braids), a bipolar zone offset away from it. Braids' one
-// TIMBRE knob cannot separate the two voices' harmonic content at all; MORPH
-// is that missing control made real instead of accidental.
+// THE FOURTH MACRO. MACRO is hard sync inside each voice, Braids exactly at
+// noon (2026-12-05; until then it widened HARMONICS' detune reach to an
+// octave, a second control on the dimension HARMONICS already set). Each
+// voice reads its pulse train k times as fast and restarts it at every one
+// of its own cycles: right of noon both voices sync, k rising to 4 at the
+// end; left of noon voice 2 alone syncs, the same way, against a plain
+// voice 1. The restart is smoothed by PolyBLEP. HARMONICS keeps Braids' own
+// sub-semitone detune, so the two voices still beat against each other at
+// any sync. MORPH gives oscillator 2 the independent harmonic-content axis
+// the parameter-index trap above could have been mistaken for -- zero at
+// noon (both oscillators read the same TIMBRE-chosen zone, exactly Braids),
+// a bipolar zone offset away from it. Braids' one TIMBRE knob cannot
+// separate the two voices' harmonic content at all; MORPH is that missing
+// control made real instead of accidental.
 //
 // Declared deviations from Braids:
 //   - the decimator is the [0.25, 0.5, 0.25] 3-tap halfband. Braids has none
@@ -162,9 +164,18 @@
 //     crossfade weight once per 24-sample block and steps pitch the same
 //     way. SPEC's `sub-oscillator` write-up calls the equivalent block-rate
 //     zipper "a Braids bug, not character"; the same reasoning applies here.
-//   - MORPH (zone spread) and MACRO's detune ceiling above the module's own
-//     ~1 semitone have no Braids equivalent at all; both are declared new
-//     axes, not reproductions, and are not verified against hardware.
+//   - MORPH (zone spread) and MACRO's sync have no Braids equivalent at all;
+//     both are declared new axes, not reproductions, and are not verified
+//     against hardware. Both are exactly Braids at noon.
+//   - TIMBRE's range is rescaled to the note (2026-12-04). Braids shifts the
+//     zone by up to 128 semitones, which reaches the last zone, a bare sine,
+//     long before TIMBRE 0: everything below noon is one sine at note 48,
+//     below 70% at note 72. The port shifts by the note's own distance to
+//     that zone instead, so TIMBRE 0 is the sine and every step changes the
+//     harmonic count; TIMBRE 1 is unchanged, Braids' brightest. A note at or
+//     above that zone has no travel, as in Braids.
+//   - every voice runs one 2x sub-sample (about 10 us) late, for the sync
+//     restart's PolyBLEP; at noon it is otherwise Braids' read.
 //   - the detune is de-quantized. Braids' offset is the INTEGER
 //     `parameter_[1] >> 8` in 1/128-semitone units, so its travel is a
 //     staircase of 128 steps ending at 127/128 = 99.22 cents; the port's is
@@ -192,9 +203,11 @@ const int kBuzzNumZones = 15;
 // of reference pitch per zone.
 const float kBuzzZoneSemitones = 8.0f;
 
-// analog_oscillator.cc:568: `(32767 - parameter_) >> 1`, continuous and
-// converted from 1/128-semitone pitch units to semitones: 32767 / (2 * 128).
-const float kBuzzShiftSemitones = 32767.0f / 256.0f;
+// analog_oscillator.cc:568's shift is `(32767 - parameter_) >> 1`, up to
+// 32767 / 256 semitones; the port scales TIMBRE's shift to the note's
+// distance to the last zone (the bare sine) instead, see the header. That
+// zone's reference note:
+const float kBuzzSineZoneNote = (kBuzzNumZones - 1) * kBuzzZoneSemitones;
 
 // analog_oscillator.h's kHighestNote (128 * 128, analog_oscillator.cc:42) and
 // the pitch_ >= 0 clamp (analog_oscillator.cc:82-86) both apply to pitch_
@@ -207,12 +220,12 @@ const float kBuzzZoneSelectMaxNote = 128.0f;
 
 // analog_oscillator.cc:339: `parameter_[1] >> 8`, continuous and converted to
 // semitones: 32767 / (256 * 128) = 32767 / 32768. The module's own detune
-// ceiling -- just under one semitone -- and the value MACRO's detent must
-// reproduce exactly.
+// ceiling -- just under one semitone -- and HARMONICS' full travel.
 const float kBuzzStockDetuneSemitones = 32767.0f / 32768.0f;
 
-// MACRO's new ceiling: a full octave apart at MACRO = 1, unison at MACRO = 0.
-const float kBuzzMacroMaxDetuneSemitones = 12.0f;
+// MACRO's sync: the ratio rises from 1 at noon by up to this much at either
+// end (k = 4: two octaves of pulses inside each cycle).
+const float kBuzzMaxSyncRatioOffset = 3.0f;
 
 // MORPH's new axis: how far oscillator 2's zone can diverge from
 // oscillator 1's, in zones (8 semitones of reference pitch each).
@@ -247,6 +260,15 @@ class BuzzEngine : public Engine {
   // output period, per oscillator.
   float osc0_decimator_;
   float osc1_decimator_;
+
+  // MACRO's sync, per oscillator: the ratio k and its level, interpolated
+  // across each block, and the PolyBLEP's pending next sub-sample.
+  float sync_ratio0_;
+  float sync_ratio1_;
+  float sync_gain0_;
+  float sync_gain1_;
+  float next0_;
+  float next1_;
 
   DISALLOW_COPY_AND_ASSIGN(BuzzEngine);
 };
