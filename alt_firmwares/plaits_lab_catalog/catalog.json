@@ -4625,9 +4625,9 @@
     "buzz": {
       "controls": {
         "harmonics": "Detunes the second voice from unison up to just under a semitone, as Braids does.",
-        "timbre": "Sweeps harmonic count across its whole travel, from a bare sine at 0 to the fullest stack the module holds for that note at 1.",
+        "timbre": "Sweeps harmonic count over its whole travel, from a bare sine to the fullest stack the module holds for that note.",
         "morph": "Offsets the second voice's harmonic content away from the first, zero at noon.",
-        "macro": "Hard-syncs a faster copy inside each voice, Braids at noon: above noon both voices, up to four times as fast; below noon the second voice alone."
+        "macro": "Hard-syncs a faster copy in each voice; Braids at noon, both voices above it, the second voice alone below."
       },
       "trigger": "Realigns the two oscillator phases so each triggered note starts alike."
     },

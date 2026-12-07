@@ -28,7 +28,7 @@
     {
       "id": "timbre",
       "label": "Buzz",
-      "description": "Sweeps harmonic count across its whole travel, from a bare sine at 0 to the fullest stack the module holds for that note at 1."
+      "description": "Sweeps harmonic count over its whole travel, from a bare sine to the fullest stack the module holds for that note."
     },
     {
       "id": "morph",
@@ -38,7 +38,7 @@
     {
       "id": "macro",
       "label": "Sync",
-      "description": "Hard-syncs a faster copy inside each voice, Braids at noon: above noon both voices, up to four times as fast; below noon the second voice alone."
+      "description": "Hard-syncs a faster copy in each voice; Braids at noon, both voices above it, the second voice alone below."
     }
   ],
   "outputs": {
