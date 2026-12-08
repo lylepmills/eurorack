@@ -1920,7 +1920,7 @@
       "author": "Lyle Mills",
       "origin": "Rubato Lab",
       "family": "Coupled",
-      "description": "Seven detuned band-limited voices pull into sync, a supersaw that finds itself, and can split into two, three or four clusters that step the register up.",
+      "description": "Four detuned band-limited voices pull into sync, a supersaw that finds itself, and can split into two, three or four clusters that step the register up.",
       "tags": [
         "experimental",
         "kuramoto",
@@ -1934,8 +1934,8 @@
         "Wave"
       ],
       "outputs": [
-        "Mono: the flock. Stereo: left spread of the seven voices.",
-        "Mono: the same seven phases as sines. Stereo: right spread of the seven voices."
+        "Mono: the flock. Stereo: left spread of the four voices.",
+        "Mono: the same four phases as sines. Stereo: right spread of the four voices."
       ],
       "source": {
         "header": "plaits/dsp/engine2/phase_flock_engine.h",
@@ -4551,8 +4551,8 @@
     },
     "phase-flock": {
       "controls": {
-        "harmonics": "Detunes the seven voices up to 0.7 semitones at the outermost, from one unison wave to a supersaw chorus, with a little drift that grows with the spread.",
-        "timbre": "Couples the voices: from a free chorus, through capturing them one or two at a time nearest the centre first, to one locked and focused wave.",
+        "harmonics": "Detunes the four voices up to 0.7 semitones at the outermost, from one unison wave to a supersaw chorus, with a little drift that grows with the spread.",
+        "timbre": "Couples the voices: from a free chorus, through capturing them in pairs nearest the centre first, to one locked and focused wave.",
         "morph": "Sets the cluster order: one group, then two, three or four evenly spaced, which steps the register up an octave, a twelfth and two octaves.",
         "macro": "Shapes every voice: triangle at zero, saw at noon, square at the top."
       },

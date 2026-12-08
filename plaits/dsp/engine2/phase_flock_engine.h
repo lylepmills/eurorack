@@ -1,14 +1,14 @@
 // Copyright 2026 Lyle Mills.
 // SPDX-License-Identifier: MIT
 //
-// Mean-field coupled phase-oscillator synthesis engine: seven band-limited
+// Mean-field coupled phase-oscillator synthesis engine: four band-limited
 // voices, detuned like a supersaw, pull on each other through a Kuramoto
 // coupling. Unlocked they are a detuned chorus; locked, one focused wave.
 //
-// OUT: the flock. AUX: the same seven phases as sines. In stereo mode,
+// OUT: the flock. AUX: the same four phases as sines. In stereo mode,
 // OUT/AUX become L/R: each voice holds a fixed equal-power pan position in
-// detune order, with the near-zero-detune voice centred, so synchronization
-// audibly collapses the stereo width toward mono.
+// detune order, spread evenly across the field, so synchronization audibly
+// collapses the stereo width toward mono.
 
 #ifndef PLAITS_DSP_ENGINE2_PHASE_FLOCK_ENGINE_H_
 #define PLAITS_DSP_ENGINE2_PHASE_FLOCK_ENGINE_H_
@@ -17,7 +17,7 @@
 
 namespace plaits {
 
-const int kNumPhaseFlockOscillators = 7;
+const int kNumPhaseFlockOscillators = 4;
 
 class PhaseFlockEngine : public Engine {
  public:
