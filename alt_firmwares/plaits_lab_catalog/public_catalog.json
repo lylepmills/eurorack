@@ -1678,46 +1678,6 @@
       }
     },
     {
-      "id": "attractor",
-      "packageId": "rubato/attractor",
-      "name": "Attractor",
-      "author": "Lyle Mills",
-      "origin": "Rubato Lab",
-      "family": "Chaos",
-      "description": "A bounded three-state cyclic flow turns deterministic attractor motion into audio.",
-      "tags": [
-        "experimental",
-        "chaos",
-        "attractor",
-        "nonlinear"
-      ],
-      "controls": [
-        "Lobe density",
-        "Damping and chaos",
-        "Coordinate scan",
-        "Rate skew"
-      ],
-      "outputs": [
-        "Selected attractor coordinate; the stereo toggle does not change this fixed MAIN/AUX pair.",
-        "Coordinate one step behind in the cyclic flow; the stereo toggle does not change this fixed MAIN/AUX pair."
-      ],
-      "version": "1.0.0",
-      "digest": "sha256:b1291ecfdf9611c82c896c1d568079cc6459b6aa50a2c0b71b861d4af9ab8e42",
-      "documentationDigest": "sha256:c6e83dcc141361a2478548e6e455c41ded685d33f69760e34ebe30662e9f70e0",
-      "manual": {
-        "controls": {
-          "harmonics": "Changes the density and spacing of the attractor lobes.",
-          "timbre": "Moves the flow from damped motion into a more chaotic regime.",
-          "morph": "Scans the audible projection among the X, Y, and Z coordinates.",
-          "macro": "Skews coordinate integration rates to reshape the cyclic motion."
-        },
-        "trigger": "Deterministically reseeds the three-state flow."
-      },
-      "implementation": {
-        "className": "AttractorEngine"
-      }
-    },
-    {
       "id": "undertow",
       "packageId": "rubato/undertow",
       "name": "Undertow",
@@ -4223,7 +4183,6 @@
       "tapfield",
       "phase-weave",
       "sideband-bank",
-      "attractor",
       "reed-pipe",
       "phase-flock",
       "rulefield",
@@ -4248,7 +4207,8 @@
   },
   "retiredEngines": {
     "virtual-analog-dual": "virtual-analog-variant",
-    "virtual-analog-crossfade": "virtual-analog-variant"
+    "virtual-analog-crossfade": "virtual-analog-variant",
+    "attractor": "gendy"
   },
   "presets": {
     "experimental": [
