@@ -1421,7 +1421,7 @@
         "Mono: spatial derivative. Stereo: a second pickup one quarter of the scan span away."
       ],
       "version": "1.0.0",
-      "digest": "sha256:b6b9317ca40bb358f38d60bfe5a72416effcc5c2359cc4897da628e9cf64bb43",
+      "digest": "sha256:bf2ff5cbc3893467557e95d2903cd3c4f8588bf78238f8f37ea64ae2e0d2bc8c",
       "documentationDigest": "sha256:5d4ba1fe2b40159f846098bf344e47f79dd571d03cfd3ca4b1d2371f7dc8eda3",
       "manual": {
         "controls": {
@@ -1804,7 +1804,7 @@
       "author": "Lyle Mills",
       "origin": "Rubato Lab",
       "family": "Coupled",
-      "description": "Seven detuned band-limited voices pull into sync, a supersaw that finds itself, and can split into two, three or four clusters that step the register up.",
+      "description": "Four detuned band-limited voices pull into sync, a supersaw that finds itself, and can split into two, three or four clusters that step the register up.",
       "tags": [
         "experimental",
         "kuramoto",
@@ -1818,16 +1818,16 @@
         "Wave"
       ],
       "outputs": [
-        "Mono: the flock. Stereo: left spread of the seven voices.",
-        "Mono: the same seven phases as sines. Stereo: right spread of the seven voices."
+        "Mono: the flock. Stereo: left spread of the four voices.",
+        "Mono: the same four phases as sines. Stereo: right spread of the four voices."
       ],
       "version": "1.0.0",
-      "digest": "sha256:f70373d8590c1795ccc2c4bb393caa6666752875e81ee6dd78f063bee42073f0",
-      "documentationDigest": "sha256:2587ae357da57c057bee060dd602265a22a8b7f2cf84e30c3499393f8a4250c7",
+      "digest": "sha256:741aad6c38034a62543a206178546c680bd526f39ea0ddf69edb6d3d92138d92",
+      "documentationDigest": "sha256:3833a5fa243e08182415b6732bd37ae4334e5e1ac8036bab9a1ba401e601df10",
       "manual": {
         "controls": {
-          "harmonics": "Detunes the seven voices up to 0.7 semitones at the outermost, from one unison wave to a supersaw chorus, with a little drift that grows with the spread.",
-          "timbre": "Couples the voices: from a free chorus, through capturing them one or two at a time nearest the centre first, to one locked and focused wave.",
+          "harmonics": "Detunes the four voices up to 0.7 semitones at the outermost, from one unison wave to a supersaw chorus, with a little drift that grows with the spread.",
+          "timbre": "Couples the voices: from a free chorus, through capturing them in pairs nearest the centre first, to one locked and focused wave.",
           "morph": "Sets the cluster order: one group, then two, three or four evenly spaced, which steps the register up an octave, a twelfth and two octaves.",
           "macro": "Shapes every voice: triangle at zero, saw at noon, square at the top."
         },
@@ -3658,8 +3658,8 @@
         "Spread"
       ],
       "outputs": [
-        "Mono: folded chord. Stereo: folded left channel of the Shepard helix.",
-        "Mono: unfolded chord. Stereo: folded right channel of the Shepard helix."
+        "Mono: the whole chord stack. Stereo: the left side of the helix, spread from low octaves left to high octaves right.",
+        "Mono: the same chord stack as OUT. Stereo: the right side, so each voice crosses the field as it glides."
       ],
       "sharedModules": [
         "chord-bank"
@@ -3668,8 +3668,8 @@
         "color": "#5796E4"
       },
       "version": "1.0.0",
-      "digest": "sha256:d36e7034f039f27293eb0a34e006d0b08c20ef2b5773cc7a2763289b671b9403",
-      "documentationDigest": "sha256:31423b9bd1c7615083346119c55e11f346965f47c6a09df4adcb4cb4bb39b323",
+      "digest": "sha256:815acae474ded4049392c365c6cde8f3115dafc9b917e6b859685c10c9dded89",
+      "documentationDigest": "sha256:8d42f6d5a07d8bf5d445dfdfe00b42dd964a80024b4227444f92c28a654e1077",
       "manual": {
         "controls": {
           "harmonics": "Selects the chord, voiced at every octave of the helix at once.",
