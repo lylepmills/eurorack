@@ -124,7 +124,6 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
     "tapfield": "sha256:6578f7d5917bb2ec47614f15bb6e9eb2cffb4134e1a7762079cc10f794cc66c3",
     "phase-weave": "sha256:248c802cb61734cf6e0b9dcc188e7a986398392f703f920658b963e6255f4a9c",
     "sideband-bank": "sha256:8e7e18b53e53f0a4c691b96c8442dac9325fe88a00d8b8d69f5cc3bf91d1d8b8",
-    "attractor": "sha256:8876de4803dacb7ffd801b56e4cffcbd9ee27d5ece2d14b84f8b0ec2faecd6c0",
     "undertow": "sha256:355e1efde585a8822ff8c8aaa1f53b25798e32b4878d24233d872f425f3a80a6",
     "reed-pipe": "sha256:08eb4b2000fff1efcd710089749689b251ed74e8d682f7ab325c01563e5d9476",
     "phase-flock": "sha256:04726165f82a212d130b2f92dff503ebd9d3809b209ece9dfda356d7cf9b6c17",
@@ -158,7 +157,7 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
 }
 
 REMAINING_FIXED_PAIR_ENGINES = {
-    "pulsar", "attractor", "spectral-spiral", "bytebeat",
+    "pulsar", "spectral-spiral", "bytebeat",
     "diatonic-chord", "scale-stack", "wavetable-chord",
     "wavetable-scale-stack", "shakers", "brass",
 }

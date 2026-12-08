@@ -19,6 +19,7 @@ test("the Worker carries the catalog's retired-engine map", () => {
   assert.deepEqual(retiredEngines, {
     "virtual-analog-dual": "virtual-analog-variant",
     "virtual-analog-crossfade": "virtual-analog-variant",
+    attractor: "gendy",
   });
   for (const replacement of Object.values(retiredEngines)) {
     assert.ok(approvedEngineIds.includes(replacement), `${replacement} must be approved`);
@@ -44,4 +45,11 @@ test("while both are approved, a retired engine still builds as itself", () => {
   recipe.slots[0] = "virtual-analog-dual";
   const normalized = normalizeRecipe(recipe);
   assert.equal(normalized.slots[0], "virtual-analog-dual");
+});
+
+test("once removed, a retired engine builds its replacement", () => {
+  const recipe = structuredClone(fixture);
+  recipe.slots[0] = "attractor";
+  const normalized = normalizeRecipe(recipe);
+  assert.equal(normalized.slots[0], "gendy");
 });

@@ -40,10 +40,10 @@ test("the Worker and compiler catalogs contain the same approved IDs", async () 
     approvedEngineIds,
     compilerCatalog.engines.map((engine: { id: string }) => engine.id),
   );
-  // 98 while VA Variant stages beside the Dual and Crossfade models it
-  // retires (catalog.json retiredEngines), with Supersaw Chords; 96 once
-  // those two are removed.
-  assert.equal(approvedEngineIds.length, 98);
+  // 97 while VA Variant stages beside the Dual and Crossfade models it
+  // retires (catalog.json retiredEngines), with Supersaw Chords and without
+  // the retired Attractor; 95 once those two are removed.
+  assert.equal(approvedEngineIds.length, 97);
 });
 
 test("schema 24 carries distinct per-slot Wavetable data", async () => {
@@ -1798,7 +1798,7 @@ test("version 6 accepts a 32-slot fourth-bank recipe with no custom banks", asyn
   };
   const fourthBank = [
     "loopback", "lockstep", "tapfield", "phase-weave",
-    "sideband-bank", "attractor", "undertow", "reed-pipe",
+    "sideband-bank", "rulefield", "undertow", "reed-pipe",
   ];
   const makeRecipe = (slotIds: string[], schemaVersion = 6) => ({
     ...fixture,

@@ -35,10 +35,11 @@ class GenerateEngineConfigTest(unittest.TestCase):
         return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
 
     def test_catalog_matches_the_approved_product_catalog(self) -> None:
-        # 98 while Virtual Analog Variant stages alongside the Dual and
-        # Crossfade models it unifies (and with Supersaw Chords); 96 once those
-        # two retire behind the website's recipe alias.
-        self.assertEqual(len(CATALOG), 98)
+        # 97 while Virtual Analog Variant stages alongside the Dual and
+        # Crossfade models it unifies (and with Supersaw Chords, without the
+        # retired Attractor); 95 once those two retire behind the website's
+        # recipe alias.
+        self.assertEqual(len(CATALOG), 97)
 
     def test_lpc_words_emits_its_prosody_behavior_mask(self) -> None:
         recipe = self.load("default_recipe.json")
@@ -1695,7 +1696,6 @@ class GenerateEngineConfigTest(unittest.TestCase):
             "TapfieldEngine",
             "PhaseWeaveEngine",
             "SidebandEngine",
-            "AttractorEngine",
             "UndertowEngine",
             "ReedPipeEngine",
             "PhaseFlockEngine",
@@ -1726,7 +1726,7 @@ class GenerateEngineConfigTest(unittest.TestCase):
     def fourth_bank_slots(self) -> list[str]:
         return self.load("default_recipe.json")["slots"] + [
             "loopback", "lockstep", "tapfield", "phase-weave",
-            "sideband-bank", "attractor", "undertow", "reed-pipe",
+            "sideband-bank", "rulefield", "undertow", "reed-pipe",
         ]
 
     def test_fourth_bank_recipe_renders_a_32_engine_registry(self) -> None:

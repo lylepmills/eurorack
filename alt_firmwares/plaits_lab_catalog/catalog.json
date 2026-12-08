@@ -4,7 +4,8 @@
   "packageVersion": "1.0.0",
   "retiredEngines": {
     "virtual-analog-dual": "virtual-analog-variant",
-    "virtual-analog-crossfade": "virtual-analog-variant"
+    "virtual-analog-crossfade": "virtual-analog-variant",
+    "attractor": "gendy"
   },
   "fmCapabilities": {
     "linearTzfm": [
@@ -55,7 +56,6 @@
       "tapfield",
       "phase-weave",
       "sideband-bank",
-      "attractor",
       "reed-pipe",
       "phase-flock",
       "rulefield",
@@ -120,7 +120,6 @@
       "tapfield",
       "phase-weave",
       "sideband-bank",
-      "attractor",
       "undertow",
       "reed-pipe",
       "phase-flock",
@@ -1797,44 +1796,6 @@
         "alreadyEnveloped": false,
         "outGain": 0.511,
         "auxGain": 0.511
-      }
-    },
-    {
-      "id": "attractor",
-      "packageId": "rubato/attractor",
-      "name": "Attractor",
-      "author": "Lyle Mills",
-      "origin": "Rubato Lab",
-      "family": "Chaos",
-      "description": "A bounded three-state cyclic flow turns deterministic attractor motion into audio.",
-      "tags": [
-        "experimental",
-        "chaos",
-        "attractor",
-        "nonlinear"
-      ],
-      "controls": [
-        "Lobe density",
-        "Damping and chaos",
-        "Coordinate scan",
-        "Rate skew"
-      ],
-      "outputs": [
-        "Selected attractor coordinate; the stereo toggle does not change this fixed MAIN/AUX pair.",
-        "Coordinate one step behind in the cyclic flow; the stereo toggle does not change this fixed MAIN/AUX pair."
-      ],
-      "source": {
-        "header": "plaits/dsp/engine2/attractor_engine.h",
-        "className": "AttractorEngine",
-        "member": "attractor_engine_",
-        "files": [
-          "plaits/dsp/engine2/attractor_engine.cc"
-        ]
-      },
-      "postProcessing": {
-        "alreadyEnveloped": false,
-        "outGain": 1.113,
-        "auxGain": 1.113
       }
     },
     {
@@ -4521,15 +4482,6 @@
         "macro": "Biases energy between the upper and lower sideband banks."
       },
       "trigger": "Rephases both finite sideband banks."
-    },
-    "attractor": {
-      "controls": {
-        "harmonics": "Changes the density and spacing of the attractor lobes.",
-        "timbre": "Moves the flow from damped motion into a more chaotic regime.",
-        "morph": "Scans the audible projection among the X, Y, and Z coordinates.",
-        "macro": "Skews coordinate integration rates to reshape the cyclic motion."
-      },
-      "trigger": "Deterministically reseeds the three-state flow."
     },
     "undertow": {
       "controls": {
