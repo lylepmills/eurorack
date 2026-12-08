@@ -58,37 +58,54 @@ class ScannedEngine : public Engine {
 
  private:
   // These run once per strike or per change of a knob, so unrolling their
-  // loops buys nothing and multiplies their flash. Strike() is also built
-  // for size, which -- unlike for the others -- saves a few hundred bytes.
+  // loops buys nothing and multiplies their flash. (Strike() was once built
+  // for size, but a strike lands in an audio block of its own, on top of
+  // that block's render and physics, and -Os made it the engine's worst
+  // block.)
 #if defined(__clang__)
-  void Strike(float harmonics, float amount);
+  float Strike(float harmonics, float amount);
   void ComputeDriveShape(float harmonics);
   void ComputeMasses(float inharmonicity, float structure);
 #else
-  __attribute__((optimize("Os")))
-  void Strike(float harmonics, float amount);
+  __attribute__((optimize("no-unroll-loops")))
+  float Strike(float harmonics, float amount);
   __attribute__((optimize("no-unroll-loops")))
   void ComputeDriveShape(float harmonics);
   __attribute__((optimize("no-unroll-loops")))
   void ComputeMasses(float inharmonicity, float structure);
 #endif
-  // Runs every step while TRIG is unpatched, but unrolling it would cost
-  // more flash than the few cycles it saves.
+  // Unrolling the step's two passes over the string measured no faster,
+  // and cost the better part of a kilobyte of flash.
 #if defined(__clang__)
-  void Drive(float nonlinearity, float* acceleration, float* acceleration_sum);
-#else
-  __attribute__((optimize("no-unroll-loops")))
-  void Drive(float nonlinearity, float* acceleration, float* acceleration_sum);
-#endif
   void Step(
       float inharmonicity,
       float structure,
       float damping,
       float nonlinearity,
       bool driven);
-  float ReadPickup(
+#else
+  __attribute__((optimize("no-unroll-loops")))
+  void Step(
+      float inharmonicity,
+      float structure,
+      float damping,
+      float nonlinearity,
+      bool driven);
+#endif
+  // Rarely does more than compare; kept out of line, as its two callers
+  // would otherwise each carry the scaling loop.
+#if defined(__clang__)
+  __attribute__((noinline)) void Limit(float peak);
+#else
+  __attribute__((noinline, optimize("no-unroll-loops")))
+  void Limit(float peak);
+#endif
+  // Runs once a sample per pickup, inlined into Render(): stereo reads two,
+  // and out of line each call reloaded every constant it uses.
+  __attribute__((always_inline)) inline float ReadPickup(
       float phase,
       float timbre,
+      float fold_gain,
       float fold_amount,
       float* derivative) const;
 
@@ -109,9 +126,15 @@ class ScannedEngine : public Engine {
   float drive_noise_;
   // The drive's noise, low-passed so it pushes rather than hisses.
   float drive_lp_;
+  // The mean position and velocity the last step left behind (rounding
+  // only), taken off at the next step.
+  float position_drift_;
+  float velocity_drift_;
   float scan_phase_;
   float physics_phase_;
   bool reset_pending_;
+  // When the masses and the drive's shape are both due, they take turns.
+  bool drive_shape_turn_;
 
   DISALLOW_COPY_AND_ASSIGN(ScannedEngine);
 };
