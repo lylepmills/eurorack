@@ -3692,8 +3692,8 @@
         "Spread"
       ],
       "outputs": [
-        "Mono: folded chord. Stereo: folded left channel of the Shepard helix.",
-        "Mono: unfolded chord. Stereo: folded right channel of the Shepard helix."
+        "Mono: the whole chord stack. Stereo: the left side of the helix, spread from low octaves left to high octaves right.",
+        "Mono: the same chord stack as OUT. Stereo: the right side, so each voice crosses the field as it glides."
       ],
       "source": {
         "header": "plaits/dsp/engine2/helix_engine.h",

@@ -9,15 +9,12 @@
 
 namespace plaits {
 
-const int kHelixOctaves = 4;  // 16 voices -- the ship config. QEMU-estimated 80%
-                              // of budget, hardware-verified clean after the
-                              // staggered setup (flat per-block load) and the
-                              // seamless Shepard wrap landed; the earlier 4-octave
-                              // pops came from those two bugs, not headroom. 3
-                              // octaves runs at 62-75% (fallback with margin);
-                              // 6 octaves measures ~95% on the engine bracket
-                              // alone and overruns once ISR overhead lands on top
-                              // (hardware-validated, ~1% over the deadline).
+const int kHelixOctaves = 4;  // 16 voices -- the ship config. Summed voice by
+                              // voice across the block (helix_engine.cc), the
+                              // QEMU estimator puts it at 64% of the budget in
+                              // mono and 72% in stereo; sample by sample it was
+                              // 97% and 120%, and on hardware that missed
+                              // deadlines in mono and overran in stereo.
 
 class HelixEngine : public Engine {
  public:
@@ -42,9 +39,14 @@ class HelixEngine : public Engine {
 
  private:
   ChordBank chords_;
+  // The chord's notes folded into one octave, in octaves: recomputed when
+  // the chord changes.
+  int pitch_class_chord_;
+  float pitch_class_[kChordNumNotes];
   // Each voice reads two band-limited wavetables (see helix_engine.cc). The
-  // tables live in the shared RAM block and are rebuilt, a few harmonics a
-  // block, after every Reset (another engine may have used that RAM).
+  // tables live in the shared RAM block and are rebuilt, a couple of passes
+  // over a table a block, after every Reset (another engine may have used
+  // that RAM).
   void BuildStep();
   int16_t* tables_;          // 7 saw mips then 5 triangle mips, 256 each
   float* build_sine_;        // one cycle of sine, 256 entries (build only)
