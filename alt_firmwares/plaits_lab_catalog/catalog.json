@@ -4517,8 +4517,8 @@
     "sideband-bank": {
       "controls": {
         "harmonics": "Changes spacing between the finite sideband partials.",
-        "timbre": "Changes the geometric amplitude rolloff across each sideband ladder.",
-        "morph": "Selects how many partials are retained in the finite sum.",
+        "timbre": "Darkens or brightens each sideband ladder, setting both the per-partial rolloff and how far down the last partial sits.",
+        "morph": "Adds partials to the finite sum, one to twenty-four; each one added is audible and brightens the bank.",
         "macro": "Biases energy between the upper and lower sideband banks."
       },
       "trigger": "Rephases both finite sideband banks."

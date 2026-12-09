@@ -10,6 +10,7 @@
 #include <cmath>
 
 #include "plaits/dsp/oscillator/sine_oscillator.h"
+#include "stmlib/dsp/units.h"
 
 namespace plaits {
 
@@ -17,6 +18,8 @@ using namespace std;
 using namespace stmlib;
 
 namespace {
+
+const float kSidebandSemitonesPerDb = 1.9931569f;  // 12 * log2(10) / 20
 
 inline float WrapPhase(float phase) {
   return phase - static_cast<int>(phase);
@@ -26,6 +29,7 @@ struct DsfParameters {
   float rolloff;
   float rolloff_n;
   float weight_sum;
+  float make_up;
   int count;
 };
 
@@ -39,6 +43,14 @@ DsfParameters PrepareDsf(float rolloff, int count) {
   }
   parameters.weight_sum = (1.0f - parameters.rolloff_n) / \
       (1.0f - rolloff);
+  // The bank is normalised by its weight sum, its peak, so a bank of many
+  // partials is much quieter than one partial. Make up half of that loudness
+  // gap in dB: sqrt(weight_sum / rms_sum), exactly 1 for a single partial.
+  // The sum of squares is the same geometric series in rolloff^2.
+  const float rolloff_sq = rolloff * rolloff;
+  const float sum_sq = (1.0f - parameters.rolloff_n * parameters.rolloff_n) /
+      (1.0f - rolloff_sq);
+  parameters.make_up = Sqrt(parameters.weight_sum / Sqrt(sum_sq));
   return parameters;
 }
 
@@ -93,6 +105,15 @@ int GuardPartialCount(
   return requested;
 }
 
+// The per-partial ratio that puts the last of `count` partials `end_db` below
+// the first: 10^(end_db / 20 / (count - 1)), through the pitch-ratio table
+// (end_db / 20 decades = end_db * 12 * log2(10) / 20 semitones).
+inline float CountRolloff(float end_db, int count) {
+  if (count < 2) return 0.0f;
+  return SemitonesToRatio(
+      end_db * kSidebandSemitonesPerDb / static_cast<float>(count - 1));
+}
+
 }  // namespace
 
 void SidebandEngine::Init(BufferAllocator* allocator) {
@@ -130,10 +151,18 @@ void SidebandEngine::Render(
   const float base_rolloff = 0.08f + 0.88f * \
       parameters.timbre * parameters.timbre;
   const float asymmetry = 0.3f * (2.0f * parameters.macro - 1.0f);
+  // TIMBRE also sets how far down the LAST partial sits, -60 dB at 0 up to
+  // flat at 1, and each bank's ratio is the larger of that slope spread over
+  // its count and the per-partial rolloff above. A few partials behave as
+  // before; past them every added partial is audible and the bank brightens,
+  // where MORPH used to add partials 30 dB and more down (dead from ~15%).
+  const float end_db = -60.0f * (1.0f - parameters.timbre);
   const float upper_rolloff = min(
-      0.96f, base_rolloff * (1.0f + asymmetry));
+      0.96f, max(base_rolloff, CountRolloff(end_db, upper_count)) *
+          (1.0f + asymmetry));
   const float lower_rolloff = min(
-      0.96f, base_rolloff * (1.0f - asymmetry));
+      0.96f, max(base_rolloff, CountRolloff(end_db, lower_count)) *
+          (1.0f - asymmetry));
   const DsfParameters upper_parameters = PrepareDsf(
       upper_rolloff, upper_count);
   const DsfParameters lower_parameters = PrepareDsf(
@@ -173,7 +202,7 @@ void SidebandEngine::Render(
     const float carrier_cos = SineNoWrap(carrier_phase_ + 0.25f);
     const float band_sin = SineNoWrap(sideband_phase_);
     const float band_cos = SineNoWrap(sideband_phase_ + 0.25f);
-    out[i] = 0.86f * FiniteDsf(
+    out[i] = 0.86f * upper_parameters.make_up * FiniteDsf(
         carrier_sin,
         carrier_cos,
         band_sin,
@@ -181,7 +210,7 @@ void SidebandEngine::Render(
         sideband_phase_,
         upper_parameters,
         1.0f);
-    aux[i] = 0.86f * FiniteDsf(
+    aux[i] = 0.86f * lower_parameters.make_up * FiniteDsf(
         carrier_sin,
         carrier_cos,
         band_sin,
