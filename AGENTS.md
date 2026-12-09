@@ -21,8 +21,12 @@ The production editor is at <https://rubato.audio/plaits-palette/>.
   builds rotate orange, green, red, amber so the cyclic hardware order from
   green remains green, red, amber, orange. The build service must translate
   between the manifest order and the firmware registry.
-- The fourth synthesis macro is neutral at its midpoint for stock models. It is
-  controlled by the locked-frequency menu's blinking-green option.
+- The fourth synthesis macro is controlled by the locked-frequency menu's
+  blinking-green option. Keeping a stock or ported model's original sound at
+  the macro's midpoint is a guideline, not a rule: it suits a control that has
+  a different job on each side of noon, but when a whole-range control is the
+  more useful one, the original may sit at an end instead (on hardware, an end
+  is easier to reach than noon without a detent).
 - Keep generated binaries, WAV files, test renders, and build directories out
   of Git. They are reproducible artifacts.
 - Preserve the existing alternate-firmware features unless a task explicitly
