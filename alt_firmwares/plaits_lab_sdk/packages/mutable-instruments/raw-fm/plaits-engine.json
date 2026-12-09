@@ -36,7 +36,7 @@
     {
       "id": "macro",
       "label": "Depth",
-      "description": "Sets how deeply the feedback path drives itself around the stock amount."
+      "description": "Sets how hard the feedback path drives itself: none at zero, the stock amount at noon, three times it at the top."
     }
   ],
   "outputs": {

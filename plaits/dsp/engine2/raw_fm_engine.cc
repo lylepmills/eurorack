@@ -88,8 +88,9 @@ void RawFmEngine::Render(
   const float frequency_feedback = max(2.0f * parameters.morph - 1.0f, 0.0f);
 
   // MACRO scales how hard the feedback path drives itself. The detent is
-  // Braids' own depth.
-  const float depth = ApplyMacro(1.0f, 0.0f, 1.5f, parameters.macro);
+  // Braids' own depth; the top reaches 3x it. (It reached 1.5x, and the
+  // feedback had stopped changing the sound by about 70% of the knob.)
+  const float depth = ApplyMacro(1.0f, 0.0f, 3.0f, parameters.macro);
 
   // Braids' index law is LINEAR, unlike two-op-fm's squared curve, and plain
   // FM reaches a full cycle where the feedback variants reach half. The
