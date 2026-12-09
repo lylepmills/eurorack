@@ -11,8 +11,11 @@
 //
 // Two controls Braids does not have:
 //   MORPH bends the sawtooth segment, concave through straight to convex.
-//   MACRO tilts the notch plateau. At +1 the value step at the notch edge
-//   CANCELS, leaving a pure slope discontinuity; at -1 it doubles.
+//   MACRO tilts the notch plateau. Its reach is the plateau's own drop plus
+//   twice the pulse width (see TiltGap), so it stays audible on a shallow
+//   notch: partway up the value step at the notch edge CANCELS, leaving a pure
+//   slope discontinuity, and past that it reverses into a spike; toward -1 it
+//   deepens several-fold.
 //
 // Because MACRO can cancel the value step, a value-BLEP alone would leave the
 // engine aliasing worst exactly where the new control is most interesting, so
@@ -84,15 +87,16 @@ const float kCSawPulseStep = 2.0f;
 // MOVES the collapse rather than removing it.
 //
 // So the channels are separated on a second axis instead. BendSegment is
-// AFFINE in bend -- BendSegment(u, a) - BendSegment(u, b) = (a - b)(u^2 - u) --
-// so a constant, non-zero bend difference makes the two saw segments differ at
-// every interior point of the segment, at every knob position, with no fixed
-// point anywhere. The segment always exists (pw tops out at 0.375), so the two
+// affine in bend on each side of zero -- for bends of one sign,
+// BendSegment(u, a) - BendSegment(u, b) = (a - b)(u^8 - u), and its mirror --
+// and differs in form across zero, so a constant, non-zero bend difference
+// makes the two saw segments differ at every interior point of the segment, at
+// every knob position, with no fixed point anywhere. The segment always exists (pw tops out at 0.375), so the two
 // channels can never coincide.
 //
 // The offset deliberately carries the aux bend OUTSIDE the [-1, 1] the knob
 // reaches: clamping it back would reintroduce a fixed point at the extreme.
-// At the top of MORPH the aux bend hits 1.35, where the segment dips 2.3%
+// At the top of MORPH the aux bend hits 1.35, where the segment dips about 19%
 // below its start before rising -- a continuous wiggle, not a new
 // discontinuity, and the integrated BLEP stays exact because
 // BendSegmentSlope is the true derivative at any bend. OUT is untouched.

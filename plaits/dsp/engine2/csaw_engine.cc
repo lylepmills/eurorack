@@ -24,17 +24,37 @@ namespace {
 
 // The sawtooth segment, reparameterised by MORPH. `u` runs 0..1 across the
 // segment and the endpoints are pinned, so bend = 0 returns Braids' straight
-// ramp exactly. Above zero the segment leaves at slope 0 and arrives at 2
-// (convex); below zero the two are swapped (concave).
-// One expression covers both signs: at bend = +1 it is u*u (leaves at slope
-// 0, arrives at 2), at -1 it is 2u - u*u (the mirror), at 0 it is u.
+// ramp exactly. Above zero the ramp blends toward u^8 (convex: it leaves at
+// slope 0 and arrives at 8 at full bend); below zero toward the mirror,
+// 1 - (1 - u)^8 (concave). A u^2 blend, the first version, stopped changing
+// the tone over most of each half of the knob.
 inline float BendSegment(float u, float bend) {
-  return u * (1.0f - bend) + bend * u * u;
+  if (bend >= 0.0f) {
+    const float u2 = u * u, u4 = u2 * u2;
+    return u * (1.0f - bend) + bend * u4 * u4;
+  }
+  const float v = 1.0f - u, v2 = v * v, v4 = v2 * v2;
+  return u * (1.0f + bend) - bend * (1.0f - v4 * v4);
 }
 
 // d/du of the above, needed at both segment ends for the integrated BLEP.
 inline float BendSegmentSlope(float u, float bend) {
-  return (1.0f - bend) + 2.0f * bend * u;
+  if (bend >= 0.0f) {
+    const float u2 = u * u, u4 = u2 * u2;
+    return (1.0f - bend) + 8.0f * bend * u4 * u2 * u;
+  }
+  const float v = 1.0f - u, v2 = v * v, v4 = v2 * v2;
+  return (1.0f + bend) - 8.0f * bend * v4 * v2 * v;
+}
+
+// MACRO's reach. The plateau tilts by its own drop, pw - depth, plus
+// kTiltReach * pw, so Tilt stays audible when the notch is shallow: with
+// pw - depth alone the default notch left the whole knob about a decibel of
+// change. A little above noon the step cancels and above that it reverses into
+// a spike; below noon it deepens. Zero tilt is untouched.
+const float kTiltReach = 2.0f;
+inline float TiltGap(float pw, float depth) {
+  return (pw - depth) + kTiltReach * pw;
 }
 
 }  // namespace
@@ -130,7 +150,7 @@ void CSawEngine::Render(
     const float tilt = tilt_modulation.Next();
 
     // Slope of the tilted plateau, and of the segment at both of its ends.
-    const float plateau_slope = tilt * (pw - depth_) / pw;
+    const float plateau_slope = tilt * TiltGap(pw, depth_) / pw;
     const float slope_in = BendSegmentSlope(0.0f, bend);
     const float slope_out = BendSegmentSlope(1.0f, bend);
 
@@ -139,14 +159,14 @@ void CSawEngine::Render(
       const float start = phase_, end = start + f;
       const bool wrap = end < 0.0f || end >= 1.0f;
       if (wrap) { depth_ = target_depth; depth_aux_ = target_depth_aux; }
-      const float plateau = tilt * (pw - depth_) / pw;
-      TzfmEdge(start, end, previous_pw_, pw, (pw - depth_) * (1.0f - tilt),
+      const float plateau = tilt * TiltGap(pw, depth_) / pw;
+      TzfmEdge(start, end, previous_pw_, pw, ((pw - depth_) - tilt * TiltGap(pw, depth_)),
           slope_in - plateau, &this_sample, &next_sample);
       TzfmEdge(start, end, 0.0f, 0.0f, depth_ - 1.0f,
           plateau - slope_out, &this_sample, &next_sample);
       if (stereo) {
-        const float plateau_aux = tilt * (pw - depth_aux_) / pw;
-        TzfmEdge(start, end, previous_pw_, pw, (pw - depth_aux_) * (1.0f - tilt),
+        const float plateau_aux = tilt * TiltGap(pw, depth_aux_) / pw;
+        TzfmEdge(start, end, previous_pw_, pw, ((pw - depth_aux_) - tilt * TiltGap(pw, depth_aux_)),
             BendSegmentSlope(0.0f, bend + kCSawStereoBend) - plateau_aux,
             &this_sample_aux, &next_sample_aux);
         TzfmEdge(start, end, 0.0f, 0.0f, depth_aux_ - 1.0f,
@@ -172,7 +192,7 @@ void CSawEngine::Render(
       const float this_int = ThisIntegratedBlepSample(t);
       const float next_int = NextIntegratedBlepSample(t);
 
-      const float step = (pw - depth_) * (1.0f - tilt);
+      const float step = ((pw - depth_) - tilt * TiltGap(pw, depth_));
       this_sample += step * this_blep;
       next_sample += step * next_blep;
 
@@ -181,11 +201,11 @@ void CSawEngine::Render(
       next_sample += slope_step * next_int;
 
       if (stereo) {
-        const float step_aux = (pw - depth_aux_) * (1.0f - tilt);
+        const float step_aux = ((pw - depth_aux_) - tilt * TiltGap(pw, depth_aux_));
         this_sample_aux += step_aux * this_blep;
         next_sample_aux += step_aux * next_blep;
 
-        const float plateau_slope_aux = tilt * (pw - depth_aux_) / pw;
+        const float plateau_slope_aux = tilt * TiltGap(pw, depth_aux_) / pw;
         const float slope_in_aux = BendSegmentSlope(0.0f, bend + kCSawStereoBend);
         const float slope_step_aux = (slope_in_aux - plateau_slope_aux) * f;
         this_sample_aux += slope_step_aux * this_int;
@@ -215,7 +235,7 @@ void CSawEngine::Render(
       this_sample += step * this_blep;
       next_sample += step * next_blep;
 
-      const float new_plateau_slope = tilt * (pw - depth_) / pw;
+      const float new_plateau_slope = tilt * TiltGap(pw, depth_) / pw;
       const float slope_step = (new_plateau_slope - slope_out) * f;
       this_sample += slope_step * this_int;
       next_sample += slope_step * next_int;
@@ -226,7 +246,7 @@ void CSawEngine::Render(
         this_sample_aux += step_aux * this_blep;
         next_sample_aux += step_aux * next_blep;
 
-        const float new_plateau_slope_aux = tilt * (pw - depth_aux_) / pw;
+        const float new_plateau_slope_aux = tilt * TiltGap(pw, depth_aux_) / pw;
         const float slope_out_aux = BendSegmentSlope(1.0f, bend + kCSawStereoBend);
         const float slope_step_aux = (new_plateau_slope_aux - slope_out_aux) * f;
         this_sample_aux += slope_step_aux * this_int;
@@ -245,9 +265,9 @@ void CSawEngine::Render(
     float naive_aux;
     if (phase_ < pw) {
       const float ramp = phase_ / pw;
-      naive = depth_ + tilt * (pw - depth_) * ramp;
+      naive = depth_ + tilt * TiltGap(pw, depth_) * ramp;
       naive_aux = stereo
-          ? depth_aux_ + tilt * (pw - depth_aux_) * ramp
+          ? depth_aux_ + tilt * TiltGap(pw, depth_aux_) * ramp
           : -1.0f;
     } else {
       const float u = (phase_ - pw) / (1.0f - pw);

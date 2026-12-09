@@ -15,8 +15,8 @@
   "controls": [
     { "id": "harmonics", "label": "Depth", "description": "Deepens the notch cut into each sawtooth cycle." },
     { "id": "timbre", "label": "Width", "description": "Moves the notch from the start of the cycle toward its end." },
-    { "id": "morph", "label": "Bend", "description": "Bends the sawtooth ramp from concave through straight to convex." },
-    { "id": "macro", "label": "Tilt", "description": "Tilts the notched segment, flattening the step at one extreme and doubling it at the other." }
+    { "id": "morph", "label": "Bend", "description": "Bends the sawtooth ramp from strongly concave through straight to strongly convex." },
+    { "id": "macro", "label": "Tilt", "description": "Tilts the notch plateau: below noon the step deepens; above, it cancels, then flips into a spike." }
   ],
   "outputs": {
     "main": "Mono: the notched sawtooth. Stereo: the notched sawtooth on the left.",

@@ -4599,8 +4599,8 @@
       "controls": {
         "harmonics": "Deepens the notch cut into each sawtooth cycle.",
         "timbre": "Moves the notch from the start of the cycle toward its end.",
-        "morph": "Bends the sawtooth ramp from concave through straight to convex.",
-        "macro": "Tilts the notched segment, flattening the step at one extreme and doubling it at the other."
+        "morph": "Bends the sawtooth ramp from strongly concave through straight to strongly convex.",
+        "macro": "Tilts the notch plateau: below noon the step deepens; above, it cancels, then flips into a spike."
       },
       "trigger": "Restarts the oscillator phase so each triggered note begins at the same point."
     },
