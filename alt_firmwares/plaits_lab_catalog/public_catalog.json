@@ -930,14 +930,14 @@
         "tone": "amber"
       },
       "version": "1.0.0",
-      "digest": "sha256:182cf45e00edd3c7365d3c53ce1cefd72099abfdc59659401ee322a7975fb419",
-      "documentationDigest": "sha256:f3575b572723fb28257f34da4a27edf3b8b3dbb8e6ac1c06878aa0888f4e2798",
+      "digest": "sha256:292693eb210d8ee78df52b3ff70e322469b4c7a87b5f39f8aa5052d8b59de443",
+      "documentationDigest": "sha256:c8c0d6cf45e1fba8b654de9ab2caebb1b4d3fc4b19bc0028e7d6446be7251754",
       "manual": {
         "controls": {
           "harmonics": "Changes filter character from a gentle four-pole response through resonance to a harsher two-pole response.",
           "timbre": "Sweeps the virtual-analog filter cutoff.",
           "morph": "Sweeps classic oscillator waveforms and introduces a sub-oscillator near the ends.",
-          "macro": "Increases oscillator and filter drive from clean to saturated."
+          "macro": "Drives the oscillator and the filter harder, from the stock sound at zero to thick saturation at the top, at a steady level."
         },
         "trigger": "Restarts the internal envelope when TRIG is patched."
       },
@@ -1662,13 +1662,13 @@
         "Mono: lower sideband bank. Stereo: full spectrum biased 85/15 toward the lower bank."
       ],
       "version": "1.0.0",
-      "digest": "sha256:0ee7d8962b5464d355ce0d04ad7f504c896143cba73d68bdc315c3cd38991e07",
-      "documentationDigest": "sha256:2765eabe89e6ec77bcdb036a2185b9ee1bce6f7af55d28e11ec3f84f0b511dc6",
+      "digest": "sha256:12aa4700efeeb685be07801462bc23dbe6857a07b198dfaf8acace56d34d0b71",
+      "documentationDigest": "sha256:39c1329fff1a289329d4486d7e1c8f4fb14f52f5f72f7787356b46c46d276c02",
       "manual": {
         "controls": {
           "harmonics": "Changes spacing between the finite sideband partials.",
-          "timbre": "Changes the geometric amplitude rolloff across each sideband ladder.",
-          "morph": "Selects how many partials are retained in the finite sum.",
+          "timbre": "Darkens or brightens each sideband ladder, setting both the per-partial rolloff and how far down the last partial sits.",
+          "morph": "Adds partials to the finite sum, one to twenty-four; each one added is audible and brightens the bank.",
           "macro": "Biases energy between the upper and lower sideband banks."
         },
         "trigger": "Rephases both finite sideband banks."
@@ -2022,14 +2022,14 @@
         "Mono: a variable-width pulse. Stereo: a second notched saw on the right, with mirrored depth and an offset bend."
       ],
       "version": "1.0.0",
-      "digest": "sha256:2d1e66fd2c1db744d45293dd6009744d14a931059f1bd59cc03790089dd0c7b5",
-      "documentationDigest": "sha256:c5ad8bdaec9c60d9489b825b0350d9fcc073ba231a19bc65495f05957db7833f",
+      "digest": "sha256:095cf48d44889b15ce925733cde946664267d6e68e2178573102d884ab28a8c4",
+      "documentationDigest": "sha256:a39ad6a4cabb55ebffa1135630be38e8363bee748ffd6d2d1bca8f11f3e003f2",
       "manual": {
         "controls": {
           "harmonics": "Deepens the notch cut into each sawtooth cycle.",
           "timbre": "Moves the notch from the start of the cycle toward its end.",
-          "morph": "Bends the sawtooth ramp from concave through straight to convex.",
-          "macro": "Tilts the notched segment, flattening the step at one extreme and doubling it at the other."
+          "morph": "Bends the sawtooth ramp from strongly concave through straight to strongly convex.",
+          "macro": "Tilts the notch plateau: below noon the step deepens; above, it cancels, then flips into a spike."
         },
         "trigger": "Restarts the oscillator phase so each triggered note begins at the same point."
       },
@@ -2258,21 +2258,21 @@
         "Fuzz",
         "Shape",
         "Tone",
-        "Drive"
+        "Sub"
       ],
       "outputs": [
         "Mono: the filtered and fuzzed voice. Stereo: the processed voice at the lower Fuzz offset on the left.",
         "Mono: the dry morph oscillator. Stereo: the processed voice at the higher Fuzz offset on the right."
       ],
       "version": "1.0.0",
-      "digest": "sha256:60901eeab2c31ac5ce6e38cee0622a874b9ba9cc00c22e1b2a76d5d4f9d3f656",
-      "documentationDigest": "sha256:48b331f57210b99632c8a9766c75e98dc0eef4b4f4494d7943db6207b52509c4",
+      "digest": "sha256:a1a2c94101af15034ac9cc2f6cd1dae4f4bfe5e5ea93c29f2714702f85d6c533",
+      "documentationDigest": "sha256:dcecd011ca0777984e28d5aa88f452ff5f761be06d153d75ffebc07faea3ed95",
       "manual": {
         "controls": {
           "harmonics": "Closes the low-pass onto the note while raising the fuzz from dry to wet, welded as the module welds them.",
           "timbre": "Walks one oscillator from triangle through saw to square, then narrows the square into a pulse.",
           "morph": "Offsets the low-pass five octaves either side of where Fuzz put it \u2014 the coupling the module cannot undo.",
-          "macro": "Gain into the overdrive, from a soft saturation up to a hard clip. The module welds it at unity."
+          "macro": "A square one octave down, mixed in before the filter and fuzz: none at zero, a heavy sub-octave at the top."
         },
         "trigger": "Restarts the morph oscillator phase so each triggered note begins alike."
       },
@@ -2507,13 +2507,13 @@
         "Mono: the stack with Peak reflected. Stereo: the same stack with a small rightward Peak offset."
       ],
       "version": "1.0.0",
-      "digest": "sha256:0e1495a5b3a475f72d5431a2d8250fa8bb2cd4c4f7b1b68ed200c982649fe165",
-      "documentationDigest": "sha256:2e3823116f39af46ab7bdb870d31c769add07a9563baa360e26ec8324d71f1ef",
+      "digest": "sha256:fd9cfeefc6bb7ada23071670a4fe55813f0ec5f61c26a32e7ce098d610d4df65",
+      "documentationDigest": "sha256:2998c718d3458b6a0cf5c361bc9e8c1cb8b0eaf96b9a66f52a70e92e6da35069",
       "manual": {
         "controls": {
           "harmonics": "Braids' COLOR, welded as the module has it: the bumps narrow toward both ends while the second one grows.",
           "timbre": "Slides the first bump from the fundamental to the twelfth partial; the second follows at half that index plus six.",
-          "morph": "Moves the second bump off the module's fixed relation, six partials either way. Center is Braids.",
+          "morph": "Moves the second bump up to six partials either way, bouncing off the ends, and lifts it as it moves. Center is Braids.",
           "macro": "Scales the bump width around whatever Color chose, so the two stop sharing a knob. Noon is Braids."
         },
         "trigger": "Realigns the shared partial phase so each triggered note starts alike."
@@ -3128,14 +3128,14 @@
         "The sub oscillator alone, at full level. The stereo toggle does not change this fixed main/sub pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:a94584213d32b0e5c8aa2920921649f851263e25d1625a1fa05b1b03e69d82c8",
-      "documentationDigest": "sha256:75951823f94aaddc58084a2e9e8f102d973a8a766a0f678eef72f983f0ec3a34",
+      "digest": "sha256:ce7a8323080d3e56356f42aa9d64f2d8a4298f1083f2e6846ffb97965f2c6f27",
+      "documentationDigest": "sha256:97ef9d208b93e7d21a911a90a595b51e94ec1d4f1a789c4c4756e4c97d4a095d",
       "manual": {
         "controls": {
           "harmonics": "Crossfades the main oscillator between a square and a variable saw, off one shared phase.",
           "timbre": "Closes the square's pulse and, at the saw end, drives its two ramps apart into an octave-up double ramp.",
           "morph": "Adds the sub two octaves down below noon and one octave down above it, with none at noon.",
-          "macro": "Narrows the sub oscillator's pulse below noon, leaving it square above."
+          "macro": "Narrows the sub oscillator's pulse across the whole travel, from the stock square at zero to a thin, reedy pulse."
         },
         "trigger": "The engine itself ignores TRIG and its oscillators free-run; Plaits' shared envelope still shapes a patched note."
       },
@@ -3288,14 +3288,14 @@
         "Modulator. The stereo toggle does not change this fixed carrier/modulator pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:7dd010532e0b4da787a969359b6917bc997cf2cf78b23d33a29983baf1b1bff1",
-      "documentationDigest": "sha256:4ca2ce0932dde7e7ed3ad1fea176a230fc9e79ca92ae9d25350e18a396d6be87",
+      "digest": "sha256:3216bd37521b2c533597c7b66c95f916055efe637624e45631d11c2e4d4ff99f",
+      "documentationDigest": "sha256:2e38022582e77c465606ef597b171aedd5bf5645eaca55e90d2e878488cc8c1a",
       "manual": {
         "controls": {
           "harmonics": "Steps the modulator ratio through the tuned intervals. The modulator saturates once note plus ratio hits 116.",
           "timbre": "Raises the modulation index linearly to a full cycle. Below noon pitch tames it, -1.5625% per semitone over 72.",
           "morph": "Moves from self-feedback through plain FM into chaotic wavetable feedback, which drops the modulator an octave.",
-          "macro": "Sets how deeply the feedback path drives itself around the stock amount."
+          "macro": "Sets how hard the feedback path drives itself: none at zero, the stock amount at noon, three times it at the top."
         },
         "trigger": "Realigns the carrier and modulator phases and clears the feedback memory."
       },
@@ -3328,14 +3328,14 @@
         "Undetuned root voice. The stereo toggle does not change this fixed mix/root pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:41901e93037cf086be97936c6cc751104809fada25c16d0b85a608eb2f802694",
-      "documentationDigest": "sha256:5fb78bca38b27859fb878aeecf8611cfa498ce1c2a09c138dca07a37e1099cc9",
+      "digest": "sha256:b4e138a8880c116b1bd596844efa898d30c29835a85236f4cc8b20a9c52e44e5",
+      "documentationDigest": "sha256:038699d8541757d709b117eec37c31912e6f2dee89e5513ffc91b3fcb43f69da",
       "manual": {
         "controls": {
           "harmonics": "Spreads the second voice through closely spaced and musical intervals.",
           "timbre": "Spreads the third voice independently of the second.",
           "morph": "Morphs all three voices from square through saw and triangle to sine.",
-          "macro": "Narrows the pulse and slope of all three voices below the stock symmetry."
+          "macro": "Above noon narrows all three voices' pulse and slope; below noon fans them apart so each voice has its own width."
         },
         "trigger": "Realigns all three oscillator phases so each triggered note starts alike."
       },
@@ -3411,12 +3411,12 @@
         "Root voice; the stereo toggle does not change this fixed MAIN/AUX pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:55d4b3dd0f34efc32727945c72b5b22ca9bf77f2bd27ad70c00e7792a9756af5",
-      "documentationDigest": "sha256:ef45cd9b1b797ccf250bae08e9ecf22b3768aaa9f145af201b564238f1f49d0d",
+      "digest": "sha256:8fa619f70ed1ba25fa2417160cfd28b802e5f3f7fec0132bb02e8b8bc5cbc3c0",
+      "documentationDigest": "sha256:cbf8257ff273bb8ef450bf3d0e5994f1d83be7fefe1f1ff954739ca3553406c8",
       "manual": {
         "controls": {
           "harmonics": "Steps through sixteen chord shapes, from triads up through elevenths and the suspended set.",
-          "timbre": "Detunes the voices against each other and folds them where the waveform is still near sine.",
+          "timbre": "Opens the voicing, stepping chord tones up an octave one at a time; near sine it also folds them.",
           "morph": "Morphs every voice from sine through triangle and saw to square.",
           "macro": "Selects the scale the chord is built from, which is what decides its quality."
         },
@@ -3496,12 +3496,12 @@
         "Root voice; the stereo toggle does not change this fixed MAIN/AUX pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:4dbb70a0fcd57f955c8e85aebf135f398ff06a7dd61c0f70b94a3ccebb0680a8",
-      "documentationDigest": "sha256:5a0c3c76ca9f53c9fac7af92c97075e2dfdc426cc042934c8603d41b0bf6f7ba",
+      "digest": "sha256:17fec308acf98ab572d17c57cfb0a0cf80f834a355acd381b5cee7ba71b8a445",
+      "documentationDigest": "sha256:983746160b072d2478a5feb1be2c17c69143ba2ab2b98789147f8577a4f80847",
       "manual": {
         "controls": {
           "harmonics": "Steps through the same sixteen scale-degree chord shapes as Diatonic Chord.",
-          "timbre": "Spreads the voices symmetrically, independent of the selected table position.",
+          "timbre": "Opens the voicing, stepping chord tones up an octave one at a time, from close position to two or three octaves.",
           "morph": "Scans WTCH's 33-wave mini-wave line.",
           "macro": "Selects the scale the chord is built from, which decides its quality."
         },
