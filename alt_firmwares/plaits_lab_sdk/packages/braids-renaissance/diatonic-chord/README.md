@@ -31,9 +31,12 @@ minor, major pentatonic, whole tone, blues minor, Japanese, Gamelan, Gypsy,
 Arabian, Bhairav, Bairagi, and Yaman. The final three retain Braids' original
 1/128-semitone tuning instead of being rounded to 12-TET.
 
-TIMBRE detunes the voices symmetrically against each other (so the chord's
-centre of mass does not move — it beats rather than going out of tune) and folds
-them where MORPH is still near a sine.
+TIMBRE opens the voicing: above the root, chord tones step up an octave one at a
+time, the third first, from close position at 0 to two or three octaves wide at
+the top. Where MORPH is still near a sine it also folds them, which is
+Renaissance's own use of this knob. (Until 2026-12 it detuned the voices by up
+to 25 cents instead, which barely beat, since chord tones' partials do not line
+up.)
 
 ## ⚠️ Upstream arithmetic is not reproduced
 

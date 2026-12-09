@@ -81,7 +81,19 @@ void WavetableChordEngine::Render(
         root_degree + degree, scale) + residual;
   }
 
-  const float detune = parameters.timbre * kScaleVoicesMaxDetuneCents;
+  // TIMBRE opens the voicing (2026-12, from the Palette engine-screen sound
+  // review). Above the root, voices step up an octave one at a time -- the
+  // third first -- from close position at 0 to spread over two or three
+  // octaves at the top. It replaced a +-25 cent detune between chord tones,
+  // which barely beat because their partials do not line up.
+  for (int i = 1; i < num_voices; ++i) {
+    const float threshold = 0.12f + 0.76f * static_cast<float>(i - 1) /
+        static_cast<float>(num_voices > 2 ? num_voices - 2 : 1);
+    if (parameters.timbre > threshold) {
+      notes[i] += 12.0f;
+    }
+  }
+  const float detune = 0.0f;
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM
   if (parameters.frequency_offset) {
     voices_.RenderWavetableFrequencyOffset(

@@ -14,7 +14,7 @@
   },
   {
     "id": "spread",
-    "name": "Independent ensemble spread on one table position",
+    "name": "Voicing opening from close to wide on one table position",
     "durationSeconds": 4,
     "note": 48,
     "triggerHz": 0,

@@ -4904,7 +4904,7 @@
     "diatonic-chord": {
       "controls": {
         "harmonics": "Steps through sixteen chord shapes, from triads up through elevenths and the suspended set.",
-        "timbre": "Detunes the voices against each other and folds them where the waveform is still near sine.",
+        "timbre": "Opens the voicing, stepping chord tones up an octave one at a time; near sine it also folds them.",
         "morph": "Morphs every voice from sine through triangle and saw to square.",
         "macro": "Selects the scale the chord is built from, which is what decides its quality."
       },
@@ -4922,7 +4922,7 @@
     "wavetable-chord": {
       "controls": {
         "harmonics": "Steps through the same sixteen scale-degree chord shapes as Diatonic Chord.",
-        "timbre": "Spreads the voices symmetrically, independent of the selected table position.",
+        "timbre": "Opens the voicing, stepping chord tones up an octave one at a time, from close position to two or three octaves.",
         "morph": "Scans WTCH's 33-wave mini-wave line.",
         "macro": "Selects the scale the chord is built from, which decides its quality."
       },

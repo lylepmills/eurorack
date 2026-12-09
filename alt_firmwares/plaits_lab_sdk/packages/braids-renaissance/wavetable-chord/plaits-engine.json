@@ -29,7 +29,7 @@
     {
       "id": "timbre",
       "label": "Spread",
-      "description": "Spreads the voices symmetrically, independent of the selected table position."
+      "description": "Opens the voicing, stepping chord tones up an octave one at a time, from close position to two or three octaves."
     },
     {
       "id": "morph",

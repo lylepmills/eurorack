@@ -28,7 +28,7 @@
     {
       "id": "timbre",
       "label": "Spread",
-      "description": "Detunes the voices against each other and folds them where the waveform is still near sine."
+      "description": "Opens the voicing, stepping chord tones up an octave one at a time; near sine it also folds them."
     },
     {
       "id": "morph",
