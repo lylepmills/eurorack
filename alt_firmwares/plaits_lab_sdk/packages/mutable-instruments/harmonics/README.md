@@ -27,7 +27,9 @@ The second bump's position is welded too: `second_peak = (peak >> 1) + 12 * 128`
 
 Harmonics keeps those two axes as Peak and Colour, and spends its two extra
 macros on exactly the welds: **Spread** moves the second bump off the +6
-relation by up to six partials either way, and **Width** scales the bump width
+relation by up to six partials either way — reflecting off the ends of the
+twelve-partial series rather than sliding off them, and lifting the second
+bump as it moves so it is heard at any Colour — and **Width** scales the bump width
 around whatever Colour chose. Both are neutral at noon, so the module is a
 point on the plane rather than a corner of it.
 

@@ -81,7 +81,30 @@ void HarmonicsEngine::ComputeTargets(
   int32_t second_peak = (peak >> 1) +
       kHarmonicsNumPartials * (kHarmonicsPositionScale / 2) +
       static_cast<int32_t>(spread * static_cast<float>(kHarmonicsPositionScale));
-  const int32_t second_peak_amount = p1 * p1 >> 15;
+  // The second bump keeps its six-partial travel either way but reflects off
+  // the ends of the series instead of sliding off them -- past the last
+  // partial it comes back down, below the first it comes back up -- so the
+  // whole of MORPH keeps moving it (over most of the upper half it used to sit
+  // past the twelfth partial and do nothing). Noon is untouched: the stock
+  // position is always inside the series.
+  if (spread != 0.0f) {
+    const int32_t last = (kHarmonicsNumPartials - 1) * kHarmonicsPositionScale;
+    while (second_peak > last || second_peak < 0) {
+      second_peak = second_peak > last
+          ? 2 * last - second_peak : -second_peak;
+    }
+  }
+  int32_t second_peak_amount = p1 * p1 >> 15;
+  // MORPH moved off noon also lifts the second bump, by 0.7 of the first
+  // bump's height per partial of offset, so Spread is heard even where COLOR
+  // leaves the second bump quiet (a quarter of the first at COLOR noon). Past
+  // about 1.4 partials of offset the second bump outweighs the first, up to
+  // about four times it at the ends. At noon this is Braids' amount exactly.
+  if (spread != 0.0f) {
+    const int32_t lifted = static_cast<int32_t>(
+        fabsf(spread) * 0.7f * 32768.0f);
+    if (lifted > second_peak_amount) second_peak_amount = lifted;
+  }
 
   const int32_t sqrtsqrt_width = p1 < 16384 ? p1 >> 6 : 511 - (p1 >> 6);
   const int32_t sqrt_width = sqrtsqrt_width * sqrtsqrt_width >> 10;

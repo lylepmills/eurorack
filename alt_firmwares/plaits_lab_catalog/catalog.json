@@ -4707,7 +4707,7 @@
       "controls": {
         "harmonics": "Braids' COLOR, welded as the module has it: the bumps narrow toward both ends while the second one grows.",
         "timbre": "Slides the first bump from the fundamental to the twelfth partial; the second follows at half that index plus six.",
-        "morph": "Moves the second bump off the module's fixed relation, six partials either way. Center is Braids.",
+        "morph": "Moves the second bump up to six partials either way, bouncing off the ends, and lifts it as it moves. Center is Braids.",
         "macro": "Scales the bump width around whatever Color chose, so the two stop sharing a knob. Noon is Braids."
       },
       "trigger": "Realigns the shared partial phase so each triggered note starts alike."

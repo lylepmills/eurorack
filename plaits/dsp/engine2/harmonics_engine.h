@@ -75,7 +75,9 @@
 //                         welded together as the module has them.
 //   TIMBRE     Peak       Braids' TIMBRE: the first bump's partial index.
 //   MORPH      Spread     moves the second bump off the +6-partial weld, by
-//                         -6 to +6 partials. Zero at noon, which is Braids.
+//                         -6 to +6 partials, reflecting off the ends of the
+//                         series, and lifts it as it goes. Zero at noon,
+//                         which is Braids.
 //   MACRO      Width      scales the bump width 1/16x to 16x around whatever
 //                         Colour set, so width and second-bump height come
 //                         apart. 1.0x at noon, which is Braids.
@@ -266,8 +268,9 @@ const float kHarmonicsSineAmplitude = 32639.0f / 32768.0f;
 const float kHarmonicsIncrementScale = 65536.0f;
 const int32_t kHarmonicsGuardThreshold = 0x4000;
 
-// Spread travels six partials either side of Braids' fixed +6 weld, which is
-// far enough to put the second bump on the fundamental or past the twelfth.
+// Spread travels six partials either side of Braids' fixed +6 weld. Where that
+// would put the second bump past the twelfth partial or below the fundamental
+// it reflects back into the series (see ComputeTargets).
 const float kHarmonicsMaxSpread = 6.0f;
 
 // Width scales multiplicatively around whatever Colour chose, so noon is
