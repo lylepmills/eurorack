@@ -36,7 +36,7 @@
     {
       "id": "macro",
       "label": "Shape",
-      "description": "Narrows the pulse and slope of all three voices below the stock symmetry."
+      "description": "Above noon narrows all three voices' pulse and slope; below noon fans them apart so each voice has its own width."
     }
   ],
   "outputs": {

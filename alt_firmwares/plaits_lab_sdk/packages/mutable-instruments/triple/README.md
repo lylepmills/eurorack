@@ -46,16 +46,19 @@ absolute, and `saw-low-dc` failed its guide tolerance at −1.16 dB AC RMS. It n
 reads −0.63 dB and passes. What the blocker was actually for — the DC a narrow
 pulse carries at the top of TWIST — is now subtracted in closed form inside the
 voice loop, where it is exactly `square_amount × (1 − 2·pw)`. That term is
-bit-exactly zero at `pw = 0.5`, which is the whole lower half of TWIST and so
-everything Braids can reach, and zero again through saw, triangle and sine. The
+bit-exactly zero at `pw = 0.5`, which is TWIST's noon and so everything Braids
+can reach, and zero again through saw, triangle and sine. The
 A/B is byte-identical with the correction present and with no correction at all;
 the health gate's narrow-pulse scenario goes from 0.2662 DC unfiltered to
 −0.00086.
 
-TWIST's range is minimum-equals-stock, not bidirectional: a pulse of duty *d*
-and one of duty *1−d* have identical harmonic magnitudes, so a bidirectional
-range would be a knob whose halves are spectral mirror images at half the
-resolution. It is inert in the sine region, stated rather than papered over.
+TWIST is not a bidirectional width: a pulse of duty *d* and one of duty *1−d*
+have identical harmonic magnitudes, so a bidirectional range would be a knob
+whose halves are spectral mirror images at half the resolution. Above noon all
+three voices narrow together. Below noon, which used to hold Braids' symmetric
+waveform and so did nothing, the voices fan apart: voice 1 stays symmetric and
+voices 2 and 3 narrow toward 30% and 10%, so each detuned voice has its own
+colour. It is inert in the sine region, stated rather than papered over.
 
 **How an existing patch changes.** Both fixes ship together and both are
 audible; the first is loudest at the setting people actually leave the knobs on.

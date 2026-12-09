@@ -99,10 +99,17 @@ void TripleEngine::Render(
       ? 0.0f
       : (parameters.morph - kTripleSineRegion) / (1.0f - kTripleSineRegion);
 
-  // MACRO narrows pulse width and slope asymmetry. Minimum equals stock, so
-  // the detent and everything below it are Braids' symmetric waveforms.
+  // MACRO narrows pulse width and slope asymmetry above noon, as before.
+  // Below noon, where every voice used to sit on Braids' symmetric waveform
+  // (so half the knob did nothing), the three voices fan out instead: voice 1
+  // keeps the symmetric width and voices 2 and 3 narrow toward 30% and 10% at
+  // the bottom, so each detuned voice gets its own colour. Noon is Braids.
   const float shape = ApplyMacro(0.5f, 0.5f, 0.95f, parameters.macro);
   const float pw = 1.0f - shape;
+  const float fan = parameters.macro < 0.5f
+      ? (0.5f - parameters.macro) * 2.0f : 0.0f;
+  const float pw_voice[kTripleNumVoices] = {
+      pw, pw - 0.2f * fan, pw - 0.4f * fan };
 
   float voice_buffer[kMaxBlockSize];
 
@@ -116,10 +123,11 @@ void TripleEngine::Render(
   // mix: VariableShapeOscillator's naive sample averages
   // 0.5 * (1 - square_amount) + (1 - pw) * square_amount over a cycle, and its
   // output is 2s - 1, so the mean is exactly square_amount * (1 - 2 * pw).
-  // At pw = 0.5 -- the whole lower half of MACRO, which is everything Braids
-  // can reach -- that is bit-exactly zero, and it is zero again through the
-  // saw, triangle and sine regions where square_amount is zero. So the port-
-  // only axis pays for its own offset and the module's territory is untouched.
+  // At pw = 0.5 -- noon, which is everything Braids can reach, and voice 1
+  // throughout the lower half -- that is bit-exactly zero, and it is zero
+  // again through the saw, triangle and sine regions where square_amount is
+  // zero. It is computed per voice, so the lower half's fanned widths each pay
+  // for their own offset and the module's territory is untouched.
   // The one-pole blocker this replaced taxed every note in the bass instead.
   const float square_amount = max(waveshape - 0.5f, 0.0f) * 2.0f;
 
@@ -127,7 +135,7 @@ void TripleEngine::Render(
     // The oscillator clamps pw against its own frequency before using it
     // (variable_shape_oscillator.h:101-105), so the offset has to be computed
     // from the clamped value or it would over-correct at the top of the range.
-    float voice_pw = pw;
+    float voice_pw = pw_voice[v];
     if (frequency[v] >= kMaxFrequency) {
       voice_pw = 0.5f;
     } else {
@@ -146,14 +154,14 @@ void TripleEngine::Render(
       }
       voice_[v].RenderLinearFm(
           frequency[v],
-          pw,
+          pw_voice[v],
           waveshape,
           voice_frequency_offset,
           voice_buffer,
           size);
     } else {
 #endif
-      voice_[v].Render(frequency[v], pw, waveshape, voice_buffer, size);
+      voice_[v].Render(frequency[v], pw_voice[v], waveshape, voice_buffer, size);
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM
     }
 #endif

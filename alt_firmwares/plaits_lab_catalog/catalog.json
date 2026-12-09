@@ -4888,7 +4888,7 @@
         "harmonics": "Spreads the second voice through closely spaced and musical intervals.",
         "timbre": "Spreads the third voice independently of the second.",
         "morph": "Morphs all three voices from square through saw and triangle to sine.",
-        "macro": "Narrows the pulse and slope of all three voices below the stock symmetry."
+        "macro": "Above noon narrows all three voices' pulse and slope; below noon fans them apart so each voice has its own width."
       },
       "trigger": "Realigns all three oscillator phases so each triggered note starts alike."
     },

@@ -58,17 +58,20 @@
 // the blocker was actually for -- the DC a narrow pulse
 // carries at the top of MACRO -- is now subtracted in closed form inside the
 // voice loop, where it is exactly square_amount * (1 - 2 * pw). That term is
-// bit-exactly zero at pw = 0.5, which is the whole lower half of MACRO and
-// therefore everything Braids can reach, and zero again through saw, triangle
-// and sine. The A/B is byte-identical with the correction present and with no
+// bit-exactly zero at pw = 0.5, which is MACRO's noon and therefore
+// everything Braids can reach, and zero again through saw, triangle and
+// sine. The A/B is byte-identical with the correction present and with no
 // correction at all; the health gate's narrow-pulse scenario goes from 0.2662
 // DC unfiltered to -0.00086.
 //
-// MACRO's range is min == stock, NOT bidirectional. A pulse of duty d and one
-// of duty 1-d have identical harmonic magnitudes, and a triangle with slope
-// asymmetry pw and 1-pw are exact time reverses -- so a bidirectional range
-// would give a knob whose two halves are spectral mirror images at half the
-// resolution. It is also inert in the sine region, which is stated rather
+// MACRO is NOT a bidirectional width. A pulse of duty d and one of duty 1-d
+// have identical harmonic magnitudes, and a triangle with slope asymmetry pw
+// and 1-pw are exact time reverses -- so a bidirectional range would give a
+// knob whose two halves are spectral mirror images at half the resolution.
+// Above noon all three voices narrow together. Below noon, which held Braids'
+// symmetric waveform and so did nothing, the voices fan apart instead: voice
+// 1 stays symmetric, voices 2 and 3 narrow toward 30% and 10% at the bottom
+// (2026-12, from the Palette engine-screen sound review). It is also inert in the sine region, which is stated rather
 // than papered over: the two-segment phase skew there is only C-zero, has no
 // BLEP of any kind, and runs on three voices at once.
 //
