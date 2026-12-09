@@ -76,7 +76,8 @@
 //   TIMBRE     Peak       Braids' TIMBRE: the first bump's partial index.
 //   MORPH      Spread     moves the second bump off the +6-partial weld, by
 //                         -6 to +6 partials, reflecting off the ends of the
-//                         series, and lifts it as it goes. Zero at noon,
+//                         series, and lifts it on top of
+//                         Colour's height as it goes. Zero at noon,
 //                         which is Braids.
 //   MACRO      Width      scales the bump width 1/16x to 16x around whatever
 //                         Colour set, so width and second-bump height come

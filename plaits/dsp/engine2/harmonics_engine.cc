@@ -95,15 +95,18 @@ void HarmonicsEngine::ComputeTargets(
     }
   }
   int32_t second_peak_amount = p1 * p1 >> 15;
-  // MORPH moved off noon also lifts the second bump, by 0.7 of the first
-  // bump's height per partial of offset, so Spread is heard even where COLOR
-  // leaves the second bump quiet (a quarter of the first at COLOR noon). Past
-  // about 1.4 partials of offset the second bump outweighs the first, up to
-  // about four times it at the ends. At noon this is Braids' amount exactly.
+  // MORPH moved off noon also lifts the second bump, adding 0.7 of the first
+  // bump's height per partial of offset to COLOR's own height, so Spread is
+  // heard even where COLOR leaves the second bump quiet (a quarter of the
+  // first at COLOR noon). It adds rather than taking the larger of the two so
+  // that COLOR keeps its height role: its width law is symmetric about noon,
+  // and without the height COLOR 0.12 and 0.88 would sound the same. At the
+  // ends of MORPH the second bump is four to five times the first. At noon
+  // this is Braids' amount exactly.
   if (spread != 0.0f) {
     const int32_t lifted = static_cast<int32_t>(
         fabsf(spread) * 0.7f * 32768.0f);
-    if (lifted > second_peak_amount) second_peak_amount = lifted;
+    second_peak_amount += lifted;
   }
 
   const int32_t sqrtsqrt_width = p1 < 16384 ? p1 >> 6 : 511 - (p1 >> 6);
