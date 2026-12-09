@@ -4843,7 +4843,7 @@
         "harmonics": "Crossfades the main oscillator between a square and a variable saw, off one shared phase.",
         "timbre": "Closes the square's pulse and, at the saw end, drives its two ramps apart into an octave-up double ramp.",
         "morph": "Adds the sub two octaves down below noon and one octave down above it, with none at noon.",
-        "macro": "Narrows the sub oscillator's pulse below noon, leaving it square above."
+        "macro": "Narrows the sub oscillator's pulse across the whole travel, from the stock square at zero to a thin, reedy pulse."
       },
       "trigger": "The engine itself ignores TRIG and its oscillators free-run; Plaits' shared envelope still shapes a patched note."
     },

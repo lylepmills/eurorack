@@ -106,12 +106,11 @@ void SubOscillatorEngine::Render(
   // Braids' second AnalogOscillator tracks the first's pitch.
   const float sub_ratio = SemitonesToRatio(sub_octave);
 
-  // MACRO narrows the sub's pulse below noon and leaves Braids' square above.
-  const float target_pw_sub = ApplyMacro(
-      kSubOscillatorSubPwStock,
-      kSubOscillatorSubPwMin,
-      kSubOscillatorSubPwStock,
-      parameters.macro);
+  // MACRO narrows the sub's pulse over its whole travel, Braids' square at 0
+  // to the narrow pulse at 1 (2026-12, from the Palette engine-screen sound
+  // review; the square used to hold the whole upper half).
+  const float target_pw_sub = kSubOscillatorSubPwStock +
+      (kSubOscillatorSubPwMin - kSubOscillatorSubPwStock) * parameters.macro;
 
   // HARMONICS is the port's own axis: 0 is RenderSquare, 1 is
   // RenderVariableSaw, and in between the two crossfade off the shared phase.

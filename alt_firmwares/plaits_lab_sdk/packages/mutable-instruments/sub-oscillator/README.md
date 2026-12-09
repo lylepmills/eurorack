@@ -15,9 +15,10 @@ below. The sub is loudest at both ends, and Braids never lets it exceed an
 equal blend.
 
 TWIST is new — Braids welds the sub to a plain square and this narrows its
-pulse. The detent and everything above it are Braids (ApplyMacro's maximum
-equals its stock value); turning TWIST down from noon narrows the sub toward
-12% pulse width, which Braids cannot do.
+pulse. TWIST at 0 is Braids' square, and turning it up narrows the sub over the
+whole travel toward 12% pulse width, which Braids cannot do. (Until 2026-12 the
+square sat at noon and the whole upper half held it, so half the knob did
+nothing.)
 
 AUX carries the sub on its own at full level rather than scaled by the blend,
 which would make it silent at the centre of MORPH — the first place anyone
@@ -111,7 +112,9 @@ HARMONICS.
    or above, not with TWIST turned down: a DC blocker only ever took the
    fundamental, and a 50% square puts more of its energy there than a 12% one
    does, so narrowing the sub *shrinks* the correction. Measured on AUX with
-   MORPH fully down, new against old, in dB:
+   MORPH fully down, new against old, in dB (TWIST positions here are the
+   pre-2026-12 mapping, where the square sat at the detent and above; that
+   column is TWIST 0 today):
 
    | | TWIST 0.0 | TWIST 0.25 | TWIST ≥ 0.5 |
    | --- | --- | --- | --- |
@@ -230,8 +233,8 @@ cannot hide a waveform regression.
   touches only the digital oscillator. `square-timbre-max-retrigger` renders
   both sides at 2 Hz and measures the same numbers as the untriggered case.
 - **HARMONICS and TWIST are the port's own axes.** Braids switches models with
-  a discrete menu, so only HARMONICS 0.0 and 1.0 are A/B-able; TWIST's stock
-  plateau (detent and above) is Braids and the rest is new. **AUX** did not
+  a discrete menu, so only HARMONICS 0.0 and 1.0 are A/B-able; TWIST at 0 is
+  Braids and the rest is new. **AUX** did not
   exist in Braids' SUB models either — it is manufactured as the bare sub.
 - **Braids' shape-change re-Init is not reproduced.** `AnalogOscillator::Render`
   re-`Init()`s when the shape changes, which puts `pitch_` back to MIDI 60 for

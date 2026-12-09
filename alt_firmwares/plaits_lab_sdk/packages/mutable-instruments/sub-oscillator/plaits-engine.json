@@ -16,7 +16,7 @@
     { "id": "harmonics", "label": "Shape", "description": "Crossfades the main oscillator between a square and a variable saw, off one shared phase." },
     { "id": "timbre", "label": "Width", "description": "Closes the square's pulse and, at the saw end, drives its two ramps apart into an octave-up double ramp." },
     { "id": "morph", "label": "Sub level", "description": "Adds the sub two octaves down below noon and one octave down above it, with none at noon." },
-    { "id": "macro", "label": "Sub width", "description": "Narrows the sub oscillator's pulse below noon, leaving it square above." }
+    { "id": "macro", "label": "Sub width", "description": "Narrows the sub oscillator's pulse across the whole travel, from the stock square at zero to a thin, reedy pulse." }
   ],
   "outputs": {
     "main": "The main oscillator blended with the sub.",

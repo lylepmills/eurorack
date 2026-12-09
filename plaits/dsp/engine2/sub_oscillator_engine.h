@@ -20,9 +20,9 @@
 // a half-and-half mix one octave down. The sub is at its loudest at BOTH ends.
 //
 // MACRO is new: Braids welds the sub to a plain square, and this narrows its
-// pulse. The DETENT and everything ABOVE it are Braids (ApplyMacro's maximum
-// equals its stock value); turning MACRO down from noon narrows the sub
-// toward 12% pulse width, which Braids cannot do.
+// pulse. MACRO at 0 is Braids; turning it up narrows the sub over the whole
+// travel toward 12% pulse width, which Braids cannot do. (Until 2026-12 the
+// square sat at the detent and held the whole upper half.)
 //
 // OUT: the mix. AUX: the sub alone at full level -- not the mix-scaled sub,
 // which would be silent at the centre of MORPH exactly where a player would
@@ -166,7 +166,7 @@
 //    shapes on the same first Render -- so main and sub stay in relative lock.
 //  - HARMONICS itself is the port's own axis: Braids switches models with a
 //    discrete menu, so only HARMONICS 0.0 and 1.0 are A/B-able. MACRO likewise
-//    has no Braids equivalent; its stock plateau (detent and above) is Braids.
+//    has no Braids equivalent; MACRO at 0 is Braids.
 //  - AUX did not exist in Braids' SUB models (mono algorithm); it is
 //    manufactured as the bare sub.
 //
