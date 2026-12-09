@@ -4375,7 +4375,7 @@
         "harmonics": "Changes filter character from a gentle four-pole response through resonance to a harsher two-pole response.",
         "timbre": "Sweeps the virtual-analog filter cutoff.",
         "morph": "Sweeps classic oscillator waveforms and introduces a sub-oscillator near the ends.",
-        "macro": "Increases oscillator and filter drive from clean to saturated."
+        "macro": "Drives the oscillator and the filter harder, from the stock sound at zero to thick saturation at the top, at a steady level."
       },
       "trigger": "Restarts the internal envelope when TRIG is patched."
     },
