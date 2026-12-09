@@ -31,12 +31,14 @@ low-pass cutoff down from 128 semitones above the note to the note itself
 (`macro_oscillator.cc:99`) *and* raises the fuzz mix from dry to fully wet
 (`:107`). One knob, welded. Here it is Fuzz.
 
-Tone and Drive are the two this port adds, both stock at noon. Tone offsets the
+Tone and Sub are the two this port adds. Tone, stock at noon, offsets the
 cutoff five octaves either side of where Fuzz put it, which is that coupling
 taken apart — at the top of Fuzz the module's filter sits on the fundamental
-and there is no way back out to a bright fuzz. Drive is gain into the
-overdrive: the fuzz mix crossfades dry against wet, while drive changes how
-hard the `tanh` is hit, and Braids welds it at unity.
+and there is no way back out to a bright fuzz. Sub, stock at 0, mixes a square
+one octave down into the oscillator before the filter and fuzz, so it is heard
+at any Fuzz and thickens the fuzz above it. (Until 2026-12 TWIST was Drive,
+gain into the overdrive; the shaper is already a hard clip at unity, so it was
+barely audible and only as far as Fuzz let the shaper through.)
 
 ## One thing worth recording about the model
 

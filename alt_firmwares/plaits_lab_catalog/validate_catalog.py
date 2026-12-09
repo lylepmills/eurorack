@@ -67,7 +67,7 @@ AUDITED_BRAIDS_CONTROLS = {
     "granular-cloud": ["Scatter", "Grain", "Shape", "Density"],
     "harmonics": ["Color", "Peak", "Spread", "Width"],
     "kick": ["Tone", "Decay", "Balance", "Punch"],
-    "morph": ["Fuzz", "Shape", "Tone", "Drive"],
+    "morph": ["Fuzz", "Shape", "Tone", "Sub"],
     "noise-bank": ["Model", "Color", "Shape", "Drive"],
     "particle-burst": ["Scatter", "Density", "Chord width", "Decay"],
     "plucked": ["Pluck", "Damping", "Chord", "Stretch"],

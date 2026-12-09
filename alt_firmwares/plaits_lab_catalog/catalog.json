@@ -2352,7 +2352,7 @@
         "Fuzz",
         "Shape",
         "Tone",
-        "Drive"
+        "Sub"
       ],
       "outputs": [
         "Mono: the filtered and fuzzed voice. Stereo: the processed voice at the lower Fuzz offset on the left.",
@@ -4654,7 +4654,7 @@
         "harmonics": "Closes the low-pass onto the note while raising the fuzz from dry to wet, welded as the module welds them.",
         "timbre": "Walks one oscillator from triangle through saw to square, then narrows the square into a pulse.",
         "morph": "Offsets the low-pass five octaves either side of where Fuzz put it — the coupling the module cannot undo.",
-        "macro": "Gain into the overdrive, from a soft saturation up to a hard clip. The module welds it at unity."
+        "macro": "A square one octave down, mixed in before the filter and fuzz: none at zero, a heavy sub-octave at the top."
       },
       "trigger": "Restarts the morph oscillator phase so each triggered note begins alike."
     },

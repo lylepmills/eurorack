@@ -35,8 +35,8 @@
     },
     {
       "id": "macro",
-      "label": "Drive",
-      "description": "Gain into the overdrive, from a soft saturation up to a hard clip. The module welds it at unity."
+      "label": "Sub",
+      "description": "A square one octave down, mixed in before the filter and fuzz: none at zero, a heavy sub-octave at the top."
     }
   ],
   "outputs": {

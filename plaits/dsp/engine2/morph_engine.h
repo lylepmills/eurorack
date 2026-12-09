@@ -53,10 +53,10 @@
 //   MORPH      Tone    offsets the cutoff +/-60 semitones from where Fuzz put
 //                      it, which is the one thing the module cannot do: it is
 //                      the coupling at :99 taken apart. Zero at noon.
-//   MACRO      Drive   gain into the overdrive, 0.125x to 8x around Braids'
-//                      1.0. The fuzz mix crossfades dry against wet; drive
-//                      changes how hard the tanh is hit, which is a different
-//                      axis and one Braids welds shut at unity.
+//   MACRO      Sub     a square one octave down, mixed into the oscillator
+//                      before the filter and fuzz: none at 0 (Braids), strong
+//                      at the top. It replaced a drive into the shaper that
+//                      was barely audible (see kMorphSubLevel).
 //
 // RATE. RenderMorph does NOT end in `size -= 2` -- its loop at :114 writes one
 // sample per iteration -- so it is a 96 kHz algorithm and its one rate-bearing
@@ -249,11 +249,17 @@ const float kMorphFuzzRollOff = 2048.0f / 65535.0f;
 // fundamental, and anything narrower cannot get back out to a bright fuzz.
 const float kMorphMaxToneOffset = 60.0f;
 
-// MACRO's drive range around Braids' welded 1.0. Six octaves of gain, because
-// the shaper is already near-clipping at unity and the interesting half of
-// this control is downward, where the tanh becomes a soft saturation.
-const float kMorphMinDrive = 0.125f;
-const float kMorphMaxDrive = 8.0f;
+// MACRO is Sub (2026-12, from the Palette engine-screen sound review; it was a
+// drive into the shaper, x0.125 to x8 around Braids' welded 1.0, and barely
+// audible: the shaper is already a hard clip at unity, and the drive only
+// reached the sound as far as Fuzz let the shaper through). A square one
+// octave down joins the morph oscillator BEFORE the filter and fuzz, so it is
+// heard at any Fuzz: none at MACRO 0 (Braids), kMorphSubLevel of the
+// oscillator's +-1 at the top, with the sum scaled by 1 / (1 + kMorphSubTrim *
+// MACRO) to hold the level. The sub flips on the oscillator's own wrap, so its
+// edges share the wrap's BLEP and it stays phase-locked an octave down.
+const float kMorphSubLevel = 0.8f;
+const float kMorphSubTrim = 0.4f;
 
 // The two stereo channels sit this far either side of the Fuzz knob. The knob
 // is remapped into [d, 1-d] first so neither side ever clamps: a clamp would
@@ -317,6 +323,7 @@ class MorphEngine : public Engine {
   // One band-limited oscillator feeds both channels; only the post-oscillator
   // chain differs between them, which is what keeps the stereo branch cheap.
   bool high_;
+  bool sub_high_;  // the sub-octave square's state, flipped on each wrap
   float previous_pw_;
   float next_sample_;
 

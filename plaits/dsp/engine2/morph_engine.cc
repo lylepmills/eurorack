@@ -144,6 +144,7 @@ void MorphEngine::Init(BufferAllocator* allocator) {
 
 void MorphEngine::Reset() {
   phase_ = 0.0f;
+  sub_high_ = false;
   frequency_ = 0.01f;
   saw_ = 0.0f;
   square_ = 0.0f;
@@ -180,6 +181,7 @@ void MorphEngine::Render(
     // in the header. All three shapes share one accumulator (see the header).
     phase_ = 0.0f;
     high_ = false;
+    sub_high_ = false;
     next_sample_ = 0.0f;
   }
 
@@ -270,8 +272,9 @@ void MorphEngine::Render(
   const float lp_a = CutoffCoefficient(cutoff_note);
   const float lp_a_aux = stereo ? CutoffCoefficient(cutoff_note_aux) : 0.0f;
 
-  const float drive = ApplyMacro(
-      1.0f, kMorphMinDrive, kMorphMaxDrive, parameters.macro);
+  // MACRO: the sub-octave square's level (see kMorphSubLevel).
+  const float sub_level = parameters.macro * kMorphSubLevel;
+  const float sub_norm = 1.0f / (1.0f + kMorphSubTrim * parameters.macro);
 
   // One shared 1 / size: initialised with a size, each interpolator
   // divides by it (14 cycles on the M4). The reciprocal differs from the
@@ -290,6 +293,7 @@ void MorphEngine::Render(
   // alias them, so each was reloaded after every sub-sample's writes.
   float phase = phase_;
   bool high = high_;
+  bool sub_high = sub_high_;
   float previous_pw = previous_pw_;
   float lp_state = lp_state_;
   float lp_state_aux = lp_state_aux_;
@@ -324,6 +328,14 @@ void MorphEngine::Render(
       const float start = phase, end = start + f;
       TzfmEdge(start, end, previous_pw, pw, 2.0f * w_square, 0.0f, &this_sample, &next_sample);
       TzfmEdge(start, end, 0.0f, 0.0f, -2.0f * (w_saw + w_square), 0.0f, &this_sample, &next_sample);
+      if (end >= 1.0f || end < 0.0f) {
+        // The sub flips on every wrap, forwards or backwards; TzfmEdge
+        // negates the jump on a reverse crossing, so pre-negate it there.
+        const float toggle = (sub_high ? -2.0f : 2.0f) * sub_level;
+        TzfmEdge(start, end, 0.0f, 0.0f, end >= 1.0f ? toggle : -toggle, 0.0f,
+            &this_sample, &next_sample);
+        sub_high = !sub_high;
+      }
       phase = TzfmWrap(end); high = phase >= pw;
     } else
 #endif
@@ -359,6 +371,11 @@ void MorphEngine::Render(
         this_sample += step * ThisBlepSample(t);
         next_sample += step * NextBlepSample(t);
         high = false;
+        // The sub flips here too, on the same BLEP.
+        const float sub_step = (sub_high ? -2.0f : 2.0f) * sub_level;
+        this_sample += sub_step * ThisBlepSample(t);
+        next_sample += sub_step * NextBlepSample(t);
+        sub_high = !sub_high;
       }
 
     }
@@ -378,11 +395,11 @@ void MorphEngine::Render(
       const float naive = w_saw * (2.0f * phase - 1.0f) +
           w_square * (phase < pw ? -1.0f : 1.0f) +
           w_triangle * triangle;
-      next_sample += naive;
+      next_sample += naive + (sub_high ? sub_level : -sub_level);
       previous_pw = pw;
 
       // The morph oscillator, band-limited. Braids filters and fuzzes THIS.
-      const float sample = this_sample;
+      const float sample = this_sample * sub_norm;
 
       // :117-118 -- the one-pole, with Braids' own clip on the state. The
       // coefficient is the 96 kHz one and the loop runs at 96 kHz.
@@ -390,8 +407,8 @@ void MorphEngine::Render(
       CONSTRAIN(lp_state, -1.0f, 1.0f);
       // :121-122 -- the shaper reads the filter state, and the result is
       // crossfaded against the DRY pre-filter sample, not against the filtered
-      // one. MACRO's drive is the only thing here Braids does not have.
-      const float fuzzed = ReadShaper(lp_state * drive);
+      // one. (MACRO's sub-octave is already in `sample`.)
+      const float fuzzed = ReadShaper(lp_state);
       const float processed = sample + (fuzzed - sample) * fuzz;
       history_[history_position] = processed;
       history_[history_position + 32] = history_[history_position];
@@ -399,7 +416,7 @@ void MorphEngine::Render(
       if (stereo) {
         lp_state_aux += (sample - lp_state_aux) * lp_a_aux;
         CONSTRAIN(lp_state_aux, -1.0f, 1.0f);
-        const float fuzzed_aux = ReadShaper(lp_state_aux * drive);
+        const float fuzzed_aux = ReadShaper(lp_state_aux);
         const float processed_aux =
             sample + (fuzzed_aux - sample) * fuzz_aux;
         history_aux_[history_position] = processed_aux;
@@ -430,6 +447,7 @@ void MorphEngine::Render(
 
   phase_ = phase;
   high_ = high;
+  sub_high_ = sub_high;
   previous_pw_ = previous_pw;
   lp_state_ = lp_state;
   lp_state_aux_ = lp_state_aux;
