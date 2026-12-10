@@ -1108,6 +1108,18 @@ compiler-stamped (14,302,124-byte WAV, SHA-256
 to October 18's for the same reason). `rev-90b238cc09c3` is the immediate
 rollback image.
 
+The website pin, flash re-anchor, previews and Helix/Supersaw Chords WASM
+landed as rubato-audio `b17f7087` (main `e32d3a67`). With the re-measured rows
+the editor read the Braids preset at 231,140 B, over budget, against a
+224,404 B build. Its ports' rows are stock-24 marginals, so code several of
+them link counted once per port. Linker-map diffs of each port's Speech-slot
+swap found the shared code: libm sinf/cosf in Cymbal and Noise Bank (3,880 B),
+one `ClearBuffer` COMDAT across Blown, Bowed, Fluted and Saw Comb (944 B),
+floorf (160 B) and fabsf (16 B). The meter now credits every copy after the
+first, less the 1,208 B of stock-context code the same rows leave out (the FM
+frequency quantizer, ChordBank code, UI pot locking, the 4x FIR). Braids
+estimates +560 B and every other preset is unchanged.
+
 The October 18 release shipped at `rev-90b238cc09c3` (source; master moved
 to the pointer commit, then the Speech rotation). Three firmware changes:
 
