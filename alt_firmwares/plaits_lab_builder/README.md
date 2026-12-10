@@ -897,7 +897,7 @@ with the source inside it is the failure the `development` sentinel exists to
 catch, caught earlier.
 
 The production compiler image is
-`plaits-lab-build-service-firmwarebuilder:rev-90b238cc09c3` (immutable
+`plaits-lab-build-service-firmwarebuilder:rev-849a359df9f8` (immutable
 commit-derived tags replaced the date-based convention; the table below is the
 full history — keep this line in step with its last row). After deploying a new
 image, use `wrangler containers info <application-id>` and wait until
@@ -1050,6 +1050,63 @@ target.
 | October 8, 2026 (community Supersaw Chords by Dirk Hoppmann; recipe config force-included into every unit that reaches engine.h, fixing BubbleTime, ZxPhase48k and Natural Speech in Sync-In/FM builds; Speech encoder rotated to v28) | `bcb8f2b07d1e` | `rev-bcb8f2b07d1e` |
 | October 8, 2026 (Disastrous Peace 1.0.1: "I maj7" arpeggiates 3 notes, as Plaits compiles it; Speech encoder rotated to v29) | `c27d1e69306b` | `rev-c27d1e69306b` |
 | October 18, 2026 (unpatched-attenuverter Drift/Step: both sides share one reach and Near is cubed, so it stays close and occasionally reaches far; per-model spans retired, speeds kept; jack detection debounced over 8 probe windows; manual contract 25; Speech encoder rotated to v30) | `90b238cc09c3` | `rev-90b238cc09c3` |
+| December 8, 2026 (the loops screen-review batch across 19 engines; Helix's band-limited wavetables; four-voice Phase Flock; Scanned's deadline work; Attractor retired to GENDY) | `d2493bc4de33` | `rev-d2493bc4de33` |
+| December 9, 2026 (the same firmware; the Experimental preset trades Phase Flock and Glisson for Lockstep and Loopback so it fits flash) | `849a359df9f8` | `rev-849a359df9f8` |
+
+The December release shipped at `rev-849a359df9f8`, from the
+`helix-wavetables` branch, NOT master: master has since gained a Buzz rewrite
+(TWIST becomes per-voice hard sync, `edc486b8`) that has not been swept on the
+module, so it was deliberately left out, and master and production diverge
+until a release carries both. Firmware changes against `90b238cc09c3`:
+
+- The loops screen-review batch (already on master): Analog Percussion,
+  Bowed, Bytebeat, Circuit Zaps, Clap, Digital Modulation, GENDY, Lockstep,
+  Phase Flock, Phase Weave, Question Mark, Saw Comb, Scanned, Shakers, Snare,
+  Spectral Spiral, Struck Bell, Struck Drum and Vowel FOF. Wave Terrain's
+  MORPH label became "X offset" (catalog only).
+- Helix: MORPH plays every voice through band-limited wavetables
+  (`4ab79fb9`), then summed voice by voice with a paced table build
+  (`02c453c8`).
+- Phase Flock: four voices, coupled once per block (`3d438dbb`).
+- Scanned: every block under the deadline, mono and stereo (`aafc4ece`).
+- Attractor left the catalog; `retiredEngines` maps it to GENDY, so a saved
+  recipe that names it builds GENDY (`4254a009`). Its source and host tests
+  stay.
+
+Checks before production:
+- The on-module overrun sweep (`plaits/overrun_sweep.h`): the batch and Helix
+  on 2026-12-06, then Phase Flock, Helix and Scanned again after their
+  optimization on 2026-12-07 (sweep 6): no late block in mono, stereo or
+  sub-osc, peaks at most 0.88 (Scanned stereo), switching in at most 0.66.
+- Host tests (`plaits_test`), 287 builder Python, 77 node, `tsc`,
+  `catalog:check`, `contract:check`; SDK 85 of 87, the two failures inherited
+  from the batch and failing at its own commit too (Bowed's TWIST description
+  is 142 characters against the SDK's 120; the attenurandomizer drift test
+  still pins the old Near rate).
+- The mixed fixture recipe, built in both release images: 201,172 -> 202,900 B
+  text (+1,728), BSS 26,060 -> 26,796 (+736).
+- `smoke:staging` passed, compiler-stamped, at each candidate. Its WAV is
+  byte-identical to the October 18 one (SHA-256 `400a721e...`): the gate
+  recipe has no changed engine and no shared code changed, so Lyle approved
+  production without flashing it.
+
+Production first went out at `rev-d2493bc4de33` (Worker `36be360e`; canary
+build `eefa67ba275de9c1ed69ad4711579964e9ad81694a9992ff7b4d2c7c0c4817cd`,
+compiler-stamped). The editor presets, then built on staging, showed the
+32-slot Experimental preset over flash: 2,288 B too large even with
+slow-flash-data off, since Phase Flock grew 3,008 -> 5,792 B and Scanned
+3,872 -> 5,776 B. Lockstep for Phase Flock fit only through the slow-flash
+fallback (227,956 B, `rev-966c18d043d1`, staging only), which would have run
+the preset's hot objects without the optimization the sweeps measured; adding
+Loopback for Glisson builds it at 228,196 B with slow-flash-data on.
+Production moved to `rev-849a359df9f8` (Worker `ae90e76d`); once the pool
+settled, `/v1/health` reported the Worker, pool and `speech-encoder-v30` at
+`849a359df9f8`, and canary build
+`25b0d7dc5cf0f5842c6449fb7ad249eaa3749a7b258296dc60dd19c3677eb32a` succeeded,
+compiler-stamped (14,302,124-byte WAV, SHA-256
+`9a895a6d6c056debd23ac50ced1c47d8dfa6453b08706f72cafb7c4d9570880a`, identical
+to October 18's for the same reason). `rev-90b238cc09c3` is the immediate
+rollback image.
 
 The October 18 release shipped at `rev-90b238cc09c3` (source; master moved
 to the pointer commit, then the Speech rotation). Three firmware changes:
