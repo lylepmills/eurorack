@@ -22,6 +22,7 @@ release notes, and user documentation become the source of truth.
 | --- | --- | --- | --- |
 | Renaissance-style Speech remix | Parked | 2026-08-11 | `codex/renaissance-sam-prototype` at `a815337` |
 | Four independent pitch CVs for chord engines | Parked | 2026-08-11 | `session/plaits-four-voct` at `ebed081` |
+| Palette on the disting NT | Parked | 2026-12-12 | Rubato Audio `claude/plaits-palette-disting-nt-bs77bk` at `00135a9ca` |
 
 ## Parked
 
@@ -181,3 +182,64 @@ shipping branch and should be treated as research, not release-ready firmware.
 - Firmware audio updates preserve the settings sector, but an SWD/settings
   erase and a power failure during flash erase/write remain the same risks as
   stock calibration.
+
+### Palette on the disting NT
+
+**Concept.** A customer asked whether Palette's customisation could reach the
+Plaits algorithms on Expert Sleepers' disting EX or NT. The EX cannot host it:
+its Plaits is inside closed firmware with no plug-in mechanism. The NT can,
+through its C++ plug-in API (firmware 1.7+): a plug-in is one relocatable
+object dropped in `programs/plug-ins/` on the card. The prototype is a disting
+NT algorithm called Palette that carries the whole engine catalog, with the
+model as a parameter instead of a built recipe.
+
+**Decision.** Parked on 2026-12-12 because supporting the disting is not a
+current priority. The prototype is complete as software; nothing hardware-side
+has been tried.
+
+**Prototype.** Rubato Audio branch `claude/plaits-palette-disting-nt-bs77bk`,
+commit `00135a9ca` (`disting NT prototype: rebuild over the current Palette
+core`), over `main` at `992cee9af`. Everything is under
+`plugins/palette/nt/`: `README.md` has the status, build and open questions,
+and `docs/PARAMETER_MAP.md` maps every Palette option to an NT parameter.
+Only three small changes reach shared code (`core/`): `EngineHost` and
+`PaletteVoice` gained `InitWithMemory` for hosts with no heap, and
+`VoiceParameters` gained `sync_clocks_arpeggio`.
+
+#### What we learned
+
+- The flash budget disappears. `EngineHost` holds one engine at a time, so all
+  96 engines fit in one plug-in that asks for about 4.8 KB SRAM, 18.5 KB DRAM
+  and 3 KB DTC. There is no recipe to build; the module's 24- and 32-engine
+  limit, bank order and bank colours have no NT equivalent.
+- Most of the module's menus exist only because Plaits has four knobs. On the
+  NT each menu option becomes an ordinary parameter (75 on 13 pages), following
+  Swatches' dedicated controls and defaults.
+- Wrap the shared `PaletteVoice` rather than copying the firmware voice. The NT
+  side only needs the module's CV layer: an unassigned bus has to mean
+  "unpatched", because unpatched TRIG and LEVEL change behaviour rather than
+  going silent.
+- Swap engines inside `step()` behind a short fade. `parameterChanged()` can
+  run on the audio side, and an engine swap rewrites memory the render is
+  reading.
+- Detect TRIG and SYNC edges per frame and render on 12-frame engine blocks.
+  That costs one engine block of latency and makes the output bit-identical at
+  every NT block size.
+- Save the engine and FM bank in presets by catalog id (the API's
+  `serialise`/`deserialise`), so presets survive catalog growth and reordering.
+- Do not rely on the module exporting printf or libgcc. Format text with
+  `NT_intToString`/`NT_floatToString`, and link libgcc into the object.
+- Parameter names must be unique, because the module finds parameters by name.
+
+#### Work required to resume
+
+1. Rebase onto current Rubato Audio `main`. Since `992cee9af`, `main` has
+   changed `palette_voice` and added vendor patches 0005–0007.
+2. Load it on a disting NT and measure CPU. This is the gate for whether it
+   becomes a product, because an NT preset runs several algorithms at once.
+   Check that the module's loader resolves every import `make symbols` lists,
+   and time engine swaps on the audio thread.
+3. Register the `RbPl` plug-in GUID with Expert Sleepers before release. Keep
+   the name free of "Plaits".
+4. Optional extensions: trigger-synchronised model sampling, and loading
+   custom chord tables, word banks and FM banks from the card.
