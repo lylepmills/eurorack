@@ -18,7 +18,7 @@ using namespace plaits;
 static const size_t kBlock = 12;
 static const size_t kBlocks = 400;
 
-struct Settings { float harmonics, timbre, morph, macro, note; bool stereo; };
+struct Settings { float harmonics, timbre, morph, twist, note; bool stereo; };
 
 static void RunSpread(const Settings& s, float* out_acc, float* aux_acc) {
   static uint8_t mem[64 * 1024];
@@ -29,7 +29,7 @@ static void RunSpread(const Settings& s, float* out_acc, float* aux_acc) {
   e.Init(&alloc); e.Reset();
   EngineParameters p;
   p.note = s.note; p.harmonics = s.harmonics; p.timbre = s.timbre;
-  p.morph = s.morph; p.macro = s.macro; p.trigger = TRIGGER_UNPATCHED;
+  p.morph = s.morph; p.twist = s.twist; p.trigger = TRIGGER_UNPATCHED;
   p.accent = 1.0f; p.stereo = s.stereo;
   float out[kBlock], aux[kBlock];
   for (size_t b = 0; b < kBlocks; ++b) {
@@ -59,7 +59,7 @@ static void Run(const Settings& s, float* out_acc, float* aux_acc) {
   E e; Configure(e); e.Init(&alloc); e.Reset();
   EngineParameters p;
   p.note = s.note; p.harmonics = s.harmonics; p.timbre = s.timbre;
-  p.morph = s.morph; p.macro = s.macro; p.trigger = TRIGGER_UNPATCHED;
+  p.morph = s.morph; p.twist = s.twist; p.trigger = TRIGGER_UNPATCHED;
   p.accent = 1.0f; p.stereo = s.stereo;
   float out[kBlock], aux[kBlock];
   for (size_t b = 0; b < kBlocks; ++b) {
@@ -85,9 +85,9 @@ static float MaxAbsDiff(const float* a, const float* b, size_t n, size_t skip = 
 // One ulp of a float near 1.0 is ~1.19e-7; allow a hair over two.
 static const float kUlp = 2.5e-7f;
 
-// Mirror of ApplyMacro over the 0..1 shape range, for predicting what the
+// Mirror of ApplyTwist over the 0..1 shape range, for predicting what the
 // spread will hand each oscillator.
-static float ApplyMacroHost(float stock, float m) {
+static float ApplyTwistHost(float stock, float m) {
   const float a = m * 2.0f;
   return m < 0.5f ? stock * a : stock + (1.0f - stock) * (a - 1.0f);
 }
@@ -132,19 +132,19 @@ int main() {
   for (int n = 0; n < 3; ++n) for (int h = 0; h < 4; ++h)
       for (int t = 0; t < 4; ++t) for (int j = 0; j < 4; ++j) {
     Settings du = { harms[h], shapes[t], shapes[j], 0.5f, notes[n], false };
-    // Invert ApplyMacro(timbre, 0, 1, macro) to place the secondary shape on
+    // Invert ApplyTwist(timbre, 0, 1, twist) to place the secondary shape on
     // dual's MORPH. The midpoint is TIMBRE itself, so each half is a plain
     // linear solve; the degenerate ends (timbre 0 or 1) collapse one half.
     const float primary = shapes[t], target = shapes[j];
-    float macro;
+    float twist;
     if (target < primary) {
-      macro = primary > 0.0f ? 0.5f * (target / primary) : 0.0f;
+      twist = primary > 0.0f ? 0.5f * (target / primary) : 0.0f;
     } else {
-      macro = primary < 1.0f
+      twist = primary < 1.0f
           ? 0.5f + 0.5f * ((target - primary) / (1.0f - primary))
           : 0.5f;
     }
-    Settings vv = { harms[h], shapes[t], 0.0f, macro, notes[n], false };
+    Settings vv = { harms[h], shapes[t], 0.0f, twist, notes[n], false };
     Run<VirtualAnalogDualEngine>(du, a_out, a_aux);
     Run<VirtualAnalogVariantEngine>(vv, b_out, b_aux);
     // Skip the first block: Variant interpolates the mix in (as Crossfade
@@ -188,11 +188,11 @@ int main() {
   for (int n = 0; n < 3; ++n) for (int h = 0; h < 4; ++h)
       for (int t = 0; t < 4; ++t) for (int m = 0; m < 4; ++m) {
     const float timbre = shapes[t];
-    const float macro = 0.05f + 0.3f * m;   // spread positions either side of noon
-    const float prim = ApplyMacroHost(timbre, 0.5f + (0.5f - macro) * 0.5f);
-    const float sec = ApplyMacroHost(timbre, macro);
+    const float twist = 0.05f + 0.3f * m;   // spread positions either side of noon
+    const float prim = ApplyTwistHost(timbre, 0.5f + (0.5f - twist) * 0.5f);
+    const float sec = ApplyTwistHost(timbre, twist);
     Settings du = { harms[h], prim, sec, 0.5f, notes[n], false };
-    Settings vv = { harms[h], timbre, 0.0f, macro, notes[n], false };
+    Settings vv = { harms[h], timbre, 0.0f, twist, notes[n], false };
     Run<VirtualAnalogDualEngine>(du, a_out, a_aux);
     RunSpread(vv, b_out, b_aux);
     const float do_ = MaxAbsDiff(a_out, b_out, kN, kBlock);
@@ -201,7 +201,7 @@ int main() {
     if (worst > kUlp) {
       char buf[128];
       snprintf(buf, sizeof buf, "note %.0f harm %.2f timbre %.2f twist %.2f",
-               notes[n], harms[h], timbre, macro);
+               notes[n], harms[h], timbre, twist);
       spread_fail += Check(buf, worst);
     }
     if (worst > spread_worst) spread_worst = worst;

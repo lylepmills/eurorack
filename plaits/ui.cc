@@ -857,7 +857,7 @@ void Ui::ReadSwitches() {
 
 #if PLAITS_ROVED_PANEL
         // Each click locks its own knob so it can be pushed and turned.
-        // FREQUENCY joins them only once it has been handed to MACRO or
+        // FREQUENCY joins them only once it has been handed to TWIST or
         // another locked-knob role: pushing and turning it then edits the
         // octave, which is what stock Plaits spends right button + MORPH on.
         // While FREQUENCY is still setting pitch there is no separate octave

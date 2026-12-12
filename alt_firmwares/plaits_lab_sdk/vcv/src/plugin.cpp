@@ -143,7 +143,7 @@ struct PlaitsLabEngine : Module {
       c.harmonics = params[HARMONICS_PARAM].getValue();
       c.timbre = params[TIMBRE_PARAM].getValue();
       c.morph = params[MORPH_PARAM].getValue();
-      c.macro = params[MACRO_PARAM].getValue();
+      c.twist = params[MACRO_PARAM].getValue();
       c.frequency_modulation_amount = params[FREQ_CV_PARAM].getValue();
       c.timbre_modulation_amount = params[TIMBRE_CV_PARAM].getValue();
       c.morph_modulation_amount = params[MORPH_CV_PARAM].getValue();

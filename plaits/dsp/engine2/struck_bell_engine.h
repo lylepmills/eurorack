@@ -180,7 +180,7 @@
 // reproduce.
 //
 // THE FOURTH MACRO.
-//   MACRO  Decay spread   Braids' two decay tables already make high
+//   TWIST  Decay spread   Braids' two decay tables already make high
 //                         partials die faster than low ones (compare
 //                         kBellPartialDecayLong[0] = 65533 against [10] =
 //                         65519), but TIMBRE can only slide ALL eleven
@@ -354,7 +354,7 @@ const float kBellOutputScale = 0.25f;
 // PARAMETER MAPPING reproduces at runtime.
 const float kBellMaxDetuneSemitones = 1.9921875f;
 
-// MACRO's Decay spread, as the power on each partial's decay deficit
+// TWIST's Decay spread, as the power on each partial's decay deficit
 // relative to the longest-lived partial's (stock = Braids' own spread
 // exactly, see THE FOURTH MACRO above). Chosen to taste, not derived.
 const float kBellMinDecayPower = 0.0f;

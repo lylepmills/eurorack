@@ -366,14 +366,14 @@ void FlutedEngine::Render(
   const float target_noise_depth =
       2100.0f - static_cast<float>(timbre_code >> 4);
 
-  // The two macros Braids does not have, both stock at noon. ApplyMacro
+  // The two macros Braids does not have, both stock at noon. ApplyTwist
   // returns the stock value EXACTLY at 0.5, so blow_code is 4096 and the Body
   // offset is 0 there, and the loop below reduces to Braids' arithmetic term
   // for term.
-  const float target_blow = ApplyMacro(
+  const float target_blow = ApplyTwist(
       kFlutedBlowStock, kFlutedBlowMin, kFlutedBlowMax, parameters.morph);
-  const float body_offset = ApplyMacro(
-      kFlutedBodyStock, kFlutedBodyMin, kFlutedBodyMax, parameters.macro);
+  const float body_offset = ApplyTwist(
+      kFlutedBodyStock, kFlutedBodyMin, kFlutedBodyMax, parameters.twist);
 
   // The reflection filter's corner. Braids derives it from the note alone and
   // gives it no knob (1404); Body offsets that index.

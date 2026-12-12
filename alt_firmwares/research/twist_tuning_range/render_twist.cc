@@ -54,7 +54,7 @@ static void WriteWav(const std::string& path, const std::vector<float>& l) {
 // Phase Distortion) so quantized sits perfectly still while stock is already
 // audibly adrift; a large one crosses a step and quantized jumps, which is the
 // honest limit of that mode and should be heard too.
-static float MacroAt(float t) {
+static float TwistAt(float t) {
   if (t < 0.30f) {
     return 0.5f + 0.5f * (t / 0.30f);
   } else if (t < 0.60f) {
@@ -95,7 +95,7 @@ static void RenderOne(const char* name, float harmonics, float timbre,
   // cut at the tail is the only click in an otherwise continuous file.
   const size_t fade = (size_t)(0.02f * kSr) / kBlock;
   for (size_t b = 0; b < blocks; ++b) {
-    p.macro = MacroAt((float)b / (float)(blocks - 1));
+    p.twist = TwistAt((float)b / (float)(blocks - 1));
     bool enveloped = false;
     memset(out, 0, sizeof(out)); memset(aux, 0, sizeof(aux));
     engine.Render(p, out, aux, kBlock, &enveloped);

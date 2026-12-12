@@ -13,14 +13,14 @@
 //     sitting on MORPH, so a high note is never sung through bass formants.
 //   - MORPH is the CELESTE: a second rank, tuned 2-11 cents sharp, fades in
 //     and beats against the first. At zero it is not rendered.
-//   - MACRO is the TREMULANT, off at the detent: an organ's wind wobble in
+//   - TWIST is the TREMULANT, off at the detent: an organ's wind wobble in
 //     level and a little pitch, slow (4.2 Hz) to the left, fast (6.4 Hz) to
 //     the right, deeper towards either end.
 // HARMONICS (breath) and TIMBRE (vowel) are unchanged. With MORPH at zero and
-// MACRO at the detent, the engine at note N is bit-identical to the previous
+// TWIST at the detent, the engine at note N is bit-identical to the previous
 // one with MORPH at (N - 36) / 48. Most of the measured figures below were
-// taken before this change, with MACRO as a formant tilt; where they depend on
-// MACRO they describe that tilt, which the engine no longer has.
+// taken before this change, with TWIST as a formant tilt; where they depend on
+// TWIST they describe that tilt, which the engine no longer has.
 //
 // The algorithm is Emilie Gillet's DigitalOscillator::RenderVowelFof. It ends
 // in `size -= 2`, so it is a 48 kHz algorithm, and TWO of its three half-rate
@@ -49,7 +49,7 @@
 //   out += svf_bp[i] * amplitudes[0] >> 17;
 // reads `amplitudes[0]`, not `amplitudes[i]` -- and column 0 of the amplitude
 // table is 16384 in all 25 rows. So 100 of the 125 amplitude entries have
-// been dead since 2013 and every formant is voiced flat. MACRO used to restore
+// been dead since 2013 and every formant is voiced flat. TWIST used to restore
 // them (flat at the detent, the table's balance above it); the Vox Humana
 // voices the bank flat, as hardware does, and keeps the table's balance only
 // for the stereo AUX below.
@@ -88,8 +88,8 @@
 // render path and z-filter measured what those cost). Two weightings of one
 // bank make a decent L/R pair; a bare source would not.
 //
-// That reversal is at FULL strength and does NOT track MACRO. An earlier
-// revision scaled it by the same `tilt` MACRO drives, and `tilt` is exactly
+// That reversal is at FULL strength and does NOT track TWIST. An earlier
+// revision scaled it by the same `tilt` TWIST drives, and `tilt` is exactly
 // 0.0f at the detent, so L and R were bit-identical -- correlation 1.000000 --
 // in the state the voice ships in: a stereo engine that was mono by default.
 // It now runs at a channel correlation of 0.45-0.83 at the eight positions the
@@ -144,12 +144,12 @@ const float kVowelFofExcitationScale = 0.5f;
 // very narrow bandpasses at an eighth gain each -- so it arrives far hotter and
 // has to be scaled down. 0.387f was fitted over eight fixed grid positions
 // (both ends of both Braids axes, the interior, an off-node point, and notes 33
-// and 81, all at the stock exciter with MACRO at the detent), where AUX lands
+// and 81, all at the stock exciter with TWIST at the detent), where AUX lands
 // within +-0.68 dB of OUT -- which is why aux_gain stays equal to out_gain.
 //
 // THOSE ARE EIGHT POINTS, NOT A SPAN, and the difference matters. Measured over
 // what the engine can actually reach, still at the stock exciter and still at
-// the MACRO detent -- notes 21 to 93 against the full vowel x register grid,
+// the TWIST detent -- notes 21 to 93 against the full vowel x register grid,
 // 2025 points -- AUX against OUT runs
 //
 //     -4.95 dB  (note 90, TIMBRE 0.25, MORPH 0.50)
@@ -174,12 +174,12 @@ const float kVowelFofExcitationScale = 0.5f;
 //   HARMONICS darkens AUX faster than OUT. At full breath, at the detent, AUX
 //   runs -6.45 .. -3.60 dB against OUT -- always under it, never within a dB.
 //
-//   MACRO. Full tilt costs OUT several dB (attenuating formants 2-5 is the
-//   point of the control) while leaving AUX untouched, so at MACRO 1.0 AUX is
+//   TWIST. Full tilt costs OUT several dB (attenuating formants 2-5 is the
+//   point of the control) while leaving AUX untouched, so at TWIST 1.0 AUX is
 //   hotter EVERYWHERE: +1.18 dB at its closest, +20.7 dB at note 93 /
 //   TIMBRE 1.00 / MORPH 0.00.
 //
-// Over the whole HARMONICS x MACRO x note x grid plane the two span -13.2 dB to
+// Over the whole HARMONICS x TWIST x note x grid plane the two span -13.2 dB to
 // +20.8 dB. The manifest gains are set for one operating point, and this engine
 // does not hold that point outside mid register at the stock exciter.
 //
@@ -191,13 +191,13 @@ const float kVowelFofSourceGain = 0.387f;
 // Makeup for the stereo AUX's reversed weighting. Reversing the table puts its
 // F5 entry (0.003-0.1) on the F1 tap, and F1 carries most of the bank's energy,
 // so the reversed sum lands far under OUT and needs a fixed makeup to be usable
-// as the other half of an L/R pair. Fitted at the MACRO detent, which is where
+// as the other half of an L/R pair. Fitted at the TWIST detent, which is where
 // the voice ships, over the SAME eight fixed positions kVowelFofSourceGain used
 // -- there L/R sits within +-1.66 dB at a channel correlation of 0.45-0.83 (it
 // was exactly 1.0 -- bit-identical -- before the detent fix).
 //
 // Same caveat as kVowelFofSourceGain and for the same reason -- R is the bank
-// under a FIXED weighting while L follows MACRO and the note -- so those eight
+// under a FIXED weighting while L follows TWIST and the note -- so those eight
 // numbers are a point estimate, not the grid:
 //
 //   AT THE DETENT, over notes 21 to 93 against the full vowel x register grid
@@ -210,7 +210,7 @@ const float kVowelFofSourceGain = 0.387f;
 //   correlation" describes eight points, not the corner of the grid where the
 //   width quietly goes away.
 //
-//   OFF THE DETENT it stops being a pair at all. At MACRO 1.0 full tilt leaves
+//   OFF THE DETENT it stops being a pair at all. At TWIST 1.0 full tilt leaves
 //   OUT almost nothing while R is untouched, so R runs hotter than L over 98%
 //   of the grid -- median +5.4 dB, 28% of it past +10 dB, only 41 of 2025
 //   points the other way round at all (worst -0.83 dB) -- and it reaches
@@ -219,8 +219,8 @@ const float kVowelFofSourceGain = 0.387f;
 //   MORPH 0.50). Correlation goes NEGATIVE up there too -- -0.40 at note 93 /
 //   TIMBRE 0.125 / MORPH 0.75, where the imbalance is +13.8 dB -- so the two
 //   channels are partly out of phase as well as lopsided. Over the whole
-//   HARMONICS x MACRO x note x grid plane L/R spans -8.1 dB to +25.2 dB. A
-//   stereo AUX at full MACRO is a hard-panned image by construction, not a
+//   HARMONICS x TWIST x note x grid plane L/R spans -8.1 dB to +25.2 dB. A
+//   stereo AUX at full TWIST is a hard-panned image by construction, not a
 //   balanced pair, and neither this header nor the README used to say so.
 //
 // Half-strength reversal was measured as the alternative: correlation 0.94-0.98
@@ -231,7 +231,7 @@ const float kVowelFofStereoMakeup = 2.21f;
 
 // The Vox Humana's controls (see the top of this header). The celeste rank is
 // tuned 2 to 11 cents sharp across MORPH; the tremulant is an organ's wind
-// wobble, 6.4 Hz to the right of the MACRO detent and 4.2 Hz to the left,
+// wobble, 6.4 Hz to the right of the TWIST detent and 4.2 Hz to the left,
 // moving the level down by up to 32% and the pitch by up to 14 cents.
 const float kVowelFofCelesteMinCents = 2.0f;
 const float kVowelFofCelesteSpanCents = 9.0f;

@@ -113,7 +113,7 @@ void RenderWord(int bank_index, int word_in_bank, int words_in_bank,
   p.harmonics = StepCentre(bank_index, bank::kNumBanks);
   p.morph = StepCentre(word_in_bank, words_in_bank);
   p.timbre = 0.5f;       // tract as recorded
-  p.macro = 0.5f;        // articulation as recorded
+  p.twist = 0.5f;        // articulation as recorded
   p.chord_set_option = 0;
   p.stereo = false;
   p.trigger = plaits::TRIGGER_HIGH | plaits::TRIGGER_RISING_EDGE;

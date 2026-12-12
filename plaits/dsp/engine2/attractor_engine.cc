@@ -98,7 +98,7 @@ void AttractorEngine::Render(
   // Very high notes compress gracefully where a coarse explicit solver would
   // otherwise turn the intended attractor into numerical instability.
   const float base_frequency = NoteToFrequency(parameters.note);
-  const float skew = (parameters.macro - 0.5f) * 0.78f;
+  const float skew = (parameters.twist - 0.5f) * 0.78f;
 
   // HARMONICS changes how many lobes of the sine coupling are visited.
   const float argument_scale = 0.68f + \

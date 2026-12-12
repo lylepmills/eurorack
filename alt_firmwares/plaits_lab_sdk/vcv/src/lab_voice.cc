@@ -162,8 +162,8 @@ void LabVoice::Render(const Controls& c, const Inputs& in, float* out, float* au
   }
 
   EngineParameters p;
-  p.macro = c.macro;
-  CONSTRAIN(p.macro, 0.0f, 1.0f);
+  p.twist = c.twist;
+  CONSTRAIN(p.twist, 0.0f, 1.0f);
   p.chord_set_option = 0;
 
   const float note = (modulation_note + s.previous_note) * 0.5f;

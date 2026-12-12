@@ -5,9 +5,9 @@
 // offsets a PITCH interval the player already chose as musical, rather than
 // moving a continuous timbre the way the other ~90 engines' macros do.
 //
-// ApplyMacro's contract -- midpoint exactly neutral, halves reaching useful
+// ApplyTwist's contract -- midpoint exactly neutral, halves reaching useful
 // extremes -- is not in question here and is not changed by any mode below:
-// every mode returns the module's own value at MACRO 0.5, bit for bit. What
+// every mode returns the module's own value at TWIST 0.5, bit for bit. What
 // differs is how wide, and how finely spaced, the travel either side of noon
 // is. All three modes are selectable per ENGINE INSTANCE so one firmware can
 // carry the same engine three times for an A/B; a build that never calls
@@ -68,26 +68,26 @@ inline float QuantizeToStep(float value, float step) {
 }
 
 // For a macro that SCALES a stored interval, where the module's own value is
-// x1 at noon and the shipped span is x0 .. x2 (i.e. plain `macro * 2`).
+// x1 at noon and the shipped span is x0 .. x2 (i.e. plain `twist * 2`).
 // `narrow_span` is the half-width the narrowed mode keeps around x1;
 // `quantize_step` is the scale increment the quantized mode snaps to, which
 // must divide 1.0f so that noon lands on x1 exactly.
 inline float TwistIntervalScale(
     TwistTuning mode,
-    float macro,
+    float twist,
     float narrow_span,
     float quantize_step) {
   switch (mode) {
     case TWIST_TUNING_NARROW:
-      return ApplyMacro(
-          1.0f, 1.0f - narrow_span, 1.0f + narrow_span, macro);
+      return ApplyTwist(
+          1.0f, 1.0f - narrow_span, 1.0f + narrow_span, twist);
     case TWIST_TUNING_QUANTIZED:
-      return QuantizeToStep(macro * 2.0f, quantize_step);
+      return QuantizeToStep(twist * 2.0f, quantize_step);
     default:
-      // Bit-identical to the shipped `macro * 2.0f`: ApplyMacro's lower half
+      // Bit-identical to the shipped `twist * 2.0f`: ApplyTwist's lower half
       // is 0 + (1 - 0) * 2m and its upper half is 1 + (2 - 1) * (2m - 1),
       // both of which are exact in float for m in [0, 1].
-      return macro * 2.0f;
+      return twist * 2.0f;
   }
 }
 
@@ -96,7 +96,7 @@ inline float TwistIntervalScale(
 // keeps the shipped span and snaps to whole semitones, so every position is a
 // musical interval from the chosen one.
 //
-// STOCK evaluates ApplyMacro AROUND the centre rather than adding an offset to
+// STOCK evaluates ApplyTwist AROUND the centre rather than adding an offset to
 // it. The two are the same number in exact arithmetic and NOT the same float:
 // (centre - span) + span * 2m rounds differently from centre + (span * 2m -
 // span). Sampling a few knob positions can easily miss the difference -- five
@@ -105,20 +105,20 @@ inline float TwistIntervalScale(
 // engine shipped with.
 inline float TwistSpanAroundSemitones(
     TwistTuning mode,
-    float macro,
+    float twist,
     float centre,
     float stock_span,
     float narrow_span) {
   switch (mode) {
     case TWIST_TUNING_NARROW:
-      return ApplyMacro(
-          centre, centre - narrow_span, centre + narrow_span, macro);
+      return ApplyTwist(
+          centre, centre - narrow_span, centre + narrow_span, twist);
     case TWIST_TUNING_QUANTIZED:
       return centre + QuantizeToStep(
-          ApplyMacro(0.0f, -stock_span, stock_span, macro), 1.0f);
+          ApplyTwist(0.0f, -stock_span, stock_span, twist), 1.0f);
     default:
-      return ApplyMacro(
-          centre, centre - stock_span, centre + stock_span, macro);
+      return ApplyTwist(
+          centre, centre - stock_span, centre + stock_span, twist);
   }
 }
 

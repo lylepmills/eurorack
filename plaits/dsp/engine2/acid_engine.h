@@ -331,7 +331,7 @@ class AcidEngine : public Engine {
   float prev_drive_;
   float prev_main_scale_;
 
-  // VariableShapeOscillator returns 2*naive - 1, mean 1 - 2*pw, so MACRO's 12% pulse
+  // VariableShapeOscillator returns 2*naive - 1, mean 1 - 2*pw, so TWIST's 12% pulse
   // arrives with +0.76 of DC — enough to eat the ladder's headroom and swamp the clipper's
   // asymmetry. A real ladder is AC-coupled at its input too.
   stmlib::OnePole input_dc_blocker_;

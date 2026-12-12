@@ -56,15 +56,15 @@
 // 0.63 dB octave-coincidence residual in KNOWN RESIDUAL below, which the
 // blocker never caused and which is exactly what the case still reads. What
 // the blocker was actually for -- the DC a narrow pulse
-// carries at the top of MACRO -- is now subtracted in closed form inside the
+// carries at the top of TWIST -- is now subtracted in closed form inside the
 // voice loop, where it is exactly square_amount * (1 - 2 * pw). That term is
-// bit-exactly zero at pw = 0.5, which is MACRO's noon and therefore
+// bit-exactly zero at pw = 0.5, which is TWIST's noon and therefore
 // everything Braids can reach, and zero again through saw, triangle and
 // sine. The A/B is byte-identical with the correction present and with no
 // correction at all; the health gate's narrow-pulse scenario goes from 0.2662
 // DC unfiltered to -0.00086.
 //
-// MACRO is NOT a bidirectional width. A pulse of duty d and one of duty 1-d
+// TWIST is NOT a bidirectional width. A pulse of duty d and one of duty 1-d
 // have identical harmonic magnitudes, and a triangle with slope asymmetry pw
 // and 1-pw are exact time reverses -- so a bidirectional range would give a
 // knob whose two halves are spectral mirror images at half the resolution.
@@ -96,9 +96,9 @@
 //     The AUX root voice loses the blocker too, which is worth +0.3 dB at an A0
 //     root and +0.9 dB at a C0, and nothing above A1. Expect more cone movement
 //     and more DC into whatever follows the module.
-//   * MACRO above its detent is unchanged in sound but no longer drifts: the
+//   * TWIST above its detent is unchanged in sound but no longer drifts: the
 //     offset is removed exactly instead of being chased by a 7.6 Hz filter, so
-//     narrow-pulse patches no longer thump on a fast MACRO move.
+//     narrow-pulse patches no longer thump on a fast TWIST move.
 //
 // KNOWN RESIDUAL, not caused by either fix and not fixable in this file: at
 // EXACT OCTAVE detunes the port reads 0.6-1.1 dB quieter than the module with

@@ -6,7 +6,7 @@ def job(a):
     note, h, morph, seed = a
     path = os.path.join(SP, "_w_%s.f32" % "_".join(str(v) for v in a))
     subprocess.run([PROBE, "--model", "port", "--note", str(note), "--harmonics", str(h),
-                    "--timbre", "0.5", "--morph", str(morph), "--macro", "0.75",
+                    "--timbre", "0.5", "--morph", str(morph), "--twist", "0.75",
                     "--seconds", "2.5", "--loop-dc", "0.999", "--seed", str(seed),
                     "--out", path], check=True)
     x = np.fromfile(path, dtype=np.float32); os.unlink(path)
@@ -21,7 +21,7 @@ def main():
     with Pool(10) as p:
         res = dict((tuple(a), r) for a, r in p.map(job, GRID))
     print("Pitch error in SEMITONES vs the played note, at the best-case setting")
-    print("found anywhere in the 2000-point sweep (MACRO 0.75, in-loop DC 0.999,")
+    print("found anywhere in the 2000-point sweep (TWIST 0.75, in-loop DC 0.999,")
     print("MORPH 0.25 = below noon). '.' = within a quartertone.\n")
     print("HARMONICS ->")
     print("note   " + "".join("%5.2f" % h for h in HS[::2]))

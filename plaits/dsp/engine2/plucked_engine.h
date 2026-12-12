@@ -187,7 +187,7 @@
 //                    hardware (2026-10-05) over a continuous spread, stepped
 //                    fifth/fourth stacks, a fixed chord list, and table
 //                    variants that dropped or folded tones.
-//   MACRO  Stretch  Scales how far `update_probability` is allowed to fall
+//   TWIST  Stretch  Scales how far `update_probability` is allowed to fall
 //                    below "always filter" -- 0 disables the stochastic
 //                    detuning entirely at every TIMBRE setting (a clean,
 //                    un-stretched decay throughout), 0.5 reproduces
@@ -298,8 +298,8 @@ const float kPluckedWidthGain = 1.5f;
 const float kPluckedWidthBase = 8192.0f;
 const float kPluckedWidthFull = 65536.0f;
 
-// MACRO: Stretch, scales how far below 1.0 the update-probability fraction
-// may fall. 1.0 at macro=0.5 reproduces Braids' own ceiling exactly.
+// TWIST: Stretch, scales how far below 1.0 the update-probability fraction
+// may fall. 1.0 at twist=0.5 reproduces Braids' own ceiling exactly.
 const float kPluckedMaxStretch = 2.5f;
 
 // string_engine.cc:60, reused verbatim for the same round-robin-into-

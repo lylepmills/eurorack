@@ -100,8 +100,8 @@
 // the two's-complement wrap is exactly undone by the int16_t assignment to
 // saw_tri_signal, so the clean float form below is bit-equivalent to it --
 // 0 mismatches in 192000 samples at each of three settings.
-//   - the burst envelopes are raised to a MACRO-controlled power; at the
-//     MACRO detent the exponent is exactly 1 and the window is Braids' ramp.
+//   - the burst envelopes are raised to a TWIST-controlled power; at the
+//     TWIST detent the exponent is exactly 1 and the window is Braids' ramp.
 //   - AUX reads the complementary model off the SELECTED model's resonator
 //     phases rather than seeding its own from kPhaseReset. The four models
 //     differ in two ways -- their output combination and their reset phases --

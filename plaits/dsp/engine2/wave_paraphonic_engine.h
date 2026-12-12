@@ -15,7 +15,7 @@
 // octaves. So the two axes this
 // port adds are chosen to be ones ChordEngine has no control for -- a per-voice
 // WAVE fan and a continuous INTERVAL scaler -- and the octave fan an earlier
-// design proposed for MACRO is deliberately absent, because ChordEngine's
+// design proposed for TWIST is deliberately absent, because ChordEngine's
 // inversion is that control already.
 //
 // What the Braids model still has that ChordEngine does not: a 33-step scan
@@ -46,7 +46,7 @@
 //                         signed: below noon the root keeps the brighter wave,
 //                         above it the top of the chord does. Braids has no
 //                         such control, and neither does ChordEngine.
-//   MACRO      Spread     scales every loaded chord interval by 0 to 2x. At
+//   TWIST      Spread     scales every loaded chord interval by 0 to 2x. At
 //                         noon the table is verbatim; at 0 it collapses to a
 //                         unison; at 2 every interval doubles. This is an
 //                         interval scaler, not ChordEngine's octave inversion.
@@ -199,7 +199,7 @@
 //     17-row list. "Braids Wave Paraphonic" in the table catalog preserves an
 //     integer-cent approximation of that list for users who want it.
 //   - Spread and Fan have no counterpart in the module. Fan is neutral at
-//     MORPH noon; Spread reproduces the selected table at MACRO noon.
+//     MORPH noon; Spread reproduces the selected table at TWIST noon.
 
 #ifndef PLAITS_DSP_ENGINE2_WAVE_PARAPHONIC_ENGINE_H_
 #define PLAITS_DSP_ENGINE2_WAVE_PARAPHONIC_ENGINE_H_

@@ -13,10 +13,10 @@
 // sets modulator 1's increment and parameter_[1] modulator 2's
 // (digital_oscillator.cc:136-141), so HARMONICS carries the first and TIMBRE
 // the second. Two more controls Braids does not have: MORPH fades the two
-// modulators in from a bare carrier, and MACRO drives the shaper.
+// modulators in from a bare carrier, and TWIST drives the shaper.
 //
-// The module's own sound is at MACRO 0.5 AND MORPH 1.0, not at noon on both.
-// MACRO has a detent and ApplyMacro returns drive 1.0 there. MORPH does not
+// The module's own sound is at TWIST 0.5 AND MORPH 1.0, not at noon on both.
+// TWIST has a detent and ApplyTwist returns drive 1.0 there. MORPH does not
 // (SPEC 2) -- it is a 0-to-full depth fade, so half depth is what noon gives
 // and Braids' `carrier * sine * sine` is only at the top. Every A/B case
 // therefore holds MORPH at 1.0; at 0.5 the same case measures 5.21 dB of

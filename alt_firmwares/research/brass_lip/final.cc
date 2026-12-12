@@ -17,11 +17,11 @@ static float F0(const std::vector<float>& s){
   return -1;
 }
 struct Out{float rms,peak,ratio;int n;};
-static Out Render(float note,float h,float timbre,float morph,float macro){
+static Out Render(float note,float h,float timbre,float morph,float twist){
   float f=440.0f*powf(2.0f,(note-69.0f)/12.0f), fb=f*0.5f;
   BrassParams p;
   p.reflect=0.995f; p.lip_zeta=0.04f; p.a0=0.60f; p.lip_k=3.0f; p.zc=0.15f; p.out_tap=1;
-  p.bore_len = FS/fb*(0.5f+macro);
+  p.bore_len = FS/fb*(0.5f+twist);
   float ab = FS/p.bore_len;
   float cr = 4.0f+22.0f*morph;
   p.damp = 2.0f*float(M_PI)*cr*f/FS; if(p.damp<0.02f)p.damp=0.02f; if(p.damp>0.90f)p.damp=0.90f;

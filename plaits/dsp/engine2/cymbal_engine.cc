@@ -154,11 +154,11 @@ void CymbalEngine::Render(
   const float f_norm = cutoff_hz / kCymbalOversampledRate;
   const float f = 2.0f * sinf(float(M_PI) * f_norm);
 
-  // MACRO: Resonance, scaling both hardwired damp constants together
+  // TWIST: Resonance, scaling both hardwired damp constants together
   // (cymbal_engine.h TABLES/THE FOURTH MACRO).
-  const float resonance_scale = ApplyMacro(
+  const float resonance_scale = ApplyTwist(
       1.0f, kCymbalResonanceMinScale, kCymbalResonanceMaxScale,
-      parameters.macro);
+      parameters.twist);
   const float damp_bp = kCymbalDampBandpassStock * resonance_scale;
   const float damp_hp = kCymbalDampHighpassStock * resonance_scale;
 

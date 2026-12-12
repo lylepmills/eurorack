@@ -264,7 +264,7 @@
 
 // TWIST (the fourth synthesis macro) tuning range.
 //
-// ApplyMacro's contract is that the midpoint is exactly neutral and the halves
+// ApplyTwist's contract is that the midpoint is exactly neutral and the halves
 // reach useful extremes. On most engines the macro moves a continuous timbre --
 // drive, resonance, decay, spread -- where noon is merely the stock value and
 // any other setting is a valid sound. On five engines it instead scales or
@@ -299,8 +299,8 @@
 //   1  NARROW     the same continuous curve over a fine-trim span
 //   2  QUANTIZED  the shipped span, snapped to musical steps
 //
-// Every mode returns the module's own value at MACRO 0.5 bit for bit; only the
-// travel either side of noon differs. The ApplyMacro contract and the other
+// Every mode returns the module's own value at TWIST 0.5 bit for bit; only the
+// travel either side of noon differs. The ApplyTwist contract and the other
 // ~90 engines are untouched in all three.
 #ifndef PLAITS_BUILD_TWIST_TUNING_RANGE
 #define PLAITS_BUILD_TWIST_TUNING_RANGE 0

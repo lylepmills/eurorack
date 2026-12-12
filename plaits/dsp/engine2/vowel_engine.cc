@@ -335,11 +335,11 @@ void VowelEngine::Render(
   const int balance = p_vowel & 0x0fff;
   const int formant_shift = kVowelMinFormantShift + (p_shift >> 6);
 
-  const float spread = ApplyMacro(
+  const float spread = ApplyTwist(
       1.0f, kVowelMinSpread, kVowelMaxSpread, parameters.harmonics);
-  const float grain = ApplyMacro(
-      1.0f, kVowelMinGrain, kVowelMaxGrain, parameters.macro);
-  // At MACRO's detent ApplyMacro returns exactly 1.0f, so this is exactly
+  const float grain = ApplyTwist(
+      1.0f, kVowelMinGrain, kVowelMaxGrain, parameters.twist);
+  // At TWIST's detent ApplyTwist returns exactly 1.0f, so this is exactly
   // 1.0f and the envelope below reduces to Braids' `255 - (phase >> 24)`.
   const float inverse_grain = 1.0f / grain;
 

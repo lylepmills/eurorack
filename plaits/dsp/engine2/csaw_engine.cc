@@ -47,7 +47,7 @@ inline float BendSegmentSlope(float u, float bend) {
   return (1.0f + bend) - 8.0f * bend * v4 * v2 * v;
 }
 
-// MACRO's reach. The plateau tilts by its own drop, pw - depth, plus
+// TWIST's reach. The plateau tilts by its own drop, pw - depth, plus
 // kTiltReach * pw, so Tilt stays audible when the notch is shallow: with
 // pw - depth alone the default notch left the whole knob about a decibel of
 // change. A little above noon the step cancels and above that it reverses into
@@ -122,7 +122,7 @@ void CSawEngine::Render(
   CONSTRAIN(target_pw, pw_min, kCSawMaxPulseWidth);
 
   const float target_bend = 2.0f * parameters.morph - 1.0f;
-  const float target_tilt = ApplyMacro(0.0f, -1.0f, 1.0f, parameters.macro);
+  const float target_tilt = ApplyTwist(0.0f, -1.0f, 1.0f, parameters.twist);
 
   ParameterInterpolator fm(&frequency_, frequency, size);
   ParameterInterpolator pwm(&pw_, target_pw, size);
@@ -183,7 +183,7 @@ void CSawEngine::Render(
     phase_ += f;
 
     if (!high_ && phase_ >= pw) {
-      // Leaving the plateau. The value step is what MACRO cancels at +1 and
+      // Leaving the plateau. The value step is what TWIST cancels at +1 and
       // doubles at -1, which is precisely why the slope term below matters.
       float t = (phase_ - pw) / (previous_pw_ - pw + f);
       CONSTRAIN(t, 0.0f, 1.0f);

@@ -93,9 +93,9 @@ void AnalogPercussionEngine::Render(
       shape_amount_ * shape_amount_ * shape_amount_;
   const float stock_ratio = kPercussionStockRatio * (1.0f - migration) +
       kPercussionCowbellRatio * migration;
-  const float ratio = ApplyMacro(stock_ratio, kPercussionMinRatio,
-      kPercussionMaxRatio, parameters.macro);
-  const float cycles = ApplyMacro(kPercussionStockCycles, kPercussionMinCycles,
+  const float ratio = ApplyTwist(stock_ratio, kPercussionMinRatio,
+      kPercussionMaxRatio, parameters.twist);
+  const float cycles = ApplyTwist(kPercussionStockCycles, kPercussionMinCycles,
       kPercussionMaxCycles, parameters.morph);
 
   phase_increment_[0] = f0;

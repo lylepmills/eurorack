@@ -21,7 +21,7 @@ struct Controls {
   float harmonics = 0.5f;
   float timbre = 0.5f;
   float morph = 0.5f;
-  float macro = 0.5f;  // neutral for stock models
+  float twist = 0.5f;  // neutral for stock models
   float frequency_modulation_amount = 0.0f;  // attenuverters, -1 to 1
   float timbre_modulation_amount = 0.0f;
   float morph_modulation_amount = 0.0f;

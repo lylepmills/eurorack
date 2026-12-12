@@ -80,7 +80,7 @@ void CheckEngine(const char* name) {
           p.harmonics = harmonics;
           p.timbre = timbre;
           p.morph = morph;
-          p.macro = (scale + 0.5f) / kScaleVoicesNumScales;
+          p.twist = (scale + 0.5f) / kScaleVoicesNumScales;
           float energy = 0.0f;
           for (int block = 0; block < 64; ++block) {
             float out[kAudioBlockSize];

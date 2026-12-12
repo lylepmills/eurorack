@@ -40,7 +40,7 @@
 // modal drum; SNAR is a fixed-interval three-partial drum whose decay time
 // is a side effect of pitch and color, snapshotted at the strike -- and that
 // snapshot-at-strike behaviour, absent from analog-snare entirely, is what
-// this port's MACRO spends its own axis extending (THE FOURTH MACRO, below).
+// this port's TWIST spends its own axis extending (THE FOURTH MACRO, below).
 //
 // PARAMETER MAPPING, with the line it was read from. RenderSnare reads both
 // parameters directly, with no BEGIN_INTERPOLATE_PARAMETER_N macro at all
@@ -176,7 +176,7 @@
 //                          (f + (1 - f) * sqrt(min(c, 0.4375) / 0.4375)) / 2
 //                          with f = kSnareSnapFadeIn (noon for c >= 0.4375).
 //                          tests/ab.json uses exactly this mapping.
-//   MACRO   Spread          Scales the two tonal resonators' FIXED +12/+24
+//   TWIST   Spread          Scales the two tonal resonators' FIXED +12/+24
 //                          semitone source offsets around Braids' own
 //                          hardwired 1x (:2420-2421): 0.5 reproduces the
 //                          module's own voicing exactly (audibly the note
@@ -268,7 +268,7 @@
 //     substitution there measurably lengthens the decay; see the .cc.
 //   - the SVF duplicate-write-then-decimate top-octave tilt and the
 //     high-note active-region RMS growth (A/B NOTES above).
-//   - MORPH and MACRO are this port's own additions (THE FOURTH MACRO
+//   - MORPH and TWIST are this port's own additions (THE FOURTH MACRO
 //     above), with no Braids behaviour to match at any position off 0.5.
 
 #ifndef PLAITS_DSP_ENGINE2_SNARE_ENGINE_H_

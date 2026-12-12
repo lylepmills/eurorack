@@ -106,17 +106,28 @@ inline float NoteWithFrequencyOffset(
   return note + FrequencyRatioToSemitones(frequency / base_frequency);
 }
 
-// Expands a fourth macro around an engine's stock value. The midpoint is
-// exactly neutral, while the two halves interpolate toward useful extremes.
+// Expands TWIST, the fourth macro, around an engine's stock value. The
+// midpoint is exactly neutral, while the two halves interpolate toward useful
+// extremes.
+inline float ApplyTwist(
+    float stock_value,
+    float minimum_value,
+    float maximum_value,
+    float twist) {
+  const float amount = twist * 2.0f;
+  return twist < 0.5f
+      ? minimum_value + (stock_value - minimum_value) * amount
+      : stock_value + (maximum_value - stock_value) * (amount - 1.0f);
+}
+
+// Deprecated: ApplyTwist's name before 2026-12-11, kept so engines written
+// against it still compile. New code should call ApplyTwist.
 inline float ApplyMacro(
     float stock_value,
     float minimum_value,
     float maximum_value,
-    float macro) {
-  const float amount = macro * 2.0f;
-  return macro < 0.5f
-      ? minimum_value + (stock_value - minimum_value) * amount
-      : stock_value + (maximum_value - stock_value) * (amount - 1.0f);
+    float twist) {
+  return ApplyTwist(stock_value, minimum_value, maximum_value, twist);
 }
 
 enum TriggerState {
@@ -147,9 +158,16 @@ struct EngineParameters {
   float harmonics;
   float accent;
 
-  // Optional fourth synthesis macro. In the alt firmware this is controlled
-  // by the frequency knob while pitch is locked and option 3 is selected.
-  float macro;
+  // TWIST, the optional fourth synthesis macro. In the alt firmware this is
+  // controlled by the frequency knob while pitch is locked and option 3 is
+  // selected.
+  //
+  // Named `macro` before 2026-12-11. Engines that still read `macro` compile:
+  // the SDK, the VCV lab and the firmware makefile all build with
+  // -Dmacro=twist (see LEGACY_MACRO_ALIAS_DEFINE in plaits_lab.py). The alias
+  // is lexical on purpose; an anonymous union changed arm-gcc's code
+  // generation and cost the firmware flash.
+  float twist;
 
   // A model-aware articulation signal used by physical models that can accept
   // continuously varying excitation. Most engines deliberately ignore it and

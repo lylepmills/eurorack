@@ -16,7 +16,7 @@
 // synthesis mechanism, not a retuned copy. analog-bass-drum's click/punch is
 // FM: an oscillator briefly self-modulates its own frequency
 // (bass_drum_engine.cc:62-63, attack_fm_amount/self_fm_amount), and its "punch"
-// macro (bass_drum_engine.cc:61, ApplyMacro(1,0.25,1.75,macro)) scales that FM
+// macro (bass_drum_engine.cc:61, ApplyTwist(1,0.25,1.75,macro)) scales that FM
 // depth. KICK's click/punch is filter-side: a Chamberlin state-variable
 // bandpass (braids/svf.h) whose CENTRE FREQUENCY jumps 17 semitones above the
 // note for ~4 ms (digital_oscillator.cc:2352, the pulse_[2] countdown) and
@@ -158,7 +158,7 @@
 //                             click, 1 fades out the click leaving only the
 //                             thump. Braids hardwires both at unity; this is
 //                             a balance the module cannot reach.
-//   MACRO  Punch              Scales PUNCH's self-modulation strength around
+//   TWIST  Punch              Scales PUNCH's self-modulation strength around
 //                              Braids' fixed level: 0.5 reproduces the
 //                              module's one hardcoded punch amount exactly,
 //                              0 disables the dynamic filter modulation
@@ -213,7 +213,7 @@
 //   - `lut_svf_cutoff`/`lut_svf_damp`'s uint16 truncation is not reproduced
 //     (TABLES above): Braids' resonator sits ~3 cents flat of nominal at the
 //     low table indices a kick uses, the port sits at nominal.
-//   - MORPH and MACRO are this port's own additions (THE FOURTH MACRO above),
+//   - MORPH and TWIST are this port's own additions (THE FOURTH MACRO above),
 //     with no Braids behaviour to match at any position off 0.5.
 //   - TRIGGER_UNPATCHED is not handled: with nothing patched to TRIGGER this
 //     engine is silent, exactly as the module is with no gate. The sibling
@@ -348,7 +348,7 @@ const float kKickPunchDampScale = 1.0f / 8.0f;
 const float kKickPunchFloor = 2048.0f / 32768.0f;
 const float kKickPunchThreshold = 4096.0f / 32768.0f;
 
-// MACRO's Punch range (THE FOURTH MACRO above); 1.0 at macro=0.5 reproduces
+// TWIST's Punch range (THE FOURTH MACRO above); 1.0 at twist=0.5 reproduces
 // Braids' one fixed punch level exactly.
 const float kKickMaxPunchScale = 4.0f;
 

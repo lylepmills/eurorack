@@ -149,7 +149,7 @@ void ZxPhase48kEngine::Render(
   // macro: CCW arms the TRIG kick-slide — beeper click-drums: a strike
   // slams pitch up to +24 semitones, falling back in ~15 ms (with MORPH at
   // the noise top this is a snare machine). Noon neutral. CW adds GHOST.
-  const float macro_value = parameters.macro;
+  const float macro_value = parameters.twist;
   const float kick_depth = macro_value < 0.5f
       ? (0.5f - macro_value) * 2.0f * 24.0f
       : 0.0f;

@@ -59,14 +59,14 @@ void ReedPipeEngine::Render(
   const float frequency = min(
       0.24f, max(0.000001f, NoteToFrequency(parameters.note)));
   const float target_reflection_coefficient = \
-      0.88f + 0.108f * parameters.macro;
+      0.88f + 0.108f * parameters.twist;
   // The reflection filter's corner is expressed in harmonics of the note so
   // the bore loses the same *relative* part of its spectrum at every pitch.
   // With a fixed coefficient the corner sat ~19 harmonics up at the bottom of
   // the keyboard, leaving the filter nearly transparent there -- which is why
-  // MACRO, MORPH and TIMBRE all collapsed on low notes.
+  // TWIST, MORPH and TIMBRE all collapsed on low notes.
   const float brightness_harmonic = kReedPipeBrightnessMin + \
-      kReedPipeBrightnessRange * parameters.macro * parameters.macro;
+      kReedPipeBrightnessRange * parameters.twist * parameters.twist;
   float target_reflection_brightness = \
       6.2832f * brightness_harmonic * frequency;
   CONSTRAIN(target_reflection_brightness, 0.02f, 0.90f);

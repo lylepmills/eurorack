@@ -57,7 +57,7 @@
 //   HARMONICS  Model      NOIS / TWNQ / CLKN.
 //   TIMBRE     Colour     Braids' TIMBRE for the selected model.
 //   MORPH      Shape      Braids' COLOR for the selected model.
-//   MACRO      Drive      pre-shaper gain into Braids' moderate_overdrive.
+//   TWIST      Drive      pre-shaper gain into Braids' moderate_overdrive.
 //                         NOIS and TWNQ already end in that shaper at unity,
 //                         so their detent value is 1.0 and the knob works in
 //                         both directions; CLKN has no shaper in Braids, so
@@ -185,7 +185,7 @@ const float kNoiseBankMaxCutoff = 0.125f;
 // stopping early rather than passing half the sample rate.
 const int kNoiseBankClockShifts = 3;
 
-// MACRO's range around the shaper. See the control note above for why the two
+// TWIST's range around the shaper. See the control note above for why the two
 // filtered models and the clocked one take different stock values.
 const float kNoiseBankMinDrive = 0.25f;
 const float kNoiseBankMaxDrive = 4.0f;

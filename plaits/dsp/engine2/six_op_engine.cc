@@ -99,21 +99,21 @@ static float __attribute__((noinline)) SixOpSoftClip(float sample) {
 
 void SixOpEngine::RenderMonoOutput(
     float gain,
-    float macro,
+    float twist,
     float* out,
     float* aux,
     size_t size) {
-  const float darkness = (0.5f - macro) * 2.0f;
+  const float darkness = (0.5f - twist) * 2.0f;
   const float coefficient = 1.0f - darkness * 0.92f;
-  const float saturation = (macro - 0.5f) * 2.0f;
-  if (macro < 0.5f) {
+  const float saturation = (twist - 0.5f) * 2.0f;
+  if (twist < 0.5f) {
     for (size_t i = 0; i < size; ++i) {
       float sample = SixOpSoftClip(temp_buffer_[i] * gain);
       ONE_POLE(post_filter_, sample, coefficient);
       sample = post_filter_;
       aux[i] = out[i] = sample;
     }
-  } else if (macro > 0.5f) {
+  } else if (twist > 0.5f) {
     for (size_t i = 0; i < size; ++i) {
       float sample = SixOpSoftClip(temp_buffer_[i] * gain);
       post_filter_ = sample;
@@ -216,7 +216,7 @@ void SixOpEngine::Render(
 #endif
   int patch_index = patch_index_quantizer_.Process(
       parameters.harmonics * 1.02f);
-  const float modulator_detune = 24.0f * (parameters.macro - 0.5f);
+  const float modulator_detune = 24.0f * (parameters.twist - 0.5f);
   
   if (parameters.trigger & TRIGGER_UNPATCHED) {
     const float t = parameters.morph;
@@ -269,7 +269,7 @@ void SixOpEngine::Render(
     // two-block renderer cannot consume a waveform that changes each sample.
     const bool drone = parameters.trigger & TRIGGER_UNPATCHED;
     const bool stereo = PLAITS_STEREO_SIX_OP && parameters.stereo;
-    const float darkness = (0.5f - parameters.macro) * 2.0f;
+    const float darkness = (0.5f - parameters.twist) * 2.0f;
     const float coefficient = 1.0f - darkness * 0.92f;
     for (size_t s = 0; s < size; ++s) {
       float left = 0.0f, right = 0.0f;
@@ -283,14 +283,14 @@ void SixOpEngine::Render(
       }
       left = SixOpSoftClip(left);
       right = SixOpSoftClip(right);
-      if (parameters.macro < 0.5f) {
+      if (parameters.twist < 0.5f) {
         ONE_POLE(post_filter_, left, coefficient);
         ONE_POLE(post_filter_right_, right, coefficient);
         left = post_filter_; right = post_filter_right_;
       } else {
         post_filter_ = left; post_filter_right_ = right;
-        if ((!stereo || drone) && parameters.macro > 0.5f) {
-          const float drive = (parameters.macro - 0.5f) * 2.0f;
+        if ((!stereo || drone) && parameters.twist > 0.5f) {
+          const float drive = (parameters.twist - 0.5f) * 2.0f;
           left += (SoftLimit(left * 3.0f) - left) * drive;
           right += (SoftLimit(right * 3.0f) - right) * drive;
         }
@@ -315,7 +315,7 @@ void SixOpEngine::Render(
         ((PLAITS_STEREO_SIX_OP && parameters.stereo)
             ? kSixOpCenterPan
             : 1.0f);
-    RenderMonoOutput(output_gain, parameters.macro, out, aux, size);
+    RenderMonoOutput(output_gain, parameters.twist, out, aux, size);
     post_filter_right_ = post_filter_;
   } else if ((PLAITS_STEREO_SIX_OP && parameters.stereo)) {
     // Staggered rendering, split by voice: the accumulation buffer always
@@ -336,10 +336,10 @@ void SixOpEngine::Render(
         kSixOpPanLeft[rendered_voice_] * 0.25f;
     const float current_right_gain =
         kSixOpPanRight[rendered_voice_] * 0.25f;
-    const float macro = parameters.macro;
-    const float darkness = (0.5f - macro) * 2.0f;
+    const float twist = parameters.twist;
+    const float darkness = (0.5f - twist) * 2.0f;
     const float coefficient = 1.0f - darkness * 0.92f;
-    if (macro < 0.5f) {
+    if (twist < 0.5f) {
       for (size_t i = 0; i < size; ++i) {
         const float previous = acc_buffer_[i];
         const float current = temp_buffer_[i];
@@ -355,9 +355,9 @@ void SixOpEngine::Render(
         aux[i] = right;
       }
     } else {
-      // The extra high-MACRO drive costs two rational divides per sample. That
+      // The extra high-TWIST drive costs two rational divides per sample. That
       // is safe for one free-running voice, but pushes expensive two-voice FM
-      // algorithms over the deadline in triggered stereo mode. Keep MACRO's
+      // algorithms over the deadline in triggered stereo mode. Keep TWIST's
       // network detune here and reserve the added drive for mono and the
       // dedicated single-voice drone path.
       float last_left = post_filter_;
@@ -403,7 +403,7 @@ void SixOpEngine::Render(
     rendered_voice_ = (rendered_voice_ + 1) % kNumSixOpVoices;
     voice_[rendered_voice_].Render(temp_buffer_, size * kNumSixOpVoices);
 
-    RenderMonoOutput(0.25f, parameters.macro, out, aux, size);
+    RenderMonoOutput(0.25f, parameters.twist, out, aux, size);
     for (size_t i = 0; i < (kNumSixOpVoices - 1) * size; ++i) {
       acc_buffer_[i] = temp_buffer_[size + i];
     }

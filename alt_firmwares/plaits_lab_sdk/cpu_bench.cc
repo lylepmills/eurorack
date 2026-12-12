@@ -49,7 +49,7 @@ int main(int argc, char** argv) {
   parameters.morph = 0.5f;
   parameters.harmonics = 0.5f;
   parameters.accent = 1.0f;
-  parameters.macro = 0.5f;
+  parameters.twist = 0.5f;
   parameters.chord_set_option = 0;
   parameters.stereo = false;
 

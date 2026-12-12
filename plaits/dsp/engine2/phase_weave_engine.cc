@@ -126,10 +126,10 @@ void PhaseWeaveEngine::Render(
   }
 
   const float target_spread = 0.48f * parameters.timbre * parameters.timbre;
-  const float target_rotation = (parameters.macro - 0.5f) * 0.36f;
+  const float target_rotation = (parameters.twist - 0.5f) * 0.36f;
   // The drift advances once per block: at most 1.5 Hz, that is under 0.001
   // of a cycle a block, so it costs no more per sample than a fixed offset.
-  const float twist = (parameters.macro - 0.5f) * 2.0f;
+  const float twist = (parameters.twist - 0.5f) * 2.0f;
   const float drift_step = twist * fabsf(twist) * (1.5f / 48000.0f) * \
       static_cast<float>(size);
   const float kDriftRatio[4] = { 0.0f, 1.0f, -0.63f, 0.37f };

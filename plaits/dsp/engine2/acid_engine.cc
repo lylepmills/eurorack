@@ -21,12 +21,12 @@ using namespace stmlib;
 
 namespace {
 
-inline void MacroToWaveform(float macro, float* waveshape, float* pw) {
-  if (macro < 0.5f) {
-    *waveshape = 1.0f - macro;         // 1.0 (pulse) .. 0.5 (saw)
-    *pw = 0.12f + macro * 0.76f;       // 12% .. 50%
+inline void TwistToWaveform(float twist, float* waveshape, float* pw) {
+  if (twist < 0.5f) {
+    *waveshape = 1.0f - twist;         // 1.0 (pulse) .. 0.5 (saw)
+    *pw = 0.12f + twist * 0.76f;       // 12% .. 50%
   } else {
-    *waveshape = macro;                // 0.5 (saw) .. 1.0 (square)
+    *waveshape = twist;                // 0.5 (saw) .. 1.0 (square)
     *pw = 0.5f;
   }
 }
@@ -81,7 +81,7 @@ const float kDriveGain = 9.0f;
 const float kOscillatorMaxFrequency = 0.25f;
 
 // Holds MAIN's post-blocker peak where a 50% duty cycle puts it. Returns kMainScale exactly
-// at pw = 0.5, so the saw and the clockwise half of MACRO are bit-identical.
+// at pw = 0.5, so the saw and the clockwise half of TWIST are bit-identical.
 //
 // `amount` fades the correction in with the drive that causes it: at the anticlockwise stop
 // nothing reaches the threshold, so there is no asymmetry to correct.
@@ -161,7 +161,7 @@ void AcidEngine::Render(
   const float f0 = NoteToFrequency(parameters.note);
 
   float waveshape, pw;
-  MacroToWaveform(parameters.macro, &waveshape, &pw);
+  TwistToWaveform(parameters.twist, &waveshape, &pw);
 
   if (f0 >= kOscillatorMaxFrequency) {
     pw = 0.5f;

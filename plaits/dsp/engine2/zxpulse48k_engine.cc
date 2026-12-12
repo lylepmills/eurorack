@@ -105,13 +105,13 @@ void ZxPulse48kEngine::Render(
   // 2026-08-25: the audible effect belongs on the positive side, and the
   // old ~100 ms cap was half a Follin echo). Noon = neutral (authentic pull
   // stays on). CCW = exaggerated dying-speaker pull.
-  const float macro = parameters.macro;
-  const bool echo_on = macro > 0.55f;
-  const float echo_amount = echo_on ? (macro - 0.55f) * (1.0f / 0.45f) : 0.0f;
+  const float twist = parameters.twist;
+  const bool echo_on = twist > 0.55f;
+  const float echo_amount = echo_on ? (twist - 0.55f) * (1.0f / 0.45f) : 0.0f;
   const int echo_delay = 2 + static_cast<int>(echo_amount * 9.99f);
   const float echo_width_scale = 0.75f - 0.4f * echo_amount;
-  const float pull_depth = macro < 0.45f
-      ? 0.03f + (0.45f - macro) * (1.0f / 0.45f) * 0.09f
+  const float pull_depth = twist < 0.45f
+      ? 0.03f + (0.45f - twist) * (1.0f / 0.45f) * 0.09f
       : 0.03f;
 
   // Assemble voices from the chord. Stack mode: root, chord tones, root

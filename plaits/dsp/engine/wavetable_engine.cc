@@ -56,7 +56,7 @@ const float kTableSizeF = float(kTableSize);
 // Autonomous hardware gate for recipe-defined banks. The ordinary builder
 // never defines this flag, so these constants and branches are absent from
 // shipping firmware. Four differently pitched windows sweep the full
-// HARMONICS path while exercising neutral and corner TIMBRE/MORPH/MACRO
+// HARMONICS path while exercising neutral and corner TIMBRE/MORPH/TWIST
 // settings. Silent settling gaps make a Core Audio capture self-synchronizing.
 const uint32_t kWavetableAutosweepLeaderSamples = 6u * 48000u;
 const uint32_t kWavetableAutosweepGapSamples = 3u * 24000u;
@@ -306,13 +306,13 @@ void WavetableEngine::Render(
   static const float kMorphs[kWavetableAutosweepProfiles] = {
     0.5f, 1.0f, 1.0f, 0.0f,
   };
-  static const float kMacros[kWavetableAutosweepProfiles] = {
+  static const float kTwists[kWavetableAutosweepProfiles] = {
     0.5f, 0.5f, 0.0f, 1.0f,
   };
   automated.note = kNotes[profile];
   automated.timbre = kTimbres[profile];
   automated.morph = kMorphs[profile];
-  automated.macro = kMacros[profile];
+  automated.twist = kTwists[profile];
   automated.harmonics = harmonics;
 #if PLAITS_BUILD_ENABLE_SYNC_INPUT
   automated.hard_sync = 0;
@@ -366,7 +366,7 @@ void WavetableEngine::RenderInternal(
 
     const float quantization = min(
         max(parameters.harmonics * 7.0f - 3.0f, 0.0f), 1.0f);
-    const float phase_warp = 0.14f * (2.0f * parameters.macro - 1.0f);
+    const float phase_warp = 0.14f * (2.0f * parameters.twist - 1.0f);
     const float lp_coefficient = min(
         max(2.0f * f0 * (4.0f - 3.0f * quantization), 0.01f), 0.1f);
 
@@ -492,7 +492,7 @@ void WavetableEngine::RenderInternal(
   const float z = z_pre_lp_;
   
   const float quantization = min(max(z - 3.0f, 0.0f), 1.0f);
-  const float phase_warp = 0.14f * (2.0f * parameters.macro - 1.0f);
+  const float phase_warp = 0.14f * (2.0f * parameters.twist - 1.0f);
   const float lp_coefficient = min(
       max(2.0f * f0 * (4.0f - 3.0f * quantization), 0.01f), 0.1f);
   

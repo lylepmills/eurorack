@@ -257,7 +257,7 @@ void ValidateLinearTzfmTwoOpFm() {
   p.harmonics = 0.25f;
   p.timbre = 0.0f;
   p.morph = 0.5f;
-  p.macro = 0.5f;
+  p.twist = 0.5f;
 
   const float base_frequency = NoteToFrequency(p.note);
   float forward_fm[kAudioBlockSize];
@@ -334,7 +334,7 @@ void ValidateLinearTzfmEngine(const char* name) {
   p.timbre = 0.58f;
   p.morph = 0.63f;
   p.accent = 0.8f;
-  p.macro = 0.41f;
+  p.twist = 0.41f;
   p.articulation_envelope = 0.0f;
   p.articulation_envelope_active = false;
   p.chord_set_option = 0;
@@ -466,7 +466,7 @@ void ValidateFastExponentialFmEngine(
   p.timbre = 0.58f;
   p.morph = 0.63f;
   p.accent = 0.8f;
-  p.macro = 0.41f;
+  p.twist = 0.41f;
   p.articulation_envelope = 0.0f;
   p.articulation_envelope_active = false;
   p.chord_set_option = 0;
@@ -1805,7 +1805,7 @@ void RenderExperimentalEngine(const char* name) {
     p.harmonics = wav_writer.triangle(11);
     p.timbre = wav_writer.triangle(7);
     p.morph = wav_writer.triangle(5);
-    p.macro = wav_writer.triangle(9);
+    p.twist = wav_writer.triangle(9);
 
     bool already_enveloped;
     e.Render(p, out, aux, kAudioBlockSize, &already_enveloped);
@@ -1820,7 +1820,7 @@ void RenderExperimentalEngine(const char* name) {
             p.harmonics,
             p.timbre,
             p.morph,
-            p.macro,
+            p.twist,
             out[j],
             aux[j]);
         abort();
@@ -1913,7 +1913,7 @@ void RenderAuditionEngine(const char* name) {
     p.harmonics = 0.5f;
     p.timbre = 0.5f;
     p.morph = 0.5f;
-    p.macro = 0.5f;
+    p.twist = 0.5f;
     if (segment == 0) {
       p.harmonics = sweep;
     } else if (segment == 1) {
@@ -1921,7 +1921,7 @@ void RenderAuditionEngine(const char* name) {
     } else if (segment == 2) {
       p.morph = sweep;
     } else {
-      p.macro = sweep;
+      p.twist = sweep;
     }
     p.trigger = segment_frame < kAudioBlockSize
         ? TRIGGER_RISING_EDGE | TRIGGER_HIGH
@@ -1944,7 +1944,7 @@ void RenderAuditionEngine(const char* name) {
             p.harmonics,
             p.timbre,
             p.morph,
-            p.macro,
+            p.twist,
             out[i],
             aux[i]);
         abort();
@@ -1961,7 +1961,7 @@ void RenderAuditionEngine(const char* name) {
 template<typename T>
 // blocks: how long to listen after the strike. Most engines answer within the
 // default half second; Question Mark's transmission opens with ~0.74 s of
-// lead-in silence, and its MACRO (Chirp) only shapes key-downs.
+// lead-in silence, and its TWIST (Chirp) only shapes key-downs.
 void ValidateExperimentalControlResponse(
     const char* name, bool stereo = false, size_t blocks = 1024) {
   static char allocator_memory_a[16 * 1024];
@@ -1989,17 +1989,17 @@ void ValidateExperimentalControlResponse(
     low_parameters.harmonics = 0.43f;
     low_parameters.timbre = 0.57f;
     low_parameters.morph = 0.39f;
-    low_parameters.macro = 0.61f;
+    low_parameters.twist = 0.61f;
     low_parameters.stereo = stereo;
     EngineParameters high_parameters = low_parameters;
     float* low_control = control == 0 ? &low_parameters.harmonics
         : control == 1 ? &low_parameters.timbre
         : control == 2 ? &low_parameters.morph
-        : &low_parameters.macro;
+        : &low_parameters.twist;
     float* high_control = control == 0 ? &high_parameters.harmonics
         : control == 1 ? &high_parameters.timbre
         : control == 2 ? &high_parameters.morph
-        : &high_parameters.macro;
+        : &high_parameters.twist;
     *low_control = 0.12f;
     *high_control = 0.88f;
 
@@ -2071,7 +2071,7 @@ void ValidateExperimentalEngineExtremes(
           p.harmonics = values[h];
           p.timbre = values[t];
           p.morph = values[m];
-          p.macro = values[x];
+          p.twist = values[x];
           p.stereo = stereo;
           for (size_t block = 0; block < 64; ++block) {
             float out[kAudioBlockSize];
@@ -2091,7 +2091,7 @@ void ValidateExperimentalEngineExtremes(
                     p.harmonics,
                     p.timbre,
                     p.morph,
-                    p.macro,
+                    p.twist,
                     block,
                     i,
                     out[i],
@@ -2132,7 +2132,7 @@ void ValidateFallbackHardSync(const char* name) {
   p.morph = 0.37f;
   p.harmonics = 0.72f;
   p.accent = 0.8f;
-  p.macro = 0.5f;
+  p.twist = 0.5f;
   p.chord_set_option = 0;
   p.stereo = false;
   float free_out[kAudioBlockSize];
@@ -2182,7 +2182,7 @@ void ValidatePhaseHookHardSyncCoverage() {
 }
 
 template<typename T>
-double StockMacroSignature(float macro) {
+double StockTwistSignature(float twist) {
   BufferAllocator allocator(ram_block, 16384);
   Random::Seed(0x21);
   static T e;
@@ -2197,7 +2197,7 @@ double StockMacroSignature(float macro) {
   p.harmonics = 0.57f;
   p.timbre = 0.73f;
   p.morph = 0.41f;
-  p.macro = macro;
+  p.twist = twist;
 
   double signature = 0.0;
   for (size_t block = 0; block < 512; ++block) {
@@ -2219,10 +2219,10 @@ double StockMacroSignature(float macro) {
 }
 
 template<typename T>
-void ValidateStockMacroResponse(const char* name) {
-  const double low = StockMacroSignature<T>(0.0f);
-  const double stock = StockMacroSignature<T>(0.5f);
-  const double high = StockMacroSignature<T>(1.0f);
+void ValidateStockTwistResponse(const char* name) {
+  const double low = StockTwistSignature<T>(0.0f);
+  const double stock = StockTwistSignature<T>(0.5f);
+  const double high = StockTwistSignature<T>(1.0f);
   const double threshold = max(1.0, stock * 0.0001);
   if (fabs(low - stock) < threshold && fabs(high - stock) < threshold) {
     fprintf(
@@ -2236,11 +2236,11 @@ void ValidateStockMacroResponse(const char* name) {
   }
 }
 
-void ValidateStockMacroMidpoint() {
+void ValidateStockTwistMidpoint() {
   const float stock_values[] = { 0.0f, 0.17f, 0.5f, 0.83f, 1.0f };
   for (size_t i = 0; i < 5; ++i) {
     const float stock = stock_values[i];
-    if (ApplyMacro(stock, 0.0f, 1.0f, 0.5f) != stock) {
+    if (ApplyTwist(stock, 0.0f, 1.0f, 0.5f) != stock) {
       fprintf(stderr, "Fourth macro midpoint changed stock value %f\n", stock);
       abort();
     }
@@ -2270,9 +2270,9 @@ void PrepareSixOpTestBank(uint8_t* bank) {
   }
 }
 
-double SixOpMacroSignature(
+double SixOpTwistSignature(
     const uint8_t* bank,
-    float macro,
+    float twist,
     float harmonics,
     size_t num_blocks = 512) {
   memset(ram_block, 0, sizeof(ram_block));
@@ -2288,7 +2288,7 @@ double SixOpMacroSignature(
   p.harmonics = harmonics;
   p.timbre = 0.5f;
   p.morph = 0.5f;
-  p.macro = macro;
+  p.twist = twist;
 
   double signature = 0.0;
   for (size_t block = 0; block < num_blocks; ++block) {
@@ -2308,12 +2308,12 @@ double SixOpMacroSignature(
   return signature;
 }
 
-void ValidateSixOpMacroResponse() {
+void ValidateSixOpTwistResponse() {
   static uint8_t bank[UserData::SIZE];
   PrepareSixOpTestBank(bank);
-  const double low = SixOpMacroSignature(bank, 0.0f, 0.0f);
-  const double stock = SixOpMacroSignature(bank, 0.5f, 0.0f);
-  const double high = SixOpMacroSignature(bank, 1.0f, 0.0f);
+  const double low = SixOpTwistSignature(bank, 0.0f, 0.0f);
+  const double stock = SixOpTwistSignature(bank, 0.5f, 0.0f);
+  const double high = SixOpTwistSignature(bank, 1.0f, 0.0f);
   const double threshold = max(1.0, stock * 0.0001);
   if (fabs(low - stock) < threshold && fabs(high - stock) < threshold) {
     fprintf(
@@ -2331,14 +2331,14 @@ void ValidateSixOpMacroResponse() {
     for (int patch = 0; patch < 32; ++patch) {
       const float harmonics = (
           static_cast<float>(patch) + 0.5f) / (32.0f * 1.02f);
-      const double patch_low = SixOpMacroSignature(
+      const double patch_low = SixOpTwistSignature(
           fm_patches_table[bank_index], 0.0f, harmonics, 128);
-      const double patch_stock = SixOpMacroSignature(
+      const double patch_stock = SixOpTwistSignature(
           fm_patches_table[bank_index], 0.5f, harmonics, 128);
-      const double patch_high = SixOpMacroSignature(
+      const double patch_high = SixOpTwistSignature(
           fm_patches_table[bank_index], 1.0f, harmonics, 128);
       // Quiet factory patches can have a whole-render signature below 1.0.
-      // An absolute floor of 1.0 labels even a several-fold MACRO response as
+      // An absolute floor of 1.0 labels even a several-fold TWIST response as
       // unchanged; retain the intended 0.1% relative comparison with only a
       // numerical-noise floor.
       const double patch_threshold = max(1.0e-6, patch_stock * 0.001);
@@ -2406,7 +2406,7 @@ void PrepareDistinctSixOpBank(uint8_t* bank, int count) {
   }
 }
 
-double SixOpMacroSignatureLen(
+double SixOpTwistSignatureLen(
     const uint8_t* bank,
     size_t length,
     float harmonics,
@@ -2424,7 +2424,7 @@ double SixOpMacroSignatureLen(
   p.harmonics = harmonics;
   p.timbre = 0.5f;
   p.morph = 0.5f;
-  p.macro = 0.5f;
+  p.twist = 0.5f;
 
   double signature = 0.0;
   for (size_t block = 0; block < num_blocks; ++block) {
@@ -2464,7 +2464,7 @@ void ValidateSixOpShortBank() {
   int num_plateaus = 0;
   for (int step = 0; step < kSteps; ++step) {
     const float harmonics = (static_cast<float>(step) + 0.5f) / kSteps;
-    const double sig = SixOpMacroSignatureLen(bank, length, harmonics);
+    const double sig = SixOpTwistSignatureLen(bank, length, harmonics);
     if (sig < min_sig) {
       min_sig = sig;
     }
@@ -2550,7 +2550,7 @@ void SixOpSweepMinMax(SixOpEngine* e, double* out_min, double* out_max) {
     p.harmonics = (static_cast<float>(step) + 0.5f) / kSteps;
     p.timbre = 0.5f;
     p.morph = 0.5f;
-    p.macro = 0.5f;
+    p.twist = 0.5f;
     double sig = 0.0;
     for (size_t block = 0; block < 128; ++block) {
       float out[kAudioBlockSize];
@@ -3126,7 +3126,7 @@ void ValidateSpeechEngineSplit() {
         stock_parameters.harmonics = models[m] / 3.0f;
         stock_parameters.timbre = 0.63f;
         stock_parameters.morph = 0.37f;
-        stock_parameters.macro = colours[c];
+        stock_parameters.twist = colours[c];
         stock_parameters.accent = 0.8f;
         stock_parameters.chord_set_option = 0;
         stock_parameters.stereo = stereo != 0;
@@ -3148,7 +3148,7 @@ void ValidateSpeechEngineSplit() {
 
   // LPC Words removes the phoneme position and stretches the five word banks
   // across HARMONICS. TIMBRE and MORPH preserve stock Speech's vocal-tract and
-  // word-address controls, while MACRO exposes the speed that stock Speech
+  // word-address controls, while TWIST exposes the speed that stock Speech
   // hides on its attenuverter. The explicit prosody setter is the endpoint of
   // Voice's inherited FM-attenuverter routing.
   const float speeds[] = { -0.6f, 0.0f, 0.6f };
@@ -3182,7 +3182,7 @@ void ValidateSpeechEngineSplit() {
               (2.0f + stock_quantizer_value / 0.275f) / 6.0f;
           stock_parameters.timbre = 0.64f;
           stock_parameters.morph = 0.38f;
-          stock_parameters.macro = 0.5f;
+          stock_parameters.twist = 0.5f;
           stock_parameters.accent = 0.8f;
           stock_parameters.chord_set_option = 0;
           stock_parameters.stereo = stereo != 0;
@@ -3190,7 +3190,7 @@ void ValidateSpeechEngineSplit() {
           split_parameters.harmonics = split_bank;
           split_parameters.timbre = stock_parameters.timbre;
           split_parameters.morph = stock_parameters.morph;
-          split_parameters.macro = split_speed;
+          split_parameters.twist = split_speed;
 
           Random::Seed(0x1ec10);
           RenderSpeechEquivalenceSequence(
@@ -3749,7 +3749,7 @@ void ValidateModalContourExcitation() {
   parameters.timbre = 0.55f;
   parameters.morph = 0.7f;
   parameters.accent = 0.8f;
-  parameters.macro = 0.5f;
+  parameters.twist = 0.5f;
   parameters.chord_set_option = 0;
   parameters.articulation_envelope = 1.0f;
   parameters.articulation_envelope_active = true;
@@ -4110,67 +4110,67 @@ void TestExperimentalEngines() {
       true);
   printf("Validating stock fourth-macro midpoint...\n");
   fflush(stdout);
-  ValidateStockMacroMidpoint();
+  ValidateStockTwistMidpoint();
   printf("Validating stock fourth-macro responses...\n");
   fflush(stdout);
   printf("  VA + VCF\n");
   fflush(stdout);
-  ValidateStockMacroResponse<VirtualAnalogVCFEngine>("VA + VCF");
+  ValidateStockTwistResponse<VirtualAnalogVCFEngine>("VA + VCF");
   printf("  String Machine\n");
   fflush(stdout);
-  ValidateStockMacroResponse<StringMachineEngine>("String Machine");
+  ValidateStockTwistResponse<StringMachineEngine>("String Machine");
   printf("  Chords\n");
   fflush(stdout);
-  ValidateStockMacroResponse<ChordEngine>("Chords");
+  ValidateStockTwistResponse<ChordEngine>("Chords");
   printf("  Filtered Noise\n");
   fflush(stdout);
-  ValidateStockMacroResponse<NoiseEngine>("Filtered Noise");
+  ValidateStockTwistResponse<NoiseEngine>("Filtered Noise");
   printf("  Particle Noise\n");
   fflush(stdout);
-  ValidateStockMacroResponse<ParticleEngine>("Particle Noise");
+  ValidateStockTwistResponse<ParticleEngine>("Particle Noise");
   printf("  Analog Bass Drum\n");
   fflush(stdout);
-  ValidateStockMacroResponse<BassDrumEngine>("Analog Bass Drum");
+  ValidateStockTwistResponse<BassDrumEngine>("Analog Bass Drum");
   printf("  Phase Distortion\n");
-  ValidateStockMacroResponse<PhaseDistortionEngine>("Phase Distortion");
+  ValidateStockTwistResponse<PhaseDistortionEngine>("Phase Distortion");
   printf("  Six-op FM\n");
-  ValidateSixOpMacroResponse();
+  ValidateSixOpTwistResponse();
   printf("  Six-op FM short bank\n");
   ValidateSixOpShortBank();
   printf("  Six-op FM bank switch\n");
   ValidateSixOpBankSwitch();
   printf("  Wave Terrain\n");
-  ValidateStockMacroResponse<WaveTerrainEngine>("Wave Terrain");
+  ValidateStockTwistResponse<WaveTerrainEngine>("Wave Terrain");
   printf("  Chiptune\n");
-  ValidateStockMacroResponse<ChiptuneEngine>("Chiptune");
+  ValidateStockTwistResponse<ChiptuneEngine>("Chiptune");
   printf("  Virtual Analog\n");
-  ValidateStockMacroResponse<VirtualAnalogEngine>("Virtual Analog");
+  ValidateStockTwistResponse<VirtualAnalogEngine>("Virtual Analog");
   printf("  Virtual Analog Dual\n");
-  ValidateStockMacroResponse<VirtualAnalogDualEngine>("Virtual Analog Dual");
+  ValidateStockTwistResponse<VirtualAnalogDualEngine>("Virtual Analog Dual");
   printf("  Virtual Analog Crossfade\n");
-  ValidateStockMacroResponse<VirtualAnalogCrossfadeEngine>("Virtual Analog Crossfade");
+  ValidateStockTwistResponse<VirtualAnalogCrossfadeEngine>("Virtual Analog Crossfade");
   printf("  Waveshaping\n");
-  ValidateStockMacroResponse<WaveshapingEngine>("Waveshaping");
+  ValidateStockTwistResponse<WaveshapingEngine>("Waveshaping");
   printf("  Two-op FM\n");
-  ValidateStockMacroResponse<FMEngine>("Two-op FM");
+  ValidateStockTwistResponse<FMEngine>("Two-op FM");
   printf("  Granular Formant\n");
-  ValidateStockMacroResponse<GrainEngine>("Granular Formant");
+  ValidateStockTwistResponse<GrainEngine>("Granular Formant");
   printf("  Harmonic Oscillator\n");
-  ValidateStockMacroResponse<AdditiveEngine>("Harmonic Oscillator");
+  ValidateStockTwistResponse<AdditiveEngine>("Harmonic Oscillator");
   printf("  Wavetable\n");
-  ValidateStockMacroResponse<WavetableEngine>("Wavetable");
+  ValidateStockTwistResponse<WavetableEngine>("Wavetable");
   printf("  Speech\n");
-  ValidateStockMacroResponse<SpeechEngine>("Speech");
+  ValidateStockTwistResponse<SpeechEngine>("Speech");
   printf("  Swarm\n");
-  ValidateStockMacroResponse<SwarmEngine>("Swarm");
+  ValidateStockTwistResponse<SwarmEngine>("Swarm");
   printf("  Inharmonic String\n");
-  ValidateStockMacroResponse<StringEngine>("Inharmonic String");
+  ValidateStockTwistResponse<StringEngine>("Inharmonic String");
   printf("  Modal Resonator\n");
-  ValidateStockMacroResponse<ModalEngine>("Modal Resonator");
+  ValidateStockTwistResponse<ModalEngine>("Modal Resonator");
   printf("  Analog Snare\n");
-  ValidateStockMacroResponse<SnareDrumEngine>("Analog Snare");
+  ValidateStockTwistResponse<SnareDrumEngine>("Analog Snare");
   printf("  Analog Hi-hat\n");
-  ValidateStockMacroResponse<HiHatEngine>("Analog Hi-hat");
+  ValidateStockTwistResponse<HiHatEngine>("Analog Hi-hat");
   fflush(stdout);
   printf("Validating stock fourth-macro extremes...\n");
   fflush(stdout);

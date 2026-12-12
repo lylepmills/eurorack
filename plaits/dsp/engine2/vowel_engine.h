@@ -35,7 +35,7 @@
 //   HARMONICS  Spread     scales formants 2 and 3 against formant 1, 0.5x to
 //                         2x. Braids scales all three together and has no way
 //                         to change the spacing.
-//   MACRO      Grain      length of the per-period ramp, 0.2x to 3x. Braids
+//   TWIST      Grain      length of the per-period ramp, 0.2x to 3x. Braids
 //                         welds it to exactly one period (`255 - phase >> 24`).
 //
 // LINEAGE, and the honest version of it. Plaits' `speech` engine contains a

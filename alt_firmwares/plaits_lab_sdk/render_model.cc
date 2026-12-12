@@ -95,7 +95,7 @@ int main(int argc, char** argv) {
     parameters.harmonics = Interpolate(harmonics_start, harmonics_end, position);
     parameters.timbre = Interpolate(timbre_start, timbre_end, position);
     parameters.morph = Interpolate(morph_start, morph_end, position);
-    parameters.macro = Interpolate(macro_start, macro_end, position);
+    parameters.twist = Interpolate(macro_start, macro_end, position);
 
     if (!trigger_period) {
       parameters.trigger = plaits::TRIGGER_UNPATCHED;

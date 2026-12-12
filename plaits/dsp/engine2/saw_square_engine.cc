@@ -104,10 +104,10 @@ void SawSquareEngine::Render(
     CONSTRAIN(target_pw_square, 2.0f * frequency, 1.0f - 2.0f * frequency);
   }
 
-  // MACRO reveals macro_oscillator.cc:149-150's fixed 148/256 attenuation as
+  // TWIST reveals macro_oscillator.cc:149-150's fixed 148/256 attenuation as
   // a range: silent at 0.0, unattenuated at 1.0, stock at 0.578125.
-  const float target_atten = ApplyMacro(
-      kSawSquareAttenuationStock, 0.0f, 1.0f, parameters.macro);
+  const float target_atten = ApplyTwist(
+      kSawSquareAttenuationStock, 0.0f, 1.0f, parameters.twist);
 
   ParameterInterpolator fm(&frequency_, frequency, size);
   // Braids interpolates the crossfade across the block too

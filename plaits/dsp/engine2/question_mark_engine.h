@@ -150,7 +150,7 @@
 // two noise realisations.
 //
 // THE TWO SPARE MACROS. MORPH splits COLOR's welded pair, which the module's
-// two knobs cannot do; MACRO adds a dimension the module does not have:
+// two knobs cannot do; TWIST adds a dimension the module does not have:
 //
 //   HARMONICS  Static    Braids' COLOR: the bed's floor and the grit together.
 //   TIMBRE     Speed     Braids' TIMBRE: the keying rate.
@@ -159,7 +159,7 @@
 //                        module cannot reach at any COLOR -- the floor is
 //                        1024 even at COLOR 0, and the random walk climbs
 //                        away from it regardless.
-//   MACRO      Chirp     each key-down glides into its note, like an
+//   TWIST      Chirp     each key-down glides into its note, like an
 //                        unstable transmitter: right of noon from up to an
 //                        octave above, left of noon from below, over 12-42
 //                        ms. Noon is Braids' steady tone exactly. Until
@@ -311,10 +311,10 @@ const uint32_t kQuestionMarkRngSeed = 0x21;
 const uint32_t kQuestionMarkRngSeedAux = 0x9e3779b9;
 
 // Bed spans silence to well past the module, exactly the module at 0.5
-// (ApplyMacro's midpoint is its stock argument).
+// (ApplyTwist's midpoint is its stock argument).
 const float kQuestionMarkMaxBed = 2.5f;
 
-// Chirp: the glide's depth at either end of MACRO, in semitones, and its time
+// Chirp: the glide's depth at either end of TWIST, in semitones, and its time
 // constant, from kQuestionMarkChirpTimeMin near noon to Min + Span at the
 // ends, in seconds. Chosen by ear (Palette screen review, 2026-11-30).
 const float kQuestionMarkMaxChirp = 12.0f;

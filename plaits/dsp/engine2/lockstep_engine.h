@@ -10,9 +10,9 @@
 
 namespace plaits {
 
-// MACRO's steady-state voice: reference feedthrough FM index, in cycles. A
+// TWIST's steady-state voice: reference feedthrough FM index, in cycles. A
 // real PLL never fully suppresses ripple at the reference on its control line,
-// so the VCO is continuously FM'd. Turning MACRO up loosens the loop and lets
+// so the VCO is continuously FM'd. Turning TWIST up loosens the loop and lets
 // more feedthrough survive, which is audible while a note is held -- not just
 // during the capture transient the damping/capture terms already shape.
 const float kLockstepFeedthrough = 0.35f;

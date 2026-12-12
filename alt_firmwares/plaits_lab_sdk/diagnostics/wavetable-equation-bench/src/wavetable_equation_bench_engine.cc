@@ -263,24 +263,24 @@ void WavetableEquationBenchEngine::Render(
       ? ((autosweep_case & 1) ? 1.0f : 0.0f) : 0.5f;
   const float morph = autosweep_profile
       ? ((autosweep_case & 1) ? 0.0f : 1.0f) : 0.5f;
-  const float macro = autosweep_profile
+  const float twist = autosweep_profile
       ? static_cast<float>((autosweep_case + 1) % 3) * 0.5f : 0.5f;
 #else
   const float note = 48.0f;
   const float timbre = 0.5f;
   const float morph = 0.5f;
-  const float macro = 0.5f;
+  const float twist = 0.5f;
 #endif
 #else
   const float note = parameters.note;
   const float timbre = parameters.timbre;
   const float morph = parameters.morph;
-  const float macro = parameters.macro;
+  const float twist = parameters.twist;
 #endif
   const float f0 = NoteToFrequency(note);
   const float target_x = timbre * 6.9999f;
   const float target_y = morph * 6.9999f;
-  const float phase_warp = 0.14f * (2.0f * macro - 1.0f);
+  const float phase_warp = 0.14f * (2.0f * twist - 1.0f);
   const float lp_coefficient = min(max(8.0f * f0, 0.01f), 0.1f);
   ParameterInterpolator x_modulation(&previous_x_, target_x, size);
   ParameterInterpolator y_modulation(&previous_y_, target_y, size);

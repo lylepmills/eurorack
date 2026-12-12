@@ -88,7 +88,7 @@
 //   HARMONICS  Model      WTBL / WMAP / WLIN.
 //   TIMBRE     Scan       Braids' TIMBRE for the selected model.
 //   MORPH      Shape      Braids' COLOR for the selected model.
-//   MACRO      Snap       the scan crossfade's curve, and the only axis this
+//   TWIST      Snap       the scan crossfade's curve, and the only axis this
 //                         engine adds. At the detent it is Braids exactly.
 //                         Toward 1.0 the crossfade is pulled to 0 or 1, so the
 //                         scan STEPS from whole wave to whole wave the way a

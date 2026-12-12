@@ -78,7 +78,7 @@
 // returns HP and BP from one state update (its own class does not expose a
 // simultaneous 3-output call); LP is recovered algebraically from the
 // SVF's own defining identity `input = HP + r*BP + LP`, needing no second
-// state update. See MACRO/MORPH below for what this opens up.
+// state update. See TWIST/MORPH below for what this opens up.
 //
 // THE SUM AND SHAPER. digital_oscillator.cc:220-227 sum seven UNIPOLAR
 // truncated-phase ramps (`phase>>19`, i.e. floor(phase)*8192, no BLEP) and
@@ -136,8 +136,8 @@
 // but wires out only HP -- an unreachable-by-the-module choice, and exactly
 // where SPEC's "spend the fourth macro on what the model implies but the
 // module can't reach" applies twice over:
-//   MACRO   Resonance   the fixed resonance opened up as a control, centred
-//                       (macro=0.5) on the module's own value.
+//   TWIST   Resonance   the fixed resonance opened up as a control, centred
+//                       (twist=0.5) on the module's own value.
 //   MORPH   Filter      sweeps the SAME filter's output from LP (0) through
 //                       Braids' own HP (0.5, the module's operating point)
 //                       to BP (1).
@@ -159,7 +159,7 @@
 //     against the interpolated table read), not the embedded table.
 //   - the filter is Plaits' own ZDF `stmlib::Svf`, not Braids' naive
 //     Chamberlin one -- see THE FILTER above for the measured reason. Its
-//     fixed resonance and the LP/BP taps it discards are opened up as MACRO
+//     fixed resonance and the LP/BP taps it discards are opened up as TWIST
 //     and MORPH.
 //   - Braids randomizes six of the seven voices' phase on Strike() and
 //     leaves the seventh (rank -3, which happens to alias the base class's
@@ -265,7 +265,7 @@ const float kSawSwarmCutoffHzMax = 12000.0f;
 const float kSawSwarmDampStock = 65534.0f / 32768.0f;
 const float kSawSwarmResonanceStock = 1.0f / kSawSwarmDampStock;
 
-// MACRO's Resonance range around that stock value: calmer (more damped, no
+// TWIST's Resonance range around that stock value: calmer (more damped, no
 // peak at all) at macro=0, a controlled resonant peak at macro=1. Unlike
 // Braids' naive filter, the ZDF `stmlib::Svf` has no stability ceiling to
 // respect here -- ordinary Q bounds.

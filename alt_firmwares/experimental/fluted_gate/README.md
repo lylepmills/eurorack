@@ -32,7 +32,7 @@ afterthought.
 |---|---|
 | `validate.py` | **Run first.** Does the probe reproduce Braids' own FLUT, and is the port a faithful transcription of it? Also derives what Braids' fixed body filter works out to in harmonics of the note. |
 | `period.py` | Is the period genuinely wrong, or is f0 present with a loud upper partial? Prints per-harmonic levels. |
-| `sweep.py` | 2,000 renders over note × MORPH × HARMONICS × MACRO × in-loop DC blocker. The headline gate result. |
+| `sweep.py` | 2,000 renders over note × MORPH × HARMONICS × TWIST × in-loop DC blocker. The headline gate result. |
 | `jet.py` | Does the jet fraction (HARMONICS) set the pitch? Fine HARMONICS sweep. |
 | `window.py` | Is the in-tune HARMONICS window stable across notes and across breath-noise seeds? |
 | `rescue.py` | Best case available: DC blocker fixed beyond the spec AND HARMONICS pre-restricted. Does MORPH work then? |

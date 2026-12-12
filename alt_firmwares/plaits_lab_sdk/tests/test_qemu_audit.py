@@ -15,7 +15,7 @@ class AuditCatalogTest(unittest.TestCase):
         by_name = {position[0]: position for position in positions}
         for name in (
             "harm-low", "harm-high", "timbre-low", "timbre-high",
-            "morph-low", "morph-high", "macro-low", "macro-high",
+            "morph-low", "morph-high", "twist-low", "twist-high",
             "note-low", "note-high",
         ):
             self.assertIn(name, by_name)
@@ -38,8 +38,8 @@ class AuditCatalogTest(unittest.TestCase):
         programs = [position for position in positions
                     if position[0].startswith("program-")]
         self.assertEqual(len(programs), 32)
-        self.assertEqual(programs[0][0], "program-01-macro-high")
-        self.assertEqual(programs[-1][0], "program-32-macro-high")
+        self.assertEqual(programs[0][0], "program-01-twist-high")
+        self.assertEqual(programs[-1][0], "program-32-twist-high")
         self.assertTrue(all(position[4] == 0.999 for position in programs))
 
     def test_terrain_equation_sweep_covers_every_diagnostic_case(self):

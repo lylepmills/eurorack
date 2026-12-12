@@ -290,12 +290,12 @@ void TerrainEquationBenchEngine::Render(
   const float note = 48.0f;
   const float timbre = 0.5f;
   const float morph = 0.5f;
-  const float macro = 0.5f;
+  const float twist = 0.5f;
 #else
   const float note = parameters.note;
   const float timbre = parameters.timbre;
   const float morph = parameters.morph;
-  const float macro = parameters.macro;
+  const float twist = parameters.twist;
 #endif
 
   const float f0 = NoteToFrequency(note);
@@ -307,7 +307,7 @@ void TerrainEquationBenchEngine::Render(
 
   ParameterInterpolator offset(&offset_, 1.9f * morph - 1.0f, size);
   ParameterInterpolator y_offset(
-      &y_offset_, 1.9f * macro - 0.95f, size);
+      &y_offset_, 1.9f * twist - 0.95f, size);
 
 #if PLAITS_TERRAIN_BENCH_FIXED_CASE >= 0
   const int terrain_case = PLAITS_TERRAIN_BENCH_FIXED_CASE;

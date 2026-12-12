@@ -98,7 +98,7 @@ void GlissonEngine::RenderMono(
     float* out,
     float* aux,
     size_t size) {
-  const float macro = parameters.macro;
+  const float twist = parameters.twist;
   for (int i = 0; i < num_grains; ++i) {
     Grain grain = grain_[i];
     Grain* g = &grain;
@@ -115,7 +115,7 @@ void GlissonEngine::RenderMono(
       // The fourth macro also bends the trajectory: short grains are nearly
       // linear, long grains linger at their endpoints.
       const float curved = t * t * (3.0f - 2.0f * t);
-      t += (curved - t) * macro;
+      t += (curved - t) * twist;
       const float ratio = g->start_ratio + \
           (g->end_ratio - g->start_ratio) * t;
       const float reverse_ratio = render_aux ? g->end_ratio + \
@@ -166,7 +166,7 @@ void GlissonEngine::Render(
       parameters.harmonics;
   const float direction = 2.0f * parameters.morph - 1.0f;
   const float duration_seconds = 0.012f * SemitonesToRatio(
-      parameters.macro * 60.0f);
+      parameters.twist * 60.0f);
   const float duration = duration_seconds * kCorrectedSampleRate;
   const int num_grains = 1 + static_cast<int>(
       parameters.timbre * static_cast<float>(kNumGlissonGrains - 1) + 0.5f);
@@ -205,7 +205,7 @@ void GlissonEngine::Render(
 
         float t = g->envelope_phase;
         const float curved = t * t * (3.0f - 2.0f * t);
-        t += (curved - t) * parameters.macro;
+        t += (curved - t) * parameters.twist;
         const float ratio = g->start_ratio + \
             (g->end_ratio - g->start_ratio) * t;
 

@@ -40,7 +40,7 @@ void WavetableScaleStackEngine::Render(
     voices_.Reset();
   }
 
-  int scale = static_cast<int>(parameters.macro * kScaleVoicesNumScales);
+  int scale = static_cast<int>(parameters.twist * kScaleVoicesNumScales);
   CONSTRAIN(scale, 0, kScaleVoicesNumScales - 1);
   int span = 1 + static_cast<int>(parameters.harmonics * kScaleStackMaxSpan);
   CONSTRAIN(span, 1, kScaleStackMaxSpan);

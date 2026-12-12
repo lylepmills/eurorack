@@ -272,7 +272,7 @@ void init() {
   g_params.harmonics = 0.5f;
   g_params.timbre = 0.5f;
   g_params.morph = 0.5f;
-  g_params.macro = 0.5f;
+  g_params.twist = 0.5f;
   g_params.accent = 0.8f;
   g_params.chord_set_option = 0;
   g_params.trigger = TRIGGER_UNPATCHED;
@@ -318,12 +318,12 @@ void set_env_mode(int mode) {
   g_env = 1.0f;
 }
 
-void set_params(float note, float harmonics, float timbre, float morph, float macro) {
+void set_params(float note, float harmonics, float timbre, float morph, float twist) {
   g_params.note = note;
   g_params.harmonics = harmonics;
   g_base_timbre = timbre;
   g_base_morph = morph;
-  g_params.macro = macro;
+  g_params.twist = twist;
 }
 
 // Signed attenuverter positions: negative selects the close, center-heavy

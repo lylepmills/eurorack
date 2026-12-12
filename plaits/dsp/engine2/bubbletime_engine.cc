@@ -306,10 +306,10 @@ void BubbleTimeEngine::Render(
   // macro: CCW tightens the loop to 8 gaps; noon is the stock 64; CW frays
   // the loop — fresh ensemble draws with rising probability, FREERUN at the
   // end. No dead zones.
-  const float macro = parameters.macro;
-  fray_ = macro > 0.5f ? (macro - 0.5f) * 2.0f : 0.0f;
-  loop_length_ = macro < 0.5f
-      ? 8 + static_cast<int>(macro * 2.0f * 56.0f)
+  const float twist = parameters.twist;
+  fray_ = twist > 0.5f ? (twist - 0.5f) * 2.0f : 0.0f;
+  loop_length_ = twist < 0.5f
+      ? 8 + static_cast<int>(twist * 2.0f * 56.0f)
       : kLoopGaps;
 
   // TIMBRE splits: lower half is necklace tempo — quarter speed at full CCW

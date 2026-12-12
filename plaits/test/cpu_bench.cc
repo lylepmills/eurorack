@@ -132,7 +132,7 @@ void bench_one(const char* name) {
   EngineParameters p;
   p.trigger = TRIGGER_UNPATCHED;
   p.note = 36.0f; p.timbre = 0.5f; p.morph = 0.5f; p.harmonics = 0.5f;
-  p.accent = 0.8f; p.macro = 0.5f; p.chord_set_option = 0;
+  p.accent = 0.8f; p.twist = 0.5f; p.chord_set_option = 0;
   float out[B], aux[B]; bool env;
   auto run = [&](bool stereo, int iters) {
     p.stereo = stereo;

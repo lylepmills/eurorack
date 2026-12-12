@@ -185,17 +185,17 @@ void VosimEngine::Render(
       NoteToFrequency(FormantNote(parameters.harmonics)) * 0.5f;
 
   // MORPH: the bell's attack fraction, Braids' 1/16 at noon.
-  const float breakpoint = ApplyMacro(
+  const float breakpoint = ApplyTwist(
       kVosimStockBreakpoint, kVosimMinBreakpoint, kVosimMaxBreakpoint,
       parameters.morph);
   const float attack_slope = kVosimStockBreakpoint / breakpoint;
   const float decay_slope =
       (1.0f - kVosimStockBreakpoint) / (1.0f - breakpoint);
 
-  // MACRO: the share of the pedestal that goes to formant 1, Braids' 2/3 --
+  // TWIST: the share of the pedestal that goes to formant 1, Braids' 2/3 --
   // the 2:1 balance -- at noon. The two amplitudes always sum to the same
   // value, so the grain stays unipolar and the window never opens onto a step.
-  const float share = ApplyMacro(kVosimStockShare, 0.0f, 1.0f, parameters.macro);
+  const float share = ApplyTwist(kVosimStockShare, 0.0f, 1.0f, parameters.twist);
   float share_main = share;
   float share_aux = 1.0f - share;
   if (stereo) {

@@ -6,18 +6,18 @@ from multiprocessing import Pool
 NOTES  = [36, 43, 48, 55, 60, 67, 72, 79]
 MORPHS = [0.0, 0.1, 0.2, 0.3, 0.4]          # strictly below noon
 HARMS  = [0.0, 0.25, 0.5, 0.75, 1.0]
-MACROS = [0.0, 0.25, 0.5, 0.75, 1.0]
+TWISTS = [0.0, 0.25, 0.5, 0.75, 1.0]
 LOOPDC = [0.98, 0.999]                      # 153 Hz (spec) vs 7.6 Hz
 
-GRID = list(itertools.product(NOTES, MORPHS, HARMS, MACROS, LOOPDC))
+GRID = list(itertools.product(NOTES, MORPHS, HARMS, TWISTS, LOOPDC))
 
 
 def job(a):
-    note, morph, harm, macro, dc = a
+    note, morph, harm, twist, dc = a
     path = os.path.join(SP, "_s_%s.f32" % "_".join(str(v) for v in a))
     subprocess.run(
         [PROBE, "--model", "port", "--note", str(note), "--harmonics", str(harm),
-         "--timbre", "0.5", "--morph", str(morph), "--macro", str(macro),
+         "--timbre", "0.5", "--morph", str(morph), "--twist", str(twist),
          "--seconds", "2.5", "--loop-dc", str(dc), "--out", path], check=True)
     x = np.fromfile(path, dtype=np.float32)
     os.unlink(path)
@@ -48,7 +48,7 @@ def main():
     print("Renders: %d\n" % len(GRID))
     print("=== Is the PLAYED NOTE the dominant partial? (+-50 cents, and f0")
     print("    within 6 dB of the loudest partial). Count over the 25")
-    print("    HARMONICS x MACRO combinations, per note x MORPH.\n")
+    print("    HARMONICS x TWIST combinations, per note x MORPH.\n")
     for dc in LOOPDC:
         corner = (1 - dc) / 6.2832 * 48000
         print("  in-loop DC blocker %.3f  (corner %.0f Hz)" % (dc, corner))
@@ -57,17 +57,17 @@ def main():
         for n in NOTES:
             print("  %-6d" % n + "".join(
                 "%9s" % ("%d/25" % sum(in_tune(res[(n, m, h, mc, dc)])
-                                       for h in HARMS for mc in MACROS))
+                                       for h in HARMS for mc in TWISTS))
                 for m in MORPHS))
         print()
 
-    print("=== Best single (HARMONICS, MACRO, loop-DC) across the keyboard")
+    print("=== Best single (HARMONICS, TWIST, loop-DC) across the keyboard")
     print("    at every MORPH below noon (max 40 = 8 notes x 5 morphs)\n")
     best = sorted(
         ((sum(in_tune(res[(n, m, h, mc, dc)]) for n in NOTES for m in MORPHS),
-          h, mc, dc) for h, mc, dc in itertools.product(HARMS, MACROS, LOOPDC)),
+          h, mc, dc) for h, mc, dc in itertools.product(HARMS, TWISTS, LOOPDC)),
         reverse=True)
-    print("  %-10s %-8s %-8s %-8s" % ("in tune", "HARM", "MACRO", "loopDC"))
+    print("  %-10s %-8s %-8s %-8s" % ("in tune", "HARM", "TWIST", "loopDC"))
     for c, h, mc, dc in best[:6]:
         print("  %-10s %-8.2f %-8.2f %-8.3f" % ("%d/40" % c, h, mc, dc))
 

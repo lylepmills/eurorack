@@ -33,7 +33,7 @@ for n in [48, 55, 60, 67, 72]:
     f0 = note_to_hz(n)
     for m in [0.0, 0.1, 0.2, 0.3, 0.4, 0.49]:
         x = render(model="port", note=n, harmonics=0.5, timbre=0.5, morph=m,
-                   macro=0.5, seconds=3.0)
+                   twist=0.5, seconds=3.0)
         r = analyse(x, f0)
         lv, acf, acr = partials(x, f0)
         print("%-5d %-6.2f %6.2f " % (n, m, r["dom_ratio"])

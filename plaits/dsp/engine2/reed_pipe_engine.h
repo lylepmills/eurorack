@@ -30,7 +30,7 @@ const float kReedPipeStiffnessMin = 2.0f;
 const float kReedPipeStiffnessRange = 12.0f;
 
 // Reflection-filter corner, in harmonics of the played note. Tracking pitch
-// keeps MACRO, MORPH and TIMBRE responsive across the whole keyboard; with a
+// keeps TWIST, MORPH and TIMBRE responsive across the whole keyboard; with a
 // fixed coefficient they collapsed on low notes.
 const float kReedPipeBrightnessMin = 1.0f;
 const float kReedPipeBrightnessRange = 12.0f;

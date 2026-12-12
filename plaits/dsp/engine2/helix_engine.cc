@@ -123,9 +123,9 @@ void HelixEngine::Render(const EngineParameters& parameters, float* out,
   const float g = (parameters.timbre - 0.5f) * 2.0f;
   const float shift_inc = g * std::fabs(g) * 3.0e-5f;   // octaves per sample
 
-  // MACRO = window width. Raised cosine (silent at both edges -> seamless wrap),
+  // TWIST = window width. Raised cosine (silent at both edges -> seamless wrap),
   // raised to a power: wide/low-power = shimmering cloud, narrow = tight chord.
-  const float peak = 1.0f + (1.0f - parameters.macro) * 4.0f;
+  const float peak = 1.0f + (1.0f - parameters.twist) * 4.0f;
   const float inv_octaves = 1.0f / static_cast<float>(kHelixOctaves);
 
   const bool stereo = parameters.stereo;

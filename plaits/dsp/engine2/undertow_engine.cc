@@ -341,7 +341,7 @@ void UndertowEngine::Render(
   // The midpoint is an exact integer undertone lattice. The macro contracts
   // or expands its deep end, introducing slow beating without detuning the
   // audible pitch anchor.
-  const float lattice_stretch = (parameters.macro - 0.5f) * 0.18f;
+  const float lattice_stretch = (parameters.twist - 0.5f) * 0.18f;
   const float colour_start = colour_;
   const float colour_increment = \
       (parameters.timbre - colour_) / static_cast<float>(size);

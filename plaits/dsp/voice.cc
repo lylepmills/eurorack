@@ -507,11 +507,11 @@ void Voice::Render(
 #else
   p.frequency_offset = NULL;
 #endif
-  p.macro = patch.locked_frequency_pot_option == 1
+  p.twist = patch.locked_frequency_pot_option == 1
       ? patch.freqlock_param
       : 0.5f;
-  p.macro += macro_cv;
-  CONSTRAIN(p.macro, 0.0f, 1.0f);
+  p.twist += macro_cv;
+  CONSTRAIN(p.twist, 0.0f, 1.0f);
 
   float note = (modulations_note + previous_note_) * 0.5f;
   previous_note_ = modulations_note;

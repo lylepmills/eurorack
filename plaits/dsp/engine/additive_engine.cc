@@ -151,10 +151,10 @@ void AdditiveEngine::Render(
   // usual +/-50%: the tilt used to be applied to the one-pole's state and so
   // settled at roughly the square of its nominal ratio, and this range keeps
   // the depth people already have in their fingers now that it applies once.
-  const float odd_gain = ApplyMacro(
-      1.0f, 2.25f, 0.25f, parameters.macro);
-  const float even_gain = ApplyMacro(
-      1.0f, 0.25f, 2.25f, parameters.macro);
+  const float odd_gain = ApplyTwist(
+      1.0f, 2.25f, 0.25f, parameters.twist);
+  const float even_gain = ApplyTwist(
+      1.0f, 0.25f, 2.25f, parameters.twist);
   UpdateAmplitudes(
       centroid,
       slope,

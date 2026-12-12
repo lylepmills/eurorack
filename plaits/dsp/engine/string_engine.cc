@@ -91,8 +91,8 @@ void StringEngine::Render(
   const float f0 = NoteToFrequency(parameters.note);
   fill(&out[0], &out[size], 0.0f);
   fill(&aux[0], &aux[size], 0.0f);
-  const float exciter_size = ApplyMacro(
-      1.0f, 0.25f, 4.0f, parameters.macro);
+  const float exciter_size = ApplyTwist(
+      1.0f, 0.25f, 4.0f, parameters.twist);
 
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM
   if (parameters.frequency_offset) {

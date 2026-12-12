@@ -44,7 +44,7 @@
 //   MORPH      Shape      square (0.0) through to saw (1.0). At 0.0 this is
 //                         SQUARE_SYNC and at 1.0 SAW_SYNC; the module has no
 //                         path between them, since they are two menu entries.
-//   MACRO      Reset      the phase the slave restarts at on each sync pulse.
+//   TWIST      Reset      the phase the slave restarts at on each sync pulse.
 //                         Braids always restarts it at zero (analog_oscillator
 //                         .cc:262-264 and :325-327 both set phase_ =
 //                         reset_time * increment); noon here is that exactly.
@@ -55,7 +55,7 @@
 // ratio is (timbre - 0.5)^2 * 4 * 48, so it is flat zero across the whole lower
 // half of the knob and reaches only 48 semitones at the top; the same knob also
 // sets the square's pulse width (:247-248) and its gain (:254); the saw partner
-// (:273) is NOT synced; and nothing crossfades master against slave -- MACRO
+// (:273) is NOT synced; and nothing crossfades master against slave -- TWIST
 // there balances square against variable-saw.
 // Dual Sync gives the interval its own knob over the full 64 semitones,
 // holds the pulse width at the module's fixed 0.5, syncs the saw as well as
@@ -194,12 +194,12 @@
 // NOT pinned there, because polyBLEP overshoot and the decimator's ringing
 // both sit on top of the naive waveform. The peak is a NARROW function of
 // Interval, so a coarse grid understates it badly and the sweep has to be fine:
-// stepping Interval at 0.005 the engine-domain peak reaches 1.015 with MACRO at
+// stepping Interval at 0.005 the engine-domain peak reaches 1.015 with TWIST at
 // NOON -- already past full scale on the plane Braids itself can reach (note 72,
 // Balance 1.0, Interval 0.73, square) -- and 1.237 once Reset moves off noon
 // (note 84, Interval 0.57, square, Reset 1.0). The package's own
 // `plaits_lab check --full` shows the same thing from the other side: the `high`
-// scenario, which pins MACRO at noon, renders at 0.8889 with |out_gain| 0.9
+// scenario, which pins TWIST at noon, renders at 0.8889 with |out_gain| 0.9
 // applied, i.e. 0.988 in the engine domain. So the peak cannot be pinned
 // analytically at any level worth shipping, and the gains are NEGATIVE: voice.h
 // routes the render through stmlib::Limiter (voice.h:87-89) rather than straight

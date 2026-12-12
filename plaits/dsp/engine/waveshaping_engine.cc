@@ -114,8 +114,8 @@ void WaveshapingEngine::Render(
       0.03f + 0.46f * wavefolder_gain * wavefolder_gain_attenuation,
       size);
   const float overtone_gain = parameters.timbre * (2.0f - parameters.timbre);
-  const float symmetry = ApplyMacro(
-      0.0f, -0.22f, 0.22f, parameters.macro);
+  const float symmetry = ApplyTwist(
+      0.0f, -0.22f, 0.22f, parameters.twist);
   ParameterInterpolator overtone_gain_modulation(
       &previous_overtone_gain_,
       overtone_gain * (2.0f - overtone_gain),

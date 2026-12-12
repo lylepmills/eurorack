@@ -155,11 +155,11 @@ void PluckedEngine::Render(
       kPluckedProbabilityFull;
   CONSTRAIN(target_update_frac, 0.0f, 1.0f);
 
-  // MACRO: Stretch. Scales the shortfall of the update fraction below 1.0,
+  // TWIST: Stretch. Scales the shortfall of the update fraction below 1.0,
   // i.e. how far TIMBRE's top half is allowed to push the stochastic
-  // detuning. 1.0 at macro=0.5 reproduces Braids exactly.
-  const float stretch_scale = ApplyMacro(
-      1.0f, 0.0f, kPluckedMaxStretch, parameters.macro);
+  // detuning. 1.0 at twist=0.5 reproduces Braids exactly.
+  const float stretch_scale = ApplyTwist(
+      1.0f, 0.0f, kPluckedMaxStretch, parameters.twist);
   target_update_frac = 1.0f - (1.0f - target_update_frac) * stretch_scale;
   CONSTRAIN(target_update_frac, 0.0f, 1.0f);
 

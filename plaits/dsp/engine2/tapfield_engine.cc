@@ -153,7 +153,7 @@ void TapfieldEngine::Render(
   }
 
   const float base_frequency = NoteToFrequency(parameters.note);
-  const float one_minus_slew = 1.0f - parameters.macro;
+  const float one_minus_slew = 1.0f - parameters.twist;
   const float slew = 0.0025f + 0.9975f * one_minus_slew * \
       one_minus_slew * one_minus_slew;
 

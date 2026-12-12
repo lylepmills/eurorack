@@ -230,8 +230,8 @@ inline float Decimate(const float* buffer, uint32_t write) {
 // 16384, and several of these models take an arithmetic shift of
 // (parameter - 16384) whose sign flips there. Every parameter below is taken
 // through this first, exactly as ToParameter does on the reference side.
-inline int32_t Parameter(float macro) {
-  int32_t value = static_cast<int32_t>(macro * 32767.0f);
+inline int32_t Parameter(float twist) {
+  int32_t value = static_cast<int32_t>(twist * 32767.0f);
   CONSTRAIN(value, 0, 32767);
   return value;
 }
@@ -314,15 +314,15 @@ void NoiseBankEngine::Render(
   }
 #endif
 
-  // MACRO drives the shaper. NOIS and TWNQ already end in it at unity, so
+  // TWIST drives the shaper. NOIS and TWNQ already end in it at unity, so
   // their stock value is 1.0 and the detent is Braids exactly; CLKN has no
   // shaper at all, so its stock is 0 and the lower half of the knob is inert
   // by construction.
   const bool clocked = model == NOISE_BANK_MODEL_CLOCKED;
   const float target_drive = clocked
-      ? ApplyMacro(0.0f, 0.0f, kNoiseBankMaxDrive, parameters.macro)
-      : ApplyMacro(1.0f, kNoiseBankMinDrive, kNoiseBankMaxDrive,
-                   parameters.macro);
+      ? ApplyTwist(0.0f, 0.0f, kNoiseBankMaxDrive, parameters.twist)
+      : ApplyTwist(1.0f, kNoiseBankMinDrive, kNoiseBankMaxDrive,
+                   parameters.twist);
   const float shaper_mix = clocked ? min(1.0f, target_drive) : 1.0f;
 
   if (model == NOISE_BANK_MODEL_FILTERED) {

@@ -255,7 +255,7 @@
 //                         STRUCTURE stretch cannot reach either -- STRUCTURE
 //                         reshapes ONE formula's stretch factor, not six
 //                         independently-fixed points scaled together.
-//   MACRO  Decay spread  The same control as struck-bell's own MACRO (see
+//   TWIST  Decay spread  The same control as struck-bell's own TWIST (see
 //                         its header, THE FOURTH MACRO): TIMBRE can only
 //                         slide all six partials together between
 //                         kDrumPartialDecayLong and kDrumPartialDecayShort;
@@ -413,7 +413,7 @@ const int16_t kDrumPartialAmplitude[kNumStruckDrumPartials] = {
 
 // digital_oscillator.cc:849-850 and :853-854. Per-partial per-BLOCK decay
 // multiplier, Q16 (65536 = no decay at all). TIMBRE quadratically blends
-// between these two tables; MACRO's Decay spread (THE FOURTH MACRO) raises
+// between these two tables; TWIST's Decay spread (THE FOURTH MACRO) raises
 // each partial's decay deficit to a power against the longest-lived one's.
 const uint16_t kDrumPartialDecayLong[kNumStruckDrumPartials] = {
   65533, 65531, 65531, 65531, 65531, 65516
@@ -493,7 +493,7 @@ const float kStruckDrumHarmonicsGainFloor = 4096.0f;
 const float kStruckDrumNoiseModeGainScale = 12888.0f;
 const float kStruckDrumNoiseModeMixConstant = 12288.0f;
 
-// MACRO's Decay spread, as the power on each partial's decay deficit
+// TWIST's Decay spread, as the power on each partial's decay deficit
 // relative to the longest-lived partial's (stock = Braids' own spread
 // exactly, see THE FOURTH MACRO above) -- the same 0 / 1 / 2 range Struck
 // Bell uses. Chosen to taste, not derived.

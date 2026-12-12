@@ -114,7 +114,7 @@ const float kDetuneSpread[kChordNumNotes][4] = {
 
 
 // 1 / sqrt(n) for n = 0..7, spelled out so the engine needs no math header.
-// Indexed by the live stack size, so the level holds as MACRO changes it.
+// Indexed by the live stack size, so the level holds as TWIST changes it.
 const float kInverseRoot[8] = {
   0.0f, 1.0f, 0.70710678f, 0.57735027f,
   0.5f, 0.4472136f, 0.40824829f, 0.37796447f
@@ -209,11 +209,11 @@ void ChordsSupersawEngine::Render(
   // slow beating and the top reaches a full supersaw.
   const float detune_semitones = morph_lp_ * morph_lp_ * kSupersawMaxDetune;
 
-  // MACRO: the stack size, one to three oscillators per chord tone. It is set
+  // TWIST: the stack size, one to three oscillators per chord tone. It is set
   // and left rather than played, and it is also the way to buy CPU back on the
   // module if a patch pushes the meter up.
   int unison =
-      1 + static_cast<int>(parameters.macro * (kSupersawUnison - 0.001f));
+      1 + static_cast<int>(parameters.twist * (kSupersawUnison - 0.001f));
   CONSTRAIN(unison, 1, kSupersawUnison);
   // A rank that has just been dialled away is rendered once more at zero gain,
   // so its own interpolator ramps it down across the block instead of cutting.

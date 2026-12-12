@@ -139,8 +139,8 @@ void KickEngine::Render(
 
   const float target_resonance_domain = KickResonanceDomain(parameters.timbre);
   const float target_tone = KickToneCoefficient(parameters.harmonics);
-  const float target_punch_scale = ApplyMacro(
-      1.0f, 0.0f, kKickMaxPunchScale, parameters.macro);
+  const float target_punch_scale = ApplyTwist(
+      1.0f, 0.0f, kKickMaxPunchScale, parameters.twist);
 
   // MORPH: exciter balance -- 0.5 leaves both pulses at Braids' native
   // level (kick_engine.h THE FOURTH MACRO).

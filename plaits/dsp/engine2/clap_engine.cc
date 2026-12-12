@@ -159,7 +159,7 @@ void ClapEngine::Render(
   const bool trigger = parameters.trigger & TRIGGER_RISING_EDGE;
 
   // HARMONICS
-  const float hands = ApplyMacro(static_cast<float>(kClapStockSlaps), 1.0f,
+  const float hands = ApplyTwist(static_cast<float>(kClapStockSlaps), 1.0f,
       static_cast<float>(kClapMaxSlaps), parameters.harmonics);
   int slaps = static_cast<int>(hands);
   float last_gain = hands - static_cast<float>(slaps);
@@ -178,11 +178,11 @@ void ClapEngine::Render(
   slap_level_ = 0.3f + 0.7f * parameters.accent;
   free_run_ = sustain;
 
-  // MACRO: below noon the hands tighten; above noon they loosen.
-  looseness_ = (parameters.macro - 0.5f) * 2.0f;
+  // TWIST: below noon the hands tighten; above noon they loosen.
+  looseness_ = (parameters.twist - 0.5f) * 2.0f;
   CONSTRAIN(looseness_, 0.0f, 1.0f);
-  const float spacing_ms = parameters.macro < 0.5f
-      ? ApplyMacro(10.0f, 4.0f, 35.0f, parameters.macro)
+  const float spacing_ms = parameters.twist < 0.5f
+      ? ApplyTwist(10.0f, 4.0f, 35.0f, parameters.twist)
       : 10.0f + 8.0f * looseness_;
   spacing_samples_ = static_cast<int>(spacing_ms * 1.0e-3f * kSampleRate);
 
@@ -218,7 +218,7 @@ void ClapEngine::Render(
   // FREQUENCY places the band, TONE sets how wide it is. The two corners move
   // apart around a fixed geometric centre, so widening does not also shift the
   // pitch of the band.
-  const float half_width = ApplyMacro(kClapHalfWidthStock, kClapHalfWidthMin,
+  const float half_width = ApplyTwist(kClapHalfWidthStock, kClapHalfWidthMin,
       kClapHalfWidthMax, parameters.timbre);
   const float spread = SemitonesToRatio(half_width * 12.0f);
   const float inv_spread = 1.0f / spread;

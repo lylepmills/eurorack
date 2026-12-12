@@ -627,7 +627,7 @@ inline float ReadZoneCrossfade(float zone_position, float phase) {
   return a + (b - a) * blend;
 }
 
-// MACRO's sync ratio k (1 to 4) as the faster read's zone offset, log2(k)
+// TWIST's sync ratio k (1 to 4) as the faster read's zone offset, log2(k)
 // octaves in zones, and its level, k^-1/4: cubic fits in (k - 1), exactly 0
 // and 1 at k = 1 (Braids), within 0.03 zones and 0.004 of level elsewhere.
 // Polynomials, not std::log and std::sqrt, which no other engine links.
@@ -756,7 +756,7 @@ void BuzzEngine::Render(
   // never touches harmonic content, see the header).
   const float detune = kBuzzStockDetuneSemitones * parameters.harmonics;
 
-  // MACRO: hard sync inside each voice, Braids at noon. Each voice reads its
+  // TWIST: hard sync inside each voice, Braids at noon. Each voice reads its
   // pulse train k times as fast and restarts it at every one of its own
   // cycles. Right of noon both voices sync, up to k = 4; left of noon voice
   // 2 alone does, so it buzzes against a plain voice 1. The faster read
@@ -764,7 +764,7 @@ void BuzzEngine::Render(
   // level falls as k^-1/4: k pulses a cycle carry about sqrt(k) times the
   // level of one, and a near-sine none, so the fourth root keeps the sweep
   // even across TIMBRE.
-  const float sync = (parameters.macro - 0.5f) * 2.0f;
+  const float sync = (parameters.twist - 0.5f) * 2.0f;
   const float target_sync_ratio0 =
       1.0f + kBuzzMaxSyncRatioOffset * std::max(sync, 0.0f);
   const float target_sync_ratio1 =

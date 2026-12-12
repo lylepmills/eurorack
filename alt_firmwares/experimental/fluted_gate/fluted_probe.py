@@ -31,11 +31,11 @@ def note_to_hz(note, rate=SR):
 
 
 def render(model="port", note=60.0, harmonics=0.5, timbre=0.5, morph=0.25,
-           macro=0.5, seconds=3.0, seed=0x12345678, **kw):
+           twist=0.5, seconds=3.0, seed=0x12345678, **kw):
     path = os.path.join(SP, "_take.f32")
     cmd = [PROBE, "--model", model, "--note", str(note),
            "--harmonics", str(harmonics), "--timbre", str(timbre),
-           "--morph", str(morph), "--macro", str(macro),
+           "--morph", str(morph), "--twist", str(twist),
            "--seconds", str(seconds), "--seed", str(seed), "--out", path]
     for k, v in kw.items():
         cmd += ["--" + k.replace("_", "-"), str(v)]

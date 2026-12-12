@@ -45,7 +45,7 @@ using namespace std;
 
 namespace plaits {
 
-// Reference level for MACRO's drive make-up (see Render).
+// Reference level for TWIST's drive make-up (see Render).
 const float kVaVcfDriveRef = 0.6f;
 
 using namespace std;
@@ -77,13 +77,13 @@ void VirtualAnalogVCFEngine::Render(
     bool* already_enveloped) {
   // VA Oscillator (saw or PW square) + sub
   const float f0 = NoteToFrequency(parameters.note);
-  // MACRO is Drive, one sweep over the whole knob (2026-12, from the Palette
+  // TWIST is Drive, one sweep over the whole knob (2026-12, from the Palette
   // engine-screen sound review): the stock x1 at 0 rising to x8 at the top on
   // an exponential law, and above stock it also drives the filter's output
   // stage. It used to span x0.5 to x2 around noon, and most of it was barely
   // audible; the stock sound now sits at 0 rather than noon.
-  const float drive = parameters.macro == 0.0f ? 1.0f
-      : SemitonesToRatio(parameters.macro * 36.0f);
+  const float drive = parameters.twist == 0.0f ? 1.0f
+      : SemitonesToRatio(parameters.twist * 36.0f);
   // Level make-up follows what the clipper actually took off, not the raw
   // drive: SoftClip(r) / SoftClip(r * drive) for a reference level r. When
   // clean that is ~1/drive (as before); when the clipper is pinned it stops

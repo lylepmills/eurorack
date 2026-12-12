@@ -169,7 +169,7 @@ void PhaseFlockEngine::Render(
       0.70710678f;  // sqrt(12) for a unit-variance uniform; 4-sample updates
 
   // TWIST: triangle (1) through saw (2) to square (3).
-  const float wave = 1.0f + 2.0f * parameters.macro;
+  const float wave = 1.0f + 2.0f * parameters.twist;
   const float wave_gain = WaveScrollGain(wave);
   const float pw = WaveScrollPulseWidth(min(wave, 2.0f));
   const float su = 1.0f / pw;

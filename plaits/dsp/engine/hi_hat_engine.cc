@@ -59,8 +59,8 @@ void HiHatEngine::Render(
     size_t size,
     bool* already_enveloped) {
   const float f0 = NoteToFrequency(parameters.note);
-  const float metallic_spread = ApplyMacro(
-      1.0f, 0.55f, 1.6f, parameters.macro);
+  const float metallic_spread = ApplyTwist(
+      1.0f, 0.55f, 1.6f, parameters.twist);
 
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM
   if (parameters.frequency_offset) {

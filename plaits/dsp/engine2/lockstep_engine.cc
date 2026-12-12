@@ -121,7 +121,7 @@ void LockstepEngine::Render(
   // leaning its phase); past that the gap grows as a fourth power, so the
   // slow, lurching slips just beyond the edge take up a wide arc of the knob,
   // at the same place whatever TIMBRE is.
-  const float twist = (parameters.macro - 0.5f) * 2.0f;
+  const float twist = (parameters.twist - 0.5f) * 2.0f;
   const float twist_excess = max(fabsf(twist) - 0.4f, 0.0f);
   const float twist_excess_2 = twist_excess * twist_excess;
   const float gap = fabsf(twist) < 0.4f

@@ -36,8 +36,8 @@ using namespace plaits;
 #ifndef PLAITS_QEMU_HARMONICS
 #define PLAITS_QEMU_HARMONICS 0.5f
 #endif
-#ifndef PLAITS_QEMU_MACRO
-#define PLAITS_QEMU_MACRO 0.5f
+#ifndef PLAITS_QEMU_TWIST
+#define PLAITS_QEMU_TWIST 0.5f
 #endif
 #ifndef PLAITS_QEMU_TIMBRE
 #define PLAITS_QEMU_TIMBRE 0.5f
@@ -113,7 +113,7 @@ int main() {
   p.morph = PLAITS_QEMU_MORPH;
   p.harmonics = PLAITS_QEMU_HARMONICS;
   p.accent = 1.0f;
-  p.macro = PLAITS_QEMU_MACRO;
+  p.twist = PLAITS_QEMU_TWIST;
   p.chord_set_option = 0;
   p.stereo = PLAITS_QEMU_STEREO != 0;
 

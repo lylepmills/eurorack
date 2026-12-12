@@ -303,7 +303,7 @@ void SnareEngine::Render(
     target_noise_mix_gain = 1.0f;
   }
 
-  // MACRO: Spread (header THE FOURTH MACRO). Read block-rate, not
+  // TWIST: Spread (header THE FOURTH MACRO). Read block-rate, not
   // ParameterInterpolator-smoothed per sample: SvfFrequencyCoefficient's
   // sinf is by far the most expensive thing in this engine's inner loop
   // (measured with qemu/estimate.py --sweep -- three per-sample sinf calls
@@ -315,8 +315,8 @@ void SnareEngine::Render(
   // (12-24 samples, well under 1 ms) is inaudible; this is not the same
   // tradeoff as smoothing an audio-rate-modulated Braids parameter like
   // TIMBRE or COLOR, so it costs nothing this port is trying to preserve.
-  partial_spread_ = ApplyMacro(
-      1.0f, 0.0f, kSnareMaxPartialSpread, parameters.macro);
+  partial_spread_ = ApplyTwist(
+      1.0f, 0.0f, kSnareMaxPartialSpread, parameters.twist);
 
   const float f0 = SvfFrequencyCoefficient(
       note + kSnareTone0SemitoneOffset * partial_spread_);

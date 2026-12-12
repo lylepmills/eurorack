@@ -96,12 +96,12 @@ void SpectralSpiralEngine::Render(
       ? 1.0f / weight_sum
       : 0.0f;
 
-  // TIMBRE sets the spacing between recirculated spectral copies. MACRO is a
+  // TIMBRE sets the spacing between recirculated spectral copies. TWIST is a
   // bipolar direction control with an exactly stationary midpoint.
   const float shift_magnitude = 0.000015f + source_frequency * \
       (0.035f + 0.43f * parameters.timbre * parameters.timbre);
   const float shift_frequency = shift_magnitude * \
-      (parameters.macro * 2.0f - 1.0f);
+      (parameters.twist * 2.0f - 1.0f);
   // Keeping feedback strictly below unity makes the complex delay loop stable.
   const float feedback = 0.94f * parameters.morph * parameters.morph;
   const float injection = 0.76f * (1.0f - feedback);

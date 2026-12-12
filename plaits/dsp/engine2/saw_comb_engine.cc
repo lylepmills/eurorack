@@ -169,10 +169,10 @@ void SawCombEngine::Render(
   // including the truncated table top that keeps the loop sub-unity.
   float feedback = WarpResonance(2.0f * parameters.harmonics - 1.0f);
 
-  // MACRO tilts the loop: damped below noon, bright above. (It also tilts the
+  // TWIST tilts the loop: damped below noon, bright above. (It also tilts the
   // whole output, below, so it is heard without resonance too.)
-  const float tilt = ApplyMacro(
-      0.0f, kSawCombTilt, -kSawCombTilt, parameters.macro);
+  const float tilt = ApplyTwist(
+      0.0f, kSawCombTilt, -kSawCombTilt, parameters.twist);
 
   // The shelf's HF gain is (1 - 0.788 * tilt), so on the bright side the loop
   // is amplified at HF and a fixed pre-scale does not cancel it: the spec's
@@ -208,7 +208,7 @@ void SawCombEngine::Render(
 
   // TWIST's output tone tilt (see kSawCombToneSplit). Noon skips it, so the
   // detent stays bit-identical to the untilted engine.
-  const float tone = 2.0f * parameters.macro - 1.0f;
+  const float tone = 2.0f * parameters.twist - 1.0f;
   const bool tone_active = tone != 0.0f;
   const float tone_high = tone_active ? SemitonesToRatioSafe(24.0f * tone) : 1.0f;
   const float tone_low = tone_active ? SemitonesToRatioSafe(-6.0f * tone) : 1.0f;

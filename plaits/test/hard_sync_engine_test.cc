@@ -30,7 +30,7 @@ plaits::EngineParameters TestParameters() {
   parameters.morph = 0.37f;
   parameters.harmonics = 0.72f;
   parameters.accent = 0.8f;
-  parameters.macro = 0.5f;
+  parameters.twist = 0.5f;
   parameters.articulation_envelope = 0.0f;
   parameters.articulation_envelope_active = false;
   parameters.chord_set_option = 0;

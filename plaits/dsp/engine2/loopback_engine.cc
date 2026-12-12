@@ -49,7 +49,7 @@ void LoopbackEngine::Render(
   const float ratio = 0.5f + 7.5f * \
       parameters.harmonics * parameters.harmonics;
   const float depth = 0.98f * parameters.timbre * parameters.timbre;
-  const float polarity = 2.0f * parameters.macro - 1.0f;
+  const float polarity = 2.0f * parameters.twist - 1.0f;
 
   // MORPH sets the phase-feedback index of the feedback oscillator.
   const float morph = kLoopbackFeedbackDepth * parameters.morph;

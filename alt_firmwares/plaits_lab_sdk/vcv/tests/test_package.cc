@@ -21,7 +21,7 @@ int main() {
       c.harmonics = (block / 1000) / 3.0f;
       c.timbre = c.harmonics;
       c.morph = 1.0f - c.harmonics;
-      c.macro = c.harmonics;
+      c.twist = c.harmonics;
       in.trigger = block % 1000 < 20 ? 5.0f : 0.0f;
       in.level = (block / 1000) * 2.0f;
       float out[kBlockSize], aux[kBlockSize];

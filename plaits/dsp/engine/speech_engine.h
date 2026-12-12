@@ -27,8 +27,8 @@
 // Various flavours of speech synthesis.
 //
 // OUT: the selected voice model (naive/SAM/LPC), mixed with the secondary
-// formant path by MACRO (voice amount / spectral sharpening). AUX: the
-// secondary path. In stereo mode, OUT/AUX become L/R: the final MACRO mix is
+// formant path by TWIST (voice amount / spectral sharpening). AUX: the
+// secondary path. In stereo mode, OUT/AUX become L/R: the final TWIST mix is
 // replaced by a gentle equal-power pan of the two existing paths -- the voice
 // slightly left, the secondary formant path slightly right -- so the same
 // utterance widens across both channels. The model selection is unchanged.

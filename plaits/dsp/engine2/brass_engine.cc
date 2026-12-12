@@ -118,7 +118,7 @@ void BrassEngine::Render(
 
   const float read_offset = length;
 
-  // MACRO is the buzz: how far the lips swing into closure each cycle. It is
+  // TWIST is the buzz: how far the lips swing into closure each cycle. It is
   // the valve's rest opening, and it is the difference between a soft flutter
   // and a real mouthpiece buzz.
   //
@@ -130,7 +130,7 @@ void BrassEngine::Render(
   // enough to slam shut. Measured across this range, closure goes 1.5% -> 5.8%
   // and the energy above the 4th harmonic rises about 20 dB.
   //
-  // 0.5 is the value the engine shipped with, deliberately: MACRO is Plaits'
+  // 0.5 is the value the engine shipped with, deliberately: TWIST is Plaits'
   // FOURTH control and rests at its midpoint whenever the menu is not set to
   // expose it, so the default instrument has to be -- and is bit-identical to
   // -- the one at 0.5.
@@ -145,7 +145,7 @@ void BrassEngine::Render(
   // Expressed as a scale on kBrassRestOpening rather than as bare numbers, so
   // the default and the knob cannot drift apart: 0.5 lands exactly on it.
   const float rest_opening =
-      kBrassRestOpening * (0.5f + parameters.macro);
+      kBrassRestOpening * (0.5f + parameters.twist);
 
   // The steepening displacement is bounded by the bore length, not by a fixed
   // number of samples: a short bore has less room before the read pointer would

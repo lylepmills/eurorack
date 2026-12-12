@@ -415,7 +415,7 @@ void VirtualAnalogEngine::Render(
 #endif
   
   float norm = 1.0f / (std::max(square_gain, saw_gain));
-  const float oscillator_balance = parameters.macro;
+  const float oscillator_balance = parameters.twist;
   
   ParameterInterpolator square_gain_modulation(
       &auxiliary_amount_,

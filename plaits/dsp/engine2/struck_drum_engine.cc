@@ -179,11 +179,11 @@ void StruckDrumEngine::Render(
       const float balance_raw = floorf((32767.0f - timbre16) / 256.0f);
       const float balance = floorf((balance_raw * balance_raw) / 128.0f);
 
-      // MACRO's Decay spread -- see THE FOURTH MACRO in the header: a power
+      // TWIST's Decay spread -- see THE FOURTH MACRO in the header: a power
       // on each partial's decay deficit, as struck_bell_engine.cc does.
-      const float spread_power = ApplyMacro(
+      const float spread_power = ApplyTwist(
           kStruckDrumStockDecayPower, kStruckDrumMinDecayPower,
-          kStruckDrumMaxDecayPower, parameters.macro);
+          kStruckDrumMaxDecayPower, parameters.twist);
 
       float block_decay[kNumStruckDrumPartials];
       float min_deficit = 1.0f;

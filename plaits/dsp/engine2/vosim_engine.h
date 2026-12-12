@@ -16,7 +16,7 @@
 // ratio second formant plus the 2:1 amplitude balance. The reinstatement
 // condition was an A/B against granular-formant with TIMBRE at the same
 // absolute formant pitch, HARMONICS at the f2/f1 ratio, MORPH in the
-// shape-branch-1 region near breakpoint 0.0625, and MACRO at full carrier
+// shape-branch-1 region near breakpoint 0.0625, and TWIST at full carrier
 // bleed. That was run, and it does not all go one way.
 //
 // Solving those four settings exactly (grain_engine.cc:66-78 and
@@ -95,7 +95,7 @@
 //   MORPH      Window      the bell's attack fraction. Braids hardwires 1/16
 //                          of the cycle; noon is exactly that, and the two
 //                          halves run to 1/256 and to a symmetric half-and-half.
-//   MACRO      Balance     the formant amplitude ratio. Braids hardwires 2:1;
+//   TWIST      Balance     the formant amplitude ratio. Braids hardwires 2:1;
 //                          noon is exactly that, and the ends are either
 //                          formant alone. The pedestal tracks the sum, so the
 //                          grain stays unipolar at every setting.
@@ -244,7 +244,7 @@ const float kVosimMaxBreakpoint = 0.5f;
 // on the first Render after a Reset (engine selection) -- so it costs nothing
 // per sample and nothing per note. It pairs each step's window value with the
 // formant phases the engine itself would hold at that point in the grain, so it
-// follows MORPH's warp and MACRO's balance exactly.
+// follows MORPH's warp and TWIST's balance exactly.
 const int kVosimSeedSteps = 1024;
 
 // A formant this many times the note's frequency contributes less than 1e-5 to

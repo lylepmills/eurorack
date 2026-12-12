@@ -686,6 +686,14 @@ def host_binary(directory: Path, name: str) -> Path:
 # every compile rather than behind a platform branch.
 MATH_CONSTANTS_DEFINE = "-D_USE_MATH_DEFINES"
 
+# EngineParameters::macro was renamed `twist` on 2026-12-11. A package written
+# against the old name still compiles: every package compile maps the token
+# `macro` to `twist`. It is a purely lexical alias, so it costs no code, and it
+# is safe because nothing the SDK compiles beside a package (plaits/, braids/,
+# stmlib/) uses `macro` as an identifier; tests/test_twist_alias.py keeps it
+# that way. The firmware makefile and the VCV lab Makefile carry the same define.
+LEGACY_MACRO_ALIAS_DEFINE = "-Dmacro=twist"
+
 SANITIZER_FLAGS = ["-fsanitize=address,undefined", "-fno-omit-frame-pointer"]
 
 # LeakSanitizer runs as part of ASan on Linux but does not exist on macOS (Apple's
@@ -897,7 +905,7 @@ def compile_cpu_bench(
     runs orders of magnitude slower than the real code."""
     command = [
         compiler_path(requested_compiler),
-        "-std=c++11", MATH_CONSTANTS_DEFINE, "-DTEST", "-O2",
+        "-std=c++11", MATH_CONSTANTS_DEFINE, LEGACY_MACRO_ALIAS_DEFINE, "-DTEST", "-O2",
         "-Wno-unused-variable", "-Wno-unused-parameter",
         "-Wno-unused-local-typedefs", "-Wno-deprecated-declarations",
         f'-DPLAITS_LAB_ENGINE_HEADER="{header}"',
@@ -1037,7 +1045,7 @@ def compile_renderer(
     compiled = engine_translation_units(package, Path(__file__).with_name("render_model.cc"))
     command = [
         compiler_path(requested_compiler),
-        "-std=c++11", MATH_CONSTANTS_DEFINE, "-DTEST", "-O2", "-Wall", "-Werror",
+        "-std=c++11", MATH_CONSTANTS_DEFINE, LEGACY_MACRO_ALIAS_DEFINE, "-DTEST", "-O2", "-Wall", "-Werror",
         "-Wno-unused-variable", "-Wno-unused-parameter",
         "-Wno-unused-local-typedefs", "-Wno-deprecated-declarations",
         # Same reason as -Wno-unused-variable above, for the two warnings that
@@ -1201,7 +1209,7 @@ def compile_wasm(package: dict[str, Any], output: Path) -> None:
     ]
     command = [
         emcc,
-        "-std=c++11", MATH_CONSTANTS_DEFINE, "-DTEST", "-O2",
+        "-std=c++11", MATH_CONSTANTS_DEFINE, LEGACY_MACRO_ALIAS_DEFINE, "-DTEST", "-O2",
         f'-DPLAITS_LAB_ENGINE_HEADER="{engine_header_define(package)}"',
         f'-DPLAITS_LAB_ENGINE_CLASS=plaits::{manifest["source"]["className"]}',
         f'-DPLAITS_LAB_USER_DATA_BANK={package.get("user_data_bank", -1)}',
@@ -1445,7 +1453,7 @@ void {class_name}::Render(const EngineParameters& parameters, float* out,
     phase_ += frequency;
     phase_ -= static_cast<int>(phase_);
     out[i] = 0.5f * Sine(phase_);   // sine LUT — phase in [0, 1)
-    aux[i] = out[i] * (0.25f + 0.75f * parameters.macro);
+    aux[i] = out[i] * (0.25f + 0.75f * parameters.twist);
   }}
 }}
 

@@ -79,7 +79,7 @@
 //                         series, and lifts it on top of
 //                         Colour's height as it goes. Zero at noon,
 //                         which is Braids.
-//   MACRO      Width      scales the bump width 1/16x to 16x around whatever
+//   TWIST      Width      scales the bump width 1/16x to 16x around whatever
 //                         Colour set, so width and second-bump height come
 //                         apart. 1.0x at noon, which is Braids.
 //
@@ -94,10 +94,10 @@
 //     which has no gate at all; Braids' integer >> 8 does, per above.
 //   - its ripple count (`bumps`, :141) is driven by HARMONICS and can put many
 //     peaks across the series; Braids has exactly two, at a fixed relation.
-//     Spread is the control that breaks that relation. MACRO there is an
-//     odd/even balance (:149-154); MACRO here is width.
+//     Spread is the control that breaks that relation. TWIST there is an
+//     odd/even balance (:149-154); TWIST here is width.
 // Measured rather than asserted, at a pairing stated in full: note 45, 3 s,
-// both engines at TIMBRE 0.5 and MACRO 0.5 (each engine's stock fourth macro),
+// both engines at TIMBRE 0.5 and TWIST 0.5 (each engine's stock fourth macro),
 // each with its bump at its widest -- Harmonics at Colour 0.5, the neighbour
 // at MORPH 0.0 with HARMONICS 0.0 so its ripple is off -- and level-matched by
 // ab_compare.py, the two differ by 4.65 dB energy-weighted across the

@@ -89,7 +89,7 @@ void ChiptuneEngine::Render(
   const float shape = parameters.morph * 0.995f;
   const bool clocked = !(parameters.trigger & TRIGGER_UNPATCHED);
   const int register_mode = register_spread_selector_.Process(
-      parameters.macro);
+      parameters.twist);
   float root_transposition = 1.0f;
   
   *already_enveloped = clocked;

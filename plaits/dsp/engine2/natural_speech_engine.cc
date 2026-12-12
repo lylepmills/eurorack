@@ -5,7 +5,7 @@
 //   HARMONICS  word bank        } these three match the stock Speech
 //   MORPH      word within bank  } engines, so the gestures transfer
 //   TIMBRE     vocal tract size (internal-clock scaling, pitch-compensated)
-//   MACRO      articulation: log-area-ratio scaling, mumbled..hyper
+//   TWIST      articulation: log-area-ratio scaling, mumbled..hyper
 //   AUX        whisper - the same tract driven by noise only
 //
 // Two more controls arrive from Voice on the unpatched attenuverters when
@@ -449,10 +449,10 @@ void NaturalSpeechEngine::Render(
     CONSTRAIN(f0_phase_inc, 0.0f, 0.35f);
   }
 
-  // MACRO: articulation depth about the bank's mean tract. 0 = every frame
+  // TWIST: articulation depth about the bank's mean tract. 0 = every frame
   // collapses onto the mean (one sustained neutral vowel -- a true mumble),
   // 0.5 = as recorded, 1 = deviations doubled.
-  const float gamma = parameters.macro * 2.0f;
+  const float gamma = parameters.twist * 2.0f;
   pole_damp_ = gamma > 1.0f ? 1.0f - (gamma - 1.0f) * kPoleDamping : 1.0f;
 
   // Playback speed comes from the unpatched MORPH attenuverter (Voice), not

@@ -272,9 +272,9 @@ void MorphEngine::Render(
   const float lp_a = CutoffCoefficient(cutoff_note);
   const float lp_a_aux = stereo ? CutoffCoefficient(cutoff_note_aux) : 0.0f;
 
-  // MACRO: the sub-octave square's level (see kMorphSubLevel).
-  const float sub_level = parameters.macro * kMorphSubLevel;
-  const float sub_norm = 1.0f / (1.0f + kMorphSubTrim * parameters.macro);
+  // TWIST: the sub-octave square's level (see kMorphSubLevel).
+  const float sub_level = parameters.twist * kMorphSubLevel;
+  const float sub_norm = 1.0f / (1.0f + kMorphSubTrim * parameters.twist);
 
   // One shared 1 / size: initialised with a size, each interpolator
   // divides by it (14 cycles on the M4). The reciprocal differs from the
@@ -407,7 +407,7 @@ void MorphEngine::Render(
       CONSTRAIN(lp_state, -1.0f, 1.0f);
       // :121-122 -- the shaper reads the filter state, and the result is
       // crossfaded against the DRY pre-filter sample, not against the filtered
-      // one. (MACRO's sub-octave is already in `sample`.)
+      // one. (TWIST's sub-octave is already in `sample`.)
       const float fuzzed = ReadShaper(lp_state);
       const float processed = sample + (fuzzed - sample) * fuzz;
       history_[history_position] = processed;

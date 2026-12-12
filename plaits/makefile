@@ -94,6 +94,13 @@ $(BUILD_DIR)fluted_engine.o: CCFLAGS += -fno-move-loop-invariants
 # Extra compiler flags for experiments; empty in every normal build.
 CCFLAGS += $(PLAITS_EXTRA_CFLAGS)
 
+# EngineParameters::macro was renamed `twist` on 2026-12-11. A community
+# package still written against the old name compiles because `macro` maps to
+# `twist` here, as it does in the SDK's own compiles (LEGACY_MACRO_ALIAS_DEFINE
+# in plaits_lab.py). No firmware source uses `macro` as an identifier
+# (plaits_lab_sdk/tests/test_twist_alias.py), so the image is unchanged.
+CCFLAGS += -Dmacro=twist
+
 # PLAITS_SINE_LUT_IN_RAM=1 links lut_sine (2564 B) into .data, so startup
 # copies it to SRAM: nearly every engine reads it, and read from flash each
 # lookup costs wait states and stalls instruction fetch (DX7 + TRIG measured

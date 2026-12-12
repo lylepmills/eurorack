@@ -98,7 +98,7 @@ void FMEngine::RenderInternal(
       parameters.harmonics,
       128.0f);
   // HARMONICS quantizes the carrier:modulator ratio through
-  // lut_fm_frequency_quantizer; MACRO then detunes around it. STOCK's +/-12
+  // lut_fm_frequency_quantizer; TWIST then detunes around it. STOCK's +/-12
   // semitones is an octave of continuous detune, so the chosen ratio survives
   // only within +/-0.21% of the knob's travel. NARROW keeps the documented
   // gesture over +/-1 semitone (+/-2.5%); QUANTIZED keeps the full +/-12 and
@@ -118,7 +118,7 @@ void FMEngine::RenderInternal(
 #define PLAITS_TWIST_FM_NARROW_SEMITONES 1.0f
 #endif
   const float ratio = TwistSpanAroundSemitones(
-      twist_tuning_, parameters.macro, stock_ratio, 12.0f,
+      twist_tuning_, parameters.twist, stock_ratio, 12.0f,
       PLAITS_TWIST_FM_NARROW_SEMITONES);
   
   float modulator_note = note + ratio;

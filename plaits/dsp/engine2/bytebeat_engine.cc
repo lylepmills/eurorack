@@ -197,7 +197,7 @@ void BytebeatEngine::Render(
   const uint32_t a1 = TermValue(kTerms[e1].a, parameters.harmonics);
   const uint32_t b1 = TermValue(kTerms[e1].b, parameters.timbre);
 
-  int width = static_cast<int>(ApplyMacro(8.0f, 2.0f, 12.0f, parameters.macro));
+  int width = static_cast<int>(ApplyTwist(8.0f, 2.0f, 12.0f, parameters.twist));
   CONSTRAIN(width, 2, 12);
   int handed = static_cast<int>(fraction * static_cast<float>(width) + 0.5f);
   CONSTRAIN(handed, 0, width);

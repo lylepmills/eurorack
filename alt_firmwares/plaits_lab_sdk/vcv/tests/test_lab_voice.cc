@@ -68,7 +68,7 @@ int main() {
     Controls c;
     Inputs in;
     float out[kBlockSize], aux[kBlockSize];
-    c.macro = 0.25f;
+    c.twist = 0.25f;
     in.v_oct = 1.0f;
     in.harmonics = 1.0f;
     voice.Render(c, in, out, aux);
@@ -76,7 +76,7 @@ int main() {
     const plaits::EngineParameters p = plaits::LastProbeParameters();
     Check(p.note == 72.0f, "1 V/oct reaches the engine as 12 semitones");
     Check(std::fabs(p.harmonics - 0.7f) < 1e-6f, "HARMONICS CV scales at 5 V");
-    Check(p.macro == 0.25f, "TWIST reaches the fourth engine control");
+    Check(p.twist == 0.25f, "TWIST reaches the fourth engine control");
     Check(p.trigger == plaits::TRIGGER_UNPATCHED, "unpatched TRIG reaches the engine");
     in.trigger_patched = true;
     voice.Render(c, in, out, aux);

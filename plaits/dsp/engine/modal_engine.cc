@@ -71,8 +71,8 @@ void ModalEngine::Render(
       ? parameters.accent * parameters.articulation_envelope
       : parameters.accent;
   const float stock_exciter_q = sustain ? 0.7f : 1.5f;
-  const float exciter_q = ApplyMacro(
-      stock_exciter_q, 0.5f, 6.0f, parameters.macro);
+  const float exciter_q = ApplyTwist(
+      stock_exciter_q, 0.5f, 6.0f, parameters.twist);
   const float f0 = NoteToFrequency(parameters.note);
 
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM

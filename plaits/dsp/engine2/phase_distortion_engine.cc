@@ -59,8 +59,8 @@ void PhaseDistortionEngine::Render(
     size_t size,
     bool* already_enveloped) {
   const float f0 = 0.5f * NoteToFrequency(parameters.note);
-  const float modulator_octave = ApplyMacro(
-      1.0f, 0.5f, 2.0f, parameters.macro);
+  const float modulator_octave = ApplyTwist(
+      1.0f, 0.5f, 2.0f, parameters.twist);
   const float modulator_f = min(
       0.25f,
       f0 * modulator_octave * SemitonesToRatio(Interpolate(

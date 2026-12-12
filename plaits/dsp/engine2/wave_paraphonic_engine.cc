@@ -240,7 +240,7 @@ void WaveParaphonicEngine::Render(
     p.harmonics = chord_positions[profile];
     p.timbre = progress;
     p.morph = 0.5f;
-    p.macro = spreads[profile];
+    p.twist = spreads[profile];
     p.chord_set_option = 0;
     p.stereo = false;
     p.trigger = TRIGGER_UNPATCHED;
@@ -270,11 +270,11 @@ void WaveParaphonicEngine::Render(
   const int fan = static_cast<int>((p.morph - 0.5f) * 2.0f *
       kWaveParaphonicMaxFan * 32767.0f);
 
-  const float spread = ApplyMacro(
+  const float spread = ApplyTwist(
       1.0f,
       kWaveParaphonicMinSpread,
       kWaveParaphonicMaxSpread,
-      p.macro);
+      p.twist);
 
   WaveTap tap[kWaveParaphonicNumVoices];
   float target_frequency[kWaveParaphonicNumVoices];

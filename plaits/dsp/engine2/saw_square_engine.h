@@ -50,7 +50,7 @@
 // implies. See tests/ab.json for the measured comparison.
 //
 // LINEAGE. Plaits' neighbour is Virtual Analog: two of Plaits' own variable
-// oscillators, mixed by MACRO. The two are not the same instrument. Virtual
+// oscillators, mixed by TWIST. The two are not the same instrument. Virtual
 // Analog's compiled variant (VA_VARIANT 2) gives TIMBRE and MORPH independent
 // pulse widths on an uncoupled square and saw, adds hard sync, a HARMONICS
 // detune, and a tent-shaped saw_pw curve unrelated to Braids' linear one --
@@ -85,7 +85,7 @@
 //   Braids has no way to reach any other relative phase. Off centre, the
 //   saw's and square's discontinuities land at different points of the cycle,
 //   which detuning (Virtual Analog's HARMONICS) does not produce.
-//   MACRO reveals the 148/256 constant as a range: attenuation from silence
+//   TWIST reveals the 148/256 constant as a range: attenuation from silence
 //   (0.0) to unattenuated (1.0), stock at 0.578125. Braids hand-picked that
 //   ratio and never let the player move it.
 //

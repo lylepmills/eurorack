@@ -346,7 +346,7 @@ for (const id of ['timbre', 'morph']) {
 const audio = { ctx: null, node: null, gain: null, analyser: null, running: false, starting: null, moduleAdded: false, raf: 0 };
 
 function liveParamsMsg() {
-  return { type: 'params', note: state.note, harmonics: state.controls.harmonics, timbre: state.controls.timbre, morph: state.controls.morph, macro: state.controls.macro };
+  return { type: 'params', note: state.note, harmonics: state.controls.harmonics, timbre: state.controls.timbre, morph: state.controls.morph, twist: state.controls.macro };
 }
 function pushLiveParams() { if (audio.running && audio.node) audio.node.port.postMessage(liveParamsMsg()); }
 function liveStatus(text, isErr) { const s = $('live-status'); s.textContent = text || ''; s.classList.toggle('err', !!isErr); }

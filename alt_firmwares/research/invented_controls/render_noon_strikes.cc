@@ -16,7 +16,7 @@ template<typename E> static void Run(const char* name){
     stmlib::BufferAllocator alloc(mem,sizeof mem);
     E e; e.Init(&alloc); e.Reset();
     EngineParameters p;p.note=48.f;p.harmonics=0.5f;p.timbre=0.5f;
-    p.morph=0.5f+deltas[d];p.macro=0.5f;p.accent=1.f;p.stereo=false;
+    p.morph=0.5f+deltas[d];p.twist=0.5f;p.accent=1.f;p.stereo=false;
     char path[256]; snprintf(path,sizeof path,"/tmp/twistbuild/perc_%s_%d.raw",name,d);
     FILE* f=fopen(path,"wb"); float o[12],x[12];
     for(int s=0;s<kStrikes;++s) for(int k=0;k<kBlocks;++k){

@@ -317,7 +317,7 @@ void WaveTerrainEngine::Render(
   
   ParameterInterpolator offset(&offset_, 1.9f * parameters.morph - 1.0f, size);
   ParameterInterpolator y_offset(
-      &y_offset_, 1.9f * parameters.macro - 0.95f, size);
+      &y_offset_, 1.9f * parameters.twist - 0.95f, size);
 #if PLAITS_HAS_TERRAIN_BANK
   int num_terrains = terrain_bank_
       ? int(terrain_bank_->size)

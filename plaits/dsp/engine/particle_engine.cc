@@ -107,8 +107,8 @@ void ParticleEngine::Render(
   const float stock_diffusion = parameters.morph < 0.5f
       ? raw_diffusion
       : 0.0f;
-  const float diffusion = ApplyMacro(
-      stock_diffusion, 0.0f, 1.0f, parameters.macro);
+  const float diffusion = ApplyTwist(
+      stock_diffusion, 0.0f, 1.0f, parameters.twist);
   const bool sync = parameters.trigger & TRIGGER_RISING_EDGE;
   
   fill(&out[0], &out[size], 0.0f);

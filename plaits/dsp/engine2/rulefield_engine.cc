@@ -179,9 +179,9 @@ void RulefieldEngine::Render(
     }
 
     const float cells = ReadWave(
-        row_, row_density_, phase_, parameters.macro);
+        row_, row_density_, phase_, parameters.twist);
     const float edges = ReadWave(
-        edge_row_, edge_density_, phase_, parameters.macro);
+        edge_row_, edge_density_, phase_, parameters.twist);
     out[i] = 0.9f * (cells + (edges - cells) * parameters.timbre);
     if ((PLAITS_STEREO_RULEFIELD && parameters.stereo)) {
       // OUT/AUX become L/R: the CA evolves and phase_ advances once (shared),
@@ -194,13 +194,13 @@ void RulefieldEngine::Render(
         antipodal_phase -= 1.0f;
       }
       const float cells_r = ReadWave(
-          row_, row_density_, antipodal_phase, parameters.macro);
+          row_, row_density_, antipodal_phase, parameters.twist);
       const float edges_r = ReadWave(
-          edge_row_, edge_density_, antipodal_phase, parameters.macro);
+          edge_row_, edge_density_, antipodal_phase, parameters.twist);
       aux[i] = 0.9f * (cells_r + (edges_r - cells_r) * parameters.timbre);
     } else {
       const float activity = ReadWave(
-          activity_row_, activity_density_, phase_, parameters.macro);
+          activity_row_, activity_density_, phase_, parameters.twist);
       aux[i] = 0.9f * activity;
     }
   }

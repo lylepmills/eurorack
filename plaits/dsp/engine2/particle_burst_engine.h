@@ -156,11 +156,11 @@
 //                         module (the offsets are hardwired) nor Plaits'
 //                         particle-noise (which has no fixed intervals to
 //                         begin with, only a randomised cluster) can do.
-//   MACRO  Decay          Braids' burst envelope always decays at the same
+//   TWIST  Decay          Braids' burst envelope always decays at the same
 //                         fixed rate, kParticleNoiseDecay = 64763/65536 per
 //                         48 kHz sample (digital_oscillator.cc:2076,2129) --
 //                         about a 12 ms T60. This macro reshapes that
-//                         directly (ApplyMacro on the raw per-sample decay
+//                         directly (ApplyTwist on the raw per-sample decay
 //                         coefficient, the same quantity Braids hardcodes,
 //                         not a derived time constant), from a ~4 ms tick at
 //                         0 through the stock ~12 ms at 0.5 to a
@@ -279,7 +279,7 @@ const float kParticleResonanceSquared = 32506.0f / 32768.0f;
 
 // kParticleNoiseDecay/65536 (digital_oscillator.cc:2076,2129), the module's
 // fixed per-48kHz-sample decay of the burst envelope -- about a 12 ms T60.
-// MACRO's Decay axis is ApplyMacro on this SAME raw coefficient, stock at
+// TWIST's Decay axis is ApplyTwist on this SAME raw coefficient, stock at
 // 0.5; the min/max bounds are a ~4 ms tick and a ~100 ms bloom.
 const float kParticleStockDecay = 64763.0f / 65536.0f;
 const float kParticleMinDecay = 0.90f;

@@ -288,9 +288,9 @@ void ShakersEngine::Render(
 
   const ShakerPreset& p = kShakerPresets[instrument];
 
-  // MACRO is upstream's object-count control verbatim, and its own mapping
+  // TWIST is upstream's object-count control verbatim, and its own mapping
   // already puts the measured value at the detent: at 0.5 this is baseObjects.
-  num_objects_ = 2.0f * parameters.macro * p.num_objects + 1.1f;
+  num_objects_ = 2.0f * parameters.twist * p.num_objects + 1.1f;
   // ln(x) = log2(x) * ln(2)
   current_gain_ = FastLog2(num_objects_) * 0.69314718f * p.gain /
       num_objects_;

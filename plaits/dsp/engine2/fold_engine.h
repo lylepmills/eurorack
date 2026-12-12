@@ -39,7 +39,7 @@
 //   MORPH      Symmetry   a DC offset into the folder ahead of the shaper.
 //                         Braids has none; a folder without one can only make
 //                         odd harmonics from its symmetric source.
-//   MACRO      Drive      pre-fold gain, 0.5x to 2.5x around Braids' 1.0, so
+//   TWIST      Drive      pre-fold gain, 0.5x to 2.5x around Braids' 1.0, so
 //                         the folder can be pushed past where the module stops.
 //
 // RATE. RenderSineTriangle does NOT end in `size -= 2`: it is a 96 kHz

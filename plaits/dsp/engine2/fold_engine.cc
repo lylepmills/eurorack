@@ -335,7 +335,7 @@ void FoldEngine::Render(
 
   const float target_symmetry = (parameters.morph - 0.5f) * 2.0f *
       kFoldMaxSymmetry;
-  const float target_drive = ApplyMacro(1.0f, 0.5f, 2.5f, parameters.macro);
+  const float target_drive = ApplyTwist(1.0f, 0.5f, 2.5f, parameters.twist);
 
   // Braids attenuates each folder's depth as the note climbs, the triangle
   // first. Both guards are anti-aliasing measures against a 192 kHz internal

@@ -91,8 +91,8 @@ void MetalworkEngine::Render(
   const float base = min(0.065f, NoteToFrequency(parameters.note));
   const float ring_time = 0.08f + 4.2f * parameters.morph *
       parameters.morph;
-  const float beating = 0.00015f + 0.012f * parameters.macro *
-      parameters.macro;
+  const float beating = 0.00015f + 0.012f * parameters.twist *
+      parameters.twist;
   const float strike_decay = DecayCoefficient(
       0.0005f + 0.005f * hardness);
   float frequency_a[kMetalworkNumModes];

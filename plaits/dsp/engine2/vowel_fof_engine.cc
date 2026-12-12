@@ -135,16 +135,16 @@ void VowelFofEngine::Render(
   float voice_register = (parameters.note - 36.0f) * (1.0f / 48.0f);
   CONSTRAIN(voice_register, 0.0f, 1.0f);
 
-  // MACRO is the TREMULANT, off at the detent: a wind-pressure wobble in
+  // TWIST is the TREMULANT, off at the detent: a wind-pressure wobble in
   // level and a little pitch at a fixed rate -- slow to the left of noon,
   // fast to the right, deeper towards either end.
-  const float tremulant_depth = parameters.macro < 0.5f
-      ? 1.0f - 2.0f * parameters.macro
-      : 2.0f * parameters.macro - 1.0f;
+  const float tremulant_depth = parameters.twist < 0.5f
+      ? 1.0f - 2.0f * parameters.twist
+      : 2.0f * parameters.twist - 1.0f;
   float tremulant_ratio = 1.0f;
   float tremulant_gain = 1.0f;
   if (tremulant_depth > 0.0f) {
-    const float rate = parameters.macro < 0.5f
+    const float rate = parameters.twist < 0.5f
         ? kVowelFofSlowTremulantHz : kVowelFofFastTremulantHz;
     tremulant_phase_ += rate * static_cast<float>(size) / kSampleRate;
     if (tremulant_phase_ >= 1.0f) {

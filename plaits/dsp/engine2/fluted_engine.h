@@ -183,13 +183,13 @@
 //                          purpose -- it is Braids' axis.
 //   MORPH      Blow        breath pressure, which Braids welds at 2x the
 //                          excitation envelope (the `<< 1` at 1420).
-//   MACRO      Body        an offset on the note index Braids uses to pick
+//   TWIST      Body        an offset on the note index Braids uses to pick
 //                          the reflection filter's corner (1404), which
 //                          Braids gives no knob at all.
 //
 // WHY THOSE TWO. Both are welded constants in Braids, and neither is what the
 // Plaits neighbour spends its knobs on: reed-pipe puts breath pressure on
-// TIMBRE, reed stiffness on MORPH and the reflection coefficient on MACRO,
+// TIMBRE, reed stiffness on MORPH and the reflection coefficient on TWIST,
 // and has no jet and no note-tracking body filter. Blow is the flute gesture
 // the module cannot make -- blowing harder is what pushes a real flute into
 // the next register, and it does that here. Body is the only way to reach a
@@ -373,7 +373,7 @@ const float kFlutedBlowMax = 1.30f;
 // dies.
 //
 // It does real work across that range, not just level. Measured on the engine
-// as shipped, held at MIDI 33, TIMBRE 0.9, other macros at noon: MACRO 0.00
+// as shipped, held at MIDI 33, TIMBRE 0.9, other macros at noon: TWIST 0.00
 // (offset -12) -> -7.25 dBFS, 0.50 (offset 0) -> -5.98, 0.75 (+18) -> -5.26,
 // 1.00 (+36) -> -4.85 dBFS, and the register moves with it -- the strongest
 // partial is 276 Hz at noon and 497 Hz from +18 up.

@@ -85,7 +85,7 @@ void VirtualAnalogDualEngine::Render(
     bool* already_enveloped) {
   (void) already_enveloped;
 
-  // MACRO 0.5 is exactly Emilie's original interval spread. Scaling the signed
+  // TWIST 0.5 is exactly Emilie's original interval spread. Scaling the signed
   // result preserves the centre/unison point and every contour in the lookup.
   // Scaling the signed detuning preserves the centre/unison point and every
   // contour in the lookup, but a x0..x2 span means any setting off the exact
@@ -102,7 +102,7 @@ void VirtualAnalogDualEngine::Render(
   // width at 1. QUANTIZED keeps both endpoints and steps the scale by a
   // quarter, which puts x1 exactly at noon with a +/-6.25% capture.
   const float spread_scale = TwistIntervalScale(
-      twist_tuning_, parameters.macro, 0.125f, 0.25f);
+      twist_tuning_, parameters.twist, 0.125f, 0.25f);
   const float auxiliary_detune =
       ComputeDetuning(parameters.harmonics) * spread_scale;
   const float primary_f = NoteToFrequency(parameters.note);

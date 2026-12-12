@@ -150,7 +150,7 @@ void SidebandEngine::Render(
 
   const float base_rolloff = 0.08f + 0.88f * \
       parameters.timbre * parameters.timbre;
-  const float asymmetry = 0.3f * (2.0f * parameters.macro - 1.0f);
+  const float asymmetry = 0.3f * (2.0f * parameters.twist - 1.0f);
   // TIMBRE also sets how far down the LAST partial sits, -60 dB at 0 up to
   // flat at 1, and each bank's ratio is the larger of that slope spread over
   // its count and the per-partial rolloff above. A few partials behave as

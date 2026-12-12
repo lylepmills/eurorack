@@ -79,12 +79,12 @@
 //   TIMBRE     Focus   Braids' TIMBRE: turbulent and quiet through to steady
 //                      and loud. Backwards on purpose -- it is Braids' axis.
 //   MORPH      Blow    the static breath pressure, welded at 0.8 in Braids.
-//   MACRO      Reed    the reed's rest offset, welded at 0.69995 in Braids.
+//   TWIST      Reed    the reed's rest offset, welded at 0.69995 in Braids.
 //
 // WHY THOSE TWO. Both are constants in Braids that the module cannot reach,
 // and neither is a knob on the Plaits neighbour: reed-pipe puts breath
 // pressure on TIMBRE but welds its rest opening (kReedPipeRestOpening = 0.40),
-// and spends MORPH on reed stiffness and MACRO on the reflection coefficient
+// and spends MORPH on reed stiffness and TWIST on the reflection coefficient
 // and its brightness. Blown's TIMBRE is spent on turbulence instead, so
 // pressure is unreachable from inside the model, and the reed offset is
 // unreachable from either engine.

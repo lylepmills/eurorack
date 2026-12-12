@@ -59,7 +59,7 @@ inline int32_t BraidsSineFixed(float phase) {
 
 // The burst envelope raised to a power between 1 and 4, without libm. The
 // weights select (and interpolate between) x, x^2, x^3 and x^4, so an integer
-// exponent is exact and MACRO's detent value of 1 returns x untouched.
+// exponent is exact and TWIST's detent value of 1 returns x untouched.
 inline float BendWindow(float x, const float* weights) {
   const float x2 = x * x;
   const float x3 = x2 * x;
@@ -164,10 +164,10 @@ void ZFilterEngine::Render(
   const float balance = 1.0f - fabsf(2.0f * parameters.morph - 1.0f);
   const bool use_triangle = parameters.morph >= 0.5f;
 
-  // MACRO bends both burst envelopes from Braids' flat ramp toward w^4. Below
+  // TWIST bends both burst envelopes from Braids' flat ramp toward w^4. Below
   // noon it is inert by construction (minimum == stock), so the whole bend is
   // skipped there.
-  const float bend = ApplyMacro(1.0f, 1.0f, 4.0f, parameters.macro);
+  const float bend = ApplyTwist(1.0f, 1.0f, 4.0f, parameters.twist);
   const bool bend_active = bend > 1.0001f;
   float bend_weights[4] = { 1.0f, 0.0f, 0.0f, 0.0f };
   if (bend_active) {

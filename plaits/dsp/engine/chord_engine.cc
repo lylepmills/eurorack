@@ -172,7 +172,7 @@ void ChordEngine::Render(
     p.timbre = inversions[profile];
     // Chords maps MORPH 0.535..1.0 onto its 15-entry wavetable line.
     p.morph = 0.535f + 0.465f * progress;
-    p.macro = 0.5f;
+    p.twist = 0.5f;
     p.chord_set_option = 0;
     p.stereo = false;
     p.trigger = TRIGGER_UNPATCHED;
@@ -209,8 +209,8 @@ void ChordEngine::Render(
   if ((PLAITS_STEREO_CHORDS && p.stereo)) {
     float center_samples[kMaxBlockSize];
     fill(&center_samples[0], &center_samples[size], 0.0f);
-    const float voice_balance = ApplyMacro(
-        1.0f, 0.0f, 2.0f, p.macro);
+    const float voice_balance = ApplyTwist(
+        1.0f, 0.0f, 2.0f, p.twist);
 
     for (int note = 0; note < kChordNumVoices; ++note) {
       // ComputeChordInversion crossfades one chord tone between two oscillator
@@ -355,8 +355,8 @@ void ChordEngine::Render(
     }
   }
 
-  const float voice_balance = ApplyMacro(
-      1.0f, 0.0f, 2.0f, p.macro);
+  const float voice_balance = ApplyTwist(
+      1.0f, 0.0f, 2.0f, p.twist);
   for (size_t i = 0; i < size; ++i) {
     out[i] += aux[i] * voice_balance;
     aux[i] *= 3.0f;

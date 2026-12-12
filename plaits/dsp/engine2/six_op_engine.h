@@ -147,7 +147,7 @@ class SixOpEngine : public Engine {
 #endif
   void SIX_OP_RENDER_ATTRIBUTES RenderMonoOutput(
       float gain,
-      float macro,
+      float twist,
       float* out,
       float* aux,
       size_t size);

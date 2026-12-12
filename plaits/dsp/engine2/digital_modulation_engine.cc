@@ -153,10 +153,10 @@ void DigitalModulationEngine::Render(
       kDigitalModulationSyncB * frame_scale) + 1;
   const int frame_end = static_cast<int>(frame) + 1;
 
-  // MACRO is Braids' COLOR knob, and it enters the packet as an int16 the
+  // TWIST is Braids' COLOR knob, and it enters the packet as an int16 the
   // filter chases -- NOT as a float byte. The detent is the module's noon, so
   // it lands on 16383 >> 7 = 127 rather than a rounded 128.
-  const int32_t payload = ToBraidsParameter(parameters.macro);
+  const int32_t payload = ToBraidsParameter(parameters.twist);
 
   // MORPH shapes the symbol transitions. At zero the constellation points are
   // hard steps, which is Braids; above it they glide.

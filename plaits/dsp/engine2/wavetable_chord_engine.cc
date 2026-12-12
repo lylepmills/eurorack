@@ -58,7 +58,7 @@ void WavetableChordEngine::Render(
     voices_.Reset();
   }
 
-  int scale = static_cast<int>(parameters.macro * kScaleVoicesNumScales);
+  int scale = static_cast<int>(parameters.twist * kScaleVoicesNumScales);
   CONSTRAIN(scale, 0, kScaleVoicesNumScales - 1);
   int chord = static_cast<int>(
       parameters.harmonics * kDiatonicChordNumChords);

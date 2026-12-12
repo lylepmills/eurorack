@@ -56,7 +56,7 @@
 //                         and symmetric; this slides the peak from late (a
 //                         reversed swell) through Braids' Hann at noon to
 //                         early (a struck grain).
-//   MACRO      Density    the respawn probability. Braids fixes it at 0x4000
+//   TWIST      Density    the respawn probability. Braids fixes it at 0x4000
 //                         in 0x10000 (line 2026), i.e. one chance in four per
 //                         250 us slot; this runs it from 1/64 -- a sputtering,
 //                         gapped cloud -- up to certainty, where the four

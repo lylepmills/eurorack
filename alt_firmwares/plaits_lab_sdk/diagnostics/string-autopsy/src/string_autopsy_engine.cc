@@ -68,8 +68,8 @@ void StringAutopsyEngine::Render(
 
   fill(&out[0], &out[size], 0.0f);
   fill(&aux[0], &aux[size], 0.0f);
-  const float exciter_size = ApplyMacro(
-      1.0f, 0.25f, 4.0f, parameters.macro);
+  const float exciter_size = ApplyTwist(
+      1.0f, 0.25f, 4.0f, parameters.twist);
 
   for (int i = 0; i < kAutopsyStrings; ++i) {
     AUTOPSY_BEGIN(1 + i);

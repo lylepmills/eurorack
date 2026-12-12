@@ -15,7 +15,7 @@
 // 64. HARMONICS opens that frame up and MORPH shapes the symbol transitions;
 // both are new.
 //
-// PAYLOAD IS AN INTEGER PIPELINE, END TO END. MACRO is Braids' COLOR knob and
+// PAYLOAD IS AN INTEGER PIPELINE, END TO END. TWIST is Braids' COLOR knob and
 // it enters the packet exactly as the module delivers it: an int16 0..32767
 // (braids.cc:219-224), chased by an int32 one-pole `(state * 3 + knob) >> 2`
 // and read out as `state >> 7` (digital_oscillator.cc:2217-2219). Both shifts
@@ -25,10 +25,10 @@
 // ASYMMETRIC, which a float pole is not: x, x-1, x-2 and x-3 are ALL fixed
 // points of (state * 3 + knob) >> 2, so a filter climbing from below parks
 // exactly three LSB short of the knob and one settling down onto it from above
-// parks exactly on it. Measured at every MACRO position. The detent is the
+// parks exactly on it. Measured at every TWIST position. The detent is the
 // module's noon, 16383 >> 7 = 127, not a rounded 128.
 //
-// FRAME LENGTH IS ON HARMONICS DELIBERATELY. Put it on MACRO and the detent
+// FRAME LENGTH IS ON HARMONICS DELIBERATELY. Put it on TWIST and the detent
 // -- which is where the fourth macro sits unless the frequency knob is
 // reassigned -- pins the stock 1,088-symbol frame. At MIDI 36 with TIMBRE
 // down the symbol rate is about 5 Hz, so that frame runs about 211 seconds
@@ -104,12 +104,12 @@
 //
 // HOW THIS SOUNDS DIFFERENT FROM THE SHIPPED 1.0.0 (three audible changes):
 //   * A freshly selected voice used to open its payload from byte 128 and
-//     decay toward the knob; it now climbs from 0 like the module. At MACRO
+//     decay toward the knob; it now climbs from 0 like the module. At TWIST
 //     down that removes an entire spurious modulated passage -- the shipped
 //     build put +7 to +11 dB of PSK sideband energy above 320 Hz into a region
 //     where the module transmits a constant unmodulated dibit. Slow symbol
 //     rates and long frames hold the difference for seconds.
-//   * The payload byte moves by one LSB over about a quarter of MACRO's
+//   * The payload byte moves by one LSB over about a quarter of TWIST's
 //     travel, and one LSB of BYTE is a different four-symbol pattern, not a
 //     rounding. The detent moves 128 -> 127, which is a 90-degree
 //     constellation rotation and so a fixed carrier phase offset rather than a

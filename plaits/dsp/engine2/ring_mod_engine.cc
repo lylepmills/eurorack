@@ -133,7 +133,7 @@ void RingModEngine::Render(
       (increment > 1.0e-9f ? increment : 1.0e-9f);
 
   const float depth = parameters.morph;
-  const float drive = ApplyMacro(1.0f, 0.5f, 4.0f, parameters.macro);
+  const float drive = ApplyTwist(1.0f, 0.5f, 4.0f, parameters.twist);
   // At MORPH 0 the modulators contribute nothing, so the engine is one sine
   // and there is no reason to pay for four table reads per output sample.
   const bool modulated = depth > 0.001f;

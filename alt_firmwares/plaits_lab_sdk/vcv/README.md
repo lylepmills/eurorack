@@ -157,7 +157,7 @@ row with TRIG, LEVEL and V/OCT. Existing patches retain their parameter and
 port IDs, so their settings and cable connections survive the layout change.
 
 TWIST is a small, dedicated centre knob for the SDK's fourth synthesis control
-(`macro` in engine code);
+(`twist` in engine code);
 its midpoint is neutral for stock models. Tooltips show each control's
 engine-specific name and description from `plaits-engine.json`. For example,
 Chords' TWIST tooltip describes voice-group balance. Long engine names are

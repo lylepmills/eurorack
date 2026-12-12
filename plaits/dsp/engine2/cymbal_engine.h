@@ -231,7 +231,7 @@
 //     (`resonance ? 3.0f + 3.0f*tone : 1.0f`, hi_hat.h:230); its second
 //     instance (hi_hat_2, RingModNoise-driven) hardcodes Q at a flat 1.0 with
 //     NO resonance control at all. Neither HiHat instance gives a Q axis
-//     independent of tone the way this port's MACRO does (below).
+//     independent of tone the way this port's TWIST does (below).
 //
 // THE FOURTH MACRO.
 //   MORPH  Spread   Scales the five non-root partials' distance from unison
@@ -243,7 +243,7 @@
 //                    reshapes the comb the module cannot move at all, the
 //                    same idiom particle_burst_engine.h's Chord width uses
 //                    for ITS three hardwired intervals.
-//   MACRO  Resonance Scales BOTH filters' damp coefficient around Braids'
+//   TWIST  Resonance Scales BOTH filters' damp coefficient around Braids'
 //                    two hardwired constants (TABLES above): 0.5 reproduces
 //                    the module exactly (damp_bp=0.450179, damp_hp=1.009827),
 //                    0 multiplies damp by 3 (heavily damped, a duller/flatter
@@ -292,7 +292,7 @@
 //     TIMBRE=1 (RATE above).
 //   - both Chamberlin recursions run in float, so they do not carry Braids'
 //     per-step `>> 15` truncation.
-//   - MORPH and MACRO are this port's own additions, with no Braids
+//   - MORPH and TWIST are this port's own additions, with no Braids
 //     behaviour to match at any position off 0.5.
 //
 // A/B NOTES. Every committed tests/ab.json case measures AC RMS within
@@ -369,8 +369,8 @@ const float kCymbalOversampledRate = 96000.0f;
 const float kCymbalDampBandpassStock = 14751.0f / 32768.0f;
 const float kCymbalDampHighpassStock = 33089.0f / 32768.0f;
 
-// MACRO's Resonance range: multipliers on the two damp constants above.
-// 3.0x at MACRO 0 (well damped), 0.2x at MACRO 1 (near-ringing) -- verified
+// TWIST's Resonance range: multipliers on the two damp constants above.
+// 3.0x at TWIST 0 (well damped), 0.2x at TWIST 1 (near-ringing) -- verified
 // not to diverge at either extreme combined with TIMBRE's own extremes (the
 // per-step state clip in the .cc bounds it regardless).
 const float kCymbalResonanceMinScale = 3.0f;

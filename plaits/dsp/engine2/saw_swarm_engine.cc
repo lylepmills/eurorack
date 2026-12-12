@@ -200,9 +200,9 @@ void SawSwarmEngine::Render(
   const float target_cutoff_frequency = target_cutoff_hz / kSampleRate;
 
   const float target_morph = parameters.morph;
-  const float target_resonance = ApplyMacro(
+  const float target_resonance = ApplyTwist(
       kSawSwarmResonanceStock, kSawSwarmResonanceCalm, kSawSwarmResonancePeak,
-      parameters.macro);
+      parameters.twist);
 
   ParameterInterpolator freq_mod[kNumSawSwarmVoices];
   // Each voice's share of an FM offset: invariant across the block, so it is

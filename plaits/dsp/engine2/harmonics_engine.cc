@@ -66,7 +66,7 @@ void HarmonicsEngine::Reset() {
 // digital_oscillator.cc:932-962, in the same integer arithmetic. Spread offsets
 // the second bump's position and width_scale scales the bump width; both are
 // neutral at their stock values, so the whole function reduces to Braids'
-// exactly when MORPH and MACRO sit at noon.
+// exactly when MORPH and TWIST sit at noon.
 void HarmonicsEngine::ComputeTargets(
     float peak_position,
     float colour,
@@ -177,11 +177,11 @@ void HarmonicsEngine::Render(
   }
 
   const float spread = (parameters.morph - 0.5f) * 2.0f * kHarmonicsMaxSpread;
-  const float width_scale = ApplyMacro(
+  const float width_scale = ApplyTwist(
       1.0f,
       kHarmonicsMinWidthScale,
       kHarmonicsMaxWidthScale,
-      parameters.macro);
+      parameters.twist);
 
   int32_t target[kHarmonicsNumPartials];
   int32_t target_aux[kHarmonicsNumPartials];

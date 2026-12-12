@@ -61,8 +61,8 @@ void SnareDrumEngine::Render(
     size_t size,
     bool* already_enveloped) {
   const float f0 = NoteToFrequency(parameters.note);
-  const float mode_spread = ApplyMacro(
-      1.0f, 0.5f, 1.75f, parameters.macro);
+  const float mode_spread = ApplyTwist(
+      1.0f, 0.5f, 1.75f, parameters.twist);
 
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM
   if (parameters.frequency_offset) {

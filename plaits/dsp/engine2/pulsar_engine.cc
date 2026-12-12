@@ -83,7 +83,7 @@ void PulsarEngine::Render(
       1.0f + 31.0f * parameters.harmonics * parameters.harmonics);
   const float duty = 0.055f + 0.89f * parameters.timbre * parameters.timbre;
   const float cluster = 1.0f + 3.0f * parameters.morph;
-  const float skew = 0.12f + 0.76f * parameters.macro;
+  const float skew = 0.12f + 0.76f * parameters.twist;
 
   ParameterInterpolator formant_modulation(&formant_, formant, size);
   ParameterInterpolator duty_modulation(&duty_, duty, size);

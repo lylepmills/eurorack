@@ -59,7 +59,7 @@ ARCH_FLAGS = [
 # controls. The latter catches every low/high interaction between two controls
 # without paying for all sixteen corners.
 QUICK_SWEEP_POSITIONS = (
-    # name, harmonics, timbre, morph, macro, note
+    # name, harmonics, timbre, morph, twist, note
     ("centre",    0.5, 0.5, 0.5, 0.5, 48.0),
     ("low",       0.05, 0.05, 0.05, 0.05, 36.0),
     ("high",      0.95, 0.95, 0.95, 0.95, 72.0),
@@ -84,8 +84,8 @@ EXTREME_SWEEP_POSITIONS = (
     ("timbre-high",  0.5,   0.999, 0.5,   0.5,   60.0),
     ("morph-low",    0.5,   0.5,   0.001, 0.5,   48.0),
     ("morph-high",   0.5,   0.5,   0.999, 0.5,   48.0),
-    ("macro-low",    0.5,   0.5,   0.5,   0.001, 48.0),
-    ("macro-high",   0.5,   0.5,   0.5,   0.999, 48.0),
+    ("twist-low",    0.5,   0.5,   0.5,   0.001, 48.0),
+    ("twist-high",   0.5,   0.5,   0.5,   0.999, 48.0),
     ("note-low",     0.5,   0.5,   0.5,   0.5,   12.0),
     ("note-high",    0.5,   0.5,   0.5,   0.5,  108.0),
     # Pairwise covering array. Across these eight corners, every pair of
@@ -107,7 +107,7 @@ EXTREME_SWEEP_POSITIONS = (
 # different operator algorithms present in all 32 programs.
 SIX_OP_PROGRAM_POSITIONS = tuple(
     (
-        f"program-{program + 1:02d}-macro-high",
+        f"program-{program + 1:02d}-twist-high",
         (program + 0.5) / (32.0 * 1.02),
         0.5,
         0.5,
@@ -266,7 +266,8 @@ def main() -> int:
     parser.add_argument("--blocks-a", type=int, default=200)
     parser.add_argument("--blocks-b", type=int, default=400)
     parser.add_argument("--harmonics", type=float, default=0.5)
-    parser.add_argument("--macro", type=float, default=0.5)
+    parser.add_argument("--twist", "--macro", dest="twist", type=float, default=0.5,
+                        help="TWIST, the fourth control (--macro is its old name)")
     parser.add_argument("--timbre", type=float, default=0.5)
     parser.add_argument("--morph", type=float, default=0.5)
     parser.add_argument("--note", type=float, default=48.0)
@@ -340,7 +341,7 @@ def main() -> int:
 
     engine_id = args.builtin or package["manifest"].get("catalogId")
     positions = sweep_positions(args.sweep, engine_id) if args.sweep else (
-        ("as-given", args.harmonics, args.timbre, args.morph, args.macro, args.note),
+        ("as-given", args.harmonics, args.timbre, args.morph, args.twist, args.note),
     )
     trigger_modes = ("unpatched", "periodic") if args.trigger == "both" else (args.trigger,)
 
@@ -384,9 +385,9 @@ def main() -> int:
 
         workloads = []
         for trigger_mode in trigger_modes:
-            for name, harm, timb, morph, macro, note in positions:
+            for name, harm, timb, morph, twist, note in positions:
                 workload = f"{trigger_mode}_{name}"
-                workloads.append((workload, trigger_mode, name, harm, timb, morph, macro, note))
+                workloads.append((workload, trigger_mode, name, harm, timb, morph, twist, note))
                 for label, blocks in (("a", args.blocks_a), ("b", args.blocks_b)):
                     harness_obj = f"/output/h_{workload}_{label}.o"
                     elf = f"/output/h_{workload}_{label}.elf"
@@ -395,7 +396,7 @@ def main() -> int:
                     defines = [
                         f"-DPLAITS_QEMU_BLOCKS={blocks}",
                         f"-DPLAITS_QEMU_HARMONICS={harm}f",
-                        f"-DPLAITS_QEMU_MACRO={macro}f",
+                        f"-DPLAITS_QEMU_TWIST={twist}f",
                         f"-DPLAITS_QEMU_TIMBRE={timb}f",
                         f"-DPLAITS_QEMU_MORPH={morph}f",
                         f"-DPLAITS_QEMU_NOTE={note}f",
@@ -444,13 +445,13 @@ def main() -> int:
 
         results = []
         samples = (args.blocks_b - args.blocks_a) * BLOCK_SIZE
-        for workload, trigger_mode, name, harm, timb, morph, macro, note in workloads:
+        for workload, trigger_mode, name, harm, timb, morph, twist, note in workloads:
             lo, pc_lo = run_qemu(out_dir / f"h_{workload}_a.elf", plugin)
             hi, pc_hi = run_qemu(out_dir / f"h_{workload}_b.elf", plugin)
             d = [hi[i] - lo[i] for i in range(len(lo))]
             results.append({"position": name, "trigger": trigger_mode,
                             "harmonics": harm, "timbre": timb, "morph": morph,
-                            "macro": macro, "note": note, "insns": d[0] / samples,
+                            "twist": twist, "note": note, "insns": d[0] / samples,
                             "flash": d[1] / samples, "ram": d[2] / samples,
                             "writes": d[3] / samples,
                             "divs": d[4] / samples, "sqrts": d[5] / samples,

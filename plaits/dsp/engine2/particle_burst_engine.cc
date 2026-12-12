@@ -172,11 +172,11 @@ void ParticleBurstEngine::Render(
   // stock position for A/B purposes, the same way fold treats Symmetry.
   const float chord_width = parameters.morph * 2.0f;
 
-  // MACRO: Decay, ApplyMacro on the same raw per-sample coefficient Braids
+  // TWIST: Decay, ApplyTwist on the same raw per-sample coefficient Braids
   // hardcodes (digital_oscillator.cc:2076,2129), stock at 0.5.
-  const float decay = ApplyMacro(
+  const float decay = ApplyTwist(
       kParticleStockDecay, kParticleMinDecay, kParticleMaxDecay,
-      parameters.macro);
+      parameters.twist);
 
   // The single upfront pitch-correction shift (see the header's PITCH
   // CORRECTION note) -- everything below stays in this one note-space.

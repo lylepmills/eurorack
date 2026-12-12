@@ -79,7 +79,7 @@ void SkinsEngine::Render(
           (centre_weight + (edge_weight - centre_weight) * position);
       phase_[i] = ((i & 1) && position > 0.55f) ? 0.5f : 0.0f;
     }
-    const float pressure = parameters.macro * parameters.macro;
+    const float pressure = parameters.twist * parameters.twist;
     bend_ratio_ = SemitonesToRatio(1.0f + 11.0f * pressure);
     strike_envelope_ = accent;
   }
@@ -88,7 +88,7 @@ void SkinsEngine::Render(
   const float base_frequency = min(0.075f, NoteToFrequency(parameters.note));
   const float open_time = 0.09f + 1.75f * parameters.morph *
       parameters.morph;
-  const float pressure = parameters.macro * parameters.macro;
+  const float pressure = parameters.twist * parameters.twist;
   const float strike_decay = DecayCoefficient(0.0015f + 0.006f * position);
 
   float mode_frequency[kSkinsNumModes];

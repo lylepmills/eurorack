@@ -185,11 +185,11 @@ void GranularCloudEngine::Render(
   const int timbre_code = static_cast<int>(timbre * 32767.0f);
   const int color_code = static_cast<int>(color * 32767.0f);
 
-  const float spawn = ApplyMacro(
+  const float spawn = ApplyTwist(
       kGranularCloudSpawnStock,
       kGranularCloudSpawnMin,
       kGranularCloudSpawnMax,
-      parameters.macro);
+      parameters.twist);
   const uint32_t spawn_threshold = static_cast<uint32_t>(spawn);
 
   float morph = parameters.morph;

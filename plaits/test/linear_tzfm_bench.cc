@@ -37,7 +37,7 @@ void Benchmark(const char* name) {
   parameters.morph = 0.4f;
   parameters.harmonics = 0.5f;
   parameters.accent = 0.8f;
-  parameters.macro = 0.5f;
+  parameters.twist = 0.5f;
   parameters.chord_set_option = 0;
   parameters.stereo = false;
 

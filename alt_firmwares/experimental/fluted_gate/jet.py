@@ -17,11 +17,11 @@ def jet_fraction(h):
     return (48 + (int(h * 32767.0) >> 10)) / 256.0
 
 def job(a):
-    note, h, morph, macro = a
+    note, h, morph, twist = a
     path = os.path.join(SP, "_j_%s.f32" % "_".join(str(v) for v in a))
     subprocess.run([PROBE, "--model", "port", "--note", str(note),
                     "--harmonics", str(h), "--timbre", "0.5", "--morph", str(morph),
-                    "--macro", str(macro), "--seconds", "2.5",
+                    "--twist", str(twist), "--seconds", "2.5",
                     "--loop-dc", "0.999", "--out", path], check=True)
     x = np.fromfile(path, dtype=np.float32); os.unlink(path)
     return a, analyse(x, note_to_hz(note), tail=1.2)
@@ -32,7 +32,7 @@ GRID = [(60, h, 0.25, 0.75) for h in HS]
 def main():
     with Pool(10) as p:
         res = dict((tuple(a), r) for a, r in p.map(job, GRID))
-    print("MIDI 60, MORPH 0.25 (below noon), MACRO 0.75, loop-DC 0.999")
+    print("MIDI 60, MORPH 0.25 (below noon), TWIST 0.75, loop-DC 0.999")
     print("HARMONICS is labelled 'Embouchure' -- a TIMBRE control.\n")
     print("%-10s %-8s %10s %12s %10s %8s" % (
         "HARMONICS","jet frac","dom/f0","predicted","semitones","rms"))

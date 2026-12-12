@@ -47,8 +47,8 @@
 //    of the four expressions gate on `t >> 10` and are exactly silent below it.
 //    The offset is read off the expressions rather than chosen.
 //
-// MACRO is the mask width. Every expression ends in `& 0xFF` read as a signed
-// byte; that 8 is the only arbitrary constant in a bytebeat, so MACRO opens it
+// TWIST is the mask width. Every expression ends in `& 0xFF` read as a signed
+// byte; that 8 is the only arbitrary constant in a bytebeat, so TWIST opens it
 // from 2 bits (a squared-off two-level stream) to 12 (higher bits of the
 // expression leak in, and the stream turns wilder and drops in register).
 // Stock 8 sits exactly at the detent. Wider than 8 bits, a slow loudness

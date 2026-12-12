@@ -65,7 +65,7 @@ void GendyEngine::Randomize(int num_breakpoints) {
   segment_ = 0;
 }
 
-// The smooth side of MACRO. Over smoothness 0 to 1 the string goes from
+// The smooth side of TWIST. Over smoothness 0 to 1 the string goes from
 // straight lines, through a spline that passes every breakpoint without
 // corners (0.5: Catmull-Rom, tangents weighted by the segment lengths), to a
 // cubic B-spline (1) that the breakpoints only guide, drawing broad curves
@@ -237,7 +237,7 @@ void GendyEngine::Render(
       0.75f * parameters.morph * parameters.morph) * \
       complexity_compensation;
 
-  const float smoothness = parameters.macro * 2.0f - 1.0f;
+  const float smoothness = parameters.twist * 2.0f - 1.0f;
 
   for (size_t i = 0; i < size; ++i) {
     float f = frequency;
@@ -284,8 +284,8 @@ void GendyEngine::Render(
     const float stepped = amplitude_[segment_];
     const float linear = stepped + (amplitude_[next] - stepped) * t;
     float sample;
-    if (parameters.macro < 0.5f) {
-      sample = stepped + (linear - stepped) * parameters.macro * 2.0f;
+    if (parameters.twist < 0.5f) {
+      sample = stepped + (linear - stepped) * parameters.twist * 2.0f;
     } else if (smoothness == 0.0f) {
       sample = linear;
     } else {
@@ -315,8 +315,8 @@ void GendyEngine::Render(
       const float stepped_r = amplitude_[segment_r];
       const float linear_r = stepped_r + (amplitude_[next_r] - stepped_r) * t_r;
       float sample_r;
-      if (parameters.macro < 0.5f) {
-        sample_r = stepped_r + (linear_r - stepped_r) * parameters.macro * 2.0f;
+      if (parameters.twist < 0.5f) {
+        sample_r = stepped_r + (linear_r - stepped_r) * parameters.twist * 2.0f;
       } else if (smoothness == 0.0f) {
         sample_r = linear_r;
       } else {

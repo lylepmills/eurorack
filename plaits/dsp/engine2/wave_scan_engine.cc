@@ -2187,8 +2187,8 @@ const WavetableDefinition kWavetableDefinitions[kWaveScanNumBanks] = {
 // Braids works in 15-bit knob counts, and every index this engine derives is
 // an integer shift of one, so the knob is taken into those counts first --
 // exactly as the reference renderer's ToParameter does on the other side.
-inline int32_t Parameter(float macro) {
-  int32_t value = static_cast<int32_t>(macro * 32767.0f);
+inline int32_t Parameter(float twist) {
+  int32_t value = static_cast<int32_t>(twist * 32767.0f);
   CONSTRAIN(value, 0, 32767);
   return value;
 }
@@ -2243,7 +2243,7 @@ inline float Blend(float a, float b, float balance) {
   return a + (b - a) * balance;
 }
 
-// MACRO. `snap` is (macro - 0.5) * 2, so zero at the detent and the balance
+// TWIST. `snap` is (macro - 0.5) * 2, so zero at the detent and the balance
 // passes through untouched -- which is what makes every A/B case comparable.
 // Positive pulls the scan crossfade to whichever end it is nearer, so the scan
 // steps between whole waves; negative pulls it to 0.5, so neighbouring waves
@@ -2338,7 +2338,7 @@ void WaveScanEngine::Render(
     increment = kWaveScanMaxIncrement;
   }
 
-  const float snap = (parameters.macro - 0.5f) * 2.0f;
+  const float snap = (parameters.twist - 0.5f) * 2.0f;
   const float spread = stereo ? kWaveScanStereoSpread : 0.0f;
 
   const int32_t p_timbre = Parameter(parameters.timbre);

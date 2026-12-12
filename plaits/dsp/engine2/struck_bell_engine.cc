@@ -100,7 +100,7 @@ void StruckBellEngine::Render(
 
   if (strike) {
     // MORPH's Brightness tilt applies only at strike -- see THE FOURTH
-    // MACRO in the header. At MORPH == 0.5, tilt == 0 and every gain below
+    // TWIST in the header. At MORPH == 0.5, tilt == 0 and every gain below
     // is exactly 1.0, i.e. Braids' own fixed amplitudes untouched.
     const float tilt = (parameters.morph - 0.5f) * 2.0f;
     const float half_span = (kNumBellPartials - 1) * 0.5f;
@@ -134,10 +134,10 @@ void StruckBellEngine::Render(
     const float balance_raw = floorf((32767.0f - timbre16) / 256.0f);
     const float balance = floorf((balance_raw * balance_raw) / 128.0f);
 
-    // MACRO's Decay spread -- see THE FOURTH MACRO in the header.
-    const float spread_power = ApplyMacro(
+    // TWIST's Decay spread -- see THE FOURTH MACRO in the header.
+    const float spread_power = ApplyTwist(
         kBellStockDecayPower, kBellMinDecayPower, kBellMaxDecayPower,
-        parameters.macro);
+        parameters.twist);
 
     // The decay multipliers stay in Braids' Q16 integer domain: the
     // truncation below only reproduces if the multiplier is the same integer

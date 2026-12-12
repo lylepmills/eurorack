@@ -106,8 +106,8 @@ void FreshetsFormantEngine::Render(
   float pw = parameters.morph;
   CONSTRAIN(pw, 0.05f, 0.95f);
 
-  // MACRO -> waveshape, sweeping Tides' five audio curves in Tides' order
-  const float shape = ApplyMacro(2.0f, 0.0f, 3.9999f, parameters.macro);
+  // TWIST -> waveshape, sweeping Tides' five audio curves in Tides' order
+  const float shape = ApplyTwist(2.0f, 0.0f, 3.9999f, parameters.twist);
 
   float f0 = NoteToFrequency(parameters.note);
   CONSTRAIN(f0, PLAITS_BUILD_EXTENDED_TZFM ? -0.25f : 0.0f, 0.25f);
@@ -286,7 +286,7 @@ void FreshetsFormantEngine::Render(
         raw_level_r = 0.0f;
       }
 
-      // Same curve pair and same crossfade position as the left channel: MACRO
+      // Same curve pair and same crossfade position as the left channel: TWIST
       // selects one transfer curve for the voice, not one per side.
       float ws_r = kFormantShapeSize * raw_level_r;
       if (ws_r > kMaxShapeIndex) {

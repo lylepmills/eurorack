@@ -175,7 +175,7 @@ void WavetableBankTransportBenchEngine::Render(
           static_cast<float>(kTransportCaseSamples - 1),
       1.0f);
 #else
-  int mode = static_cast<int>(parameters.macro * 6.0f);
+  int mode = static_cast<int>(parameters.twist * 6.0f);
   if (mode < 0) mode = 0;
   if (mode > 5) mode = 5;
   const float note = parameters.note;

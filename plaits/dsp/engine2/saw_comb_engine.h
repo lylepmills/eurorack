@@ -21,12 +21,12 @@
 // palette neighbours: the comb pitch is decoupled +-64 semitones from the
 // note, the feedback is genuinely BIPOLAR, and the exciter is band-limited.
 //
-// MORPH morphs the exciter from saw to pulse and MACRO tilts the loop; both
-// are new. At the MACRO detent the loop is flat, which is Braids. MORPH,
+// MORPH morphs the exciter from saw to pulse and TWIST tilts the loop; both
+// are new. At the TWIST detent the loop is flat, which is Braids. MORPH,
 // which has no detent (SPEC R11), is Braids' OSC_SHAPE_SAW exciter at
 // **MORPH 0**, not at noon: noon gives waveshape 0.75 and pw 0.375, a
 // half-square at 37.5% duty that the module cannot make. Every A/B case
-// therefore holds MORPH at 0.0 and MACRO at 0.5.
+// therefore holds MORPH at 0.0 and TWIST at 0.5.
 //
 // AT HARMONICS NOON THE ENGINE IS NOT SILENT. The write-back is 0.5*in and
 // the output is 0.5*dry + one echo -- a fully audible FIR comb. Resonance
@@ -34,7 +34,7 @@
 //
 // DC, stated correctly: a comb attenuates DC by 1/(1+|g|) when the feedback
 // is NEGATIVE and AMPLIFIES it by 1/(1-g) when positive, so DC parking is a
-// POSITIVE-feedback hazard. The damping half of MACRO has unity gain at DC
+// POSITIVE-feedback hazard. The damping half of TWIST has unity gain at DC
 // and so bounds nothing; only the in-loop clip does, exactly as in Braids.
 //
 // WHAT THIS PORT REPRODUCES RATHER THAN APPROXIMATES (correctness pass,
@@ -101,9 +101,9 @@
 //      a full-line 8,192-tap delay. That is undefined behaviour, reproduced
 //      only in EFFECT: the port clamps to its own full line, 4,096 taps at
 //      48 kHz, which is the same 85.33 ms.
-//   c. MORPH and MACRO are not on the module at all; only their detent
-//      positions (MORPH 0, MACRO 0.5) are A/B-able. The block-rate loop
-//      bound that used to sit on the MACRO axis is gone: it assumed the
+//   c. MORPH and TWIST are not on the module at all; only their detent
+//      positions (MORPH 0, TWIST 0.5) are A/B-able. The block-rate loop
+//      bound that used to sit on the TWIST axis is gone: it assumed the
 //      shelf peaks at 1 + |tilt|, but H(z) = (1 - tilt) + tilt*L(z) is
 //      exactly 1 at DC for any tilt, so after the existing reciprocal HF
 //      compensation the loop's peak gain is |feedback| on BOTH halves and

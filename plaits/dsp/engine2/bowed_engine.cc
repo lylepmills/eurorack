@@ -199,7 +199,7 @@ void BowedEngine::Render(
   // MORPH opens the nut reflection Braids welds to -1.0.
   const float nut_gain = 0.55f + 0.45f * parameters.morph;
 
-  // MACRO is the body's size. At the detent the offset is zero and the
+  // TWIST is the body's size. At the detent the offset is zero and the
   // coefficients reduce to Braids' to within the 0.94% error in
   // kBowedStockTheta itself -- see the header. Below it the body grows: the
   // pole drops up to an octave AND narrows toward kBowedBodyRadiusLarge, so a
@@ -218,7 +218,7 @@ void BowedEngine::Render(
   // peak- and power-matching, which holds the level within about +-3 dB except
   // high notes with the body fully grown (around -6 dB: the body then sits
   // well below the note, as a real violin's main body resonance does).
-  const float body_offset = ApplyMacro(0.0f, -12.0f, 19.0f, parameters.macro);
+  const float body_offset = ApplyTwist(0.0f, -12.0f, 19.0f, parameters.twist);
   const float theta = kBowedStockTheta * SemitonesToRatio(body_offset);
   const float grow = body_offset < 0.0f ? -body_offset * (1.0f / 12.0f) : 0.0f;
   const float body_r = kBowedBodyRadius + \

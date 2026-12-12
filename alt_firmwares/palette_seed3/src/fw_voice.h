@@ -77,7 +77,7 @@ struct VoiceParams {
   float harmonics = 0.5f;
   float timbre = 0.5f;
   float morph = 0.5f;
-  float macro = 0.5f;
+  float twist = 0.5f;
   float decay = 0.5f;
   float lpg_colour = 0.5f;
   bool stereo = true;   // request L/R rendering from stereo-capable engines
@@ -166,7 +166,7 @@ class FwVoice {
     p.harmonics = vp.harmonics;
     p.timbre = vp.timbre;
     p.morph = vp.morph;
-    p.macro = vp.macro;
+    p.twist = vp.twist;
     p.chord_set_option = vp.chord_set_option;
     p.stereo = vp.stereo && engine_->stereo_capable();
     p.accent = level_;

@@ -96,7 +96,7 @@ void VirtualAnalogVariantEngine::Render(
   // not on TWIST, because macro sits at exactly 0.5 for every player who has
   // not given up FREQUENCY or a CV input to reach it.
 #if PLAITS_VA_VARIANT_TRAJECTORY_ON_TWIST
-  const float trajectory = parameters.macro;
+  const float trajectory = parameters.twist;
   const float secondary_control = parameters.morph;
 #else
   const float trajectory = parameters.morph;
@@ -104,18 +104,18 @@ void VirtualAnalogVariantEngine::Render(
   // noon the two match, which is Crossfade's shared-shape behaviour and makes
   // the unassigned default a complete engine rather than a slice of one.
   //
-  // ApplyMacro, not `timbre + (macro - 0.5) * 2` clamped into range. The
+  // ApplyTwist, not `timbre + (macro - 0.5) * 2` clamped into range. The
   // offset form wastes HALF the knob: with TIMBRE at noon it clamps below
-  // MACRO 0.25 and above 0.75, and the live window slides with TIMBRE rather
+  // TWIST 0.25 and above 0.75, and the live window slides with TIMBRE rather
   // than staying put. Measured at 10 of 20 steps live at every TIMBRE
-  // setting. ApplyMacro anchors the midpoint on TIMBRE and interpolates to
+  // setting. ApplyTwist anchors the midpoint on TIMBRE and interpolates to
   // each end of the shape range instead, so the whole travel is live wherever
   // TIMBRE sits, and noon is still exactly matched.
   // PULSE_WIDTH hands TWIST a different job, so the secondary shape has to
   // fall back to sharing the primary's, exactly as Crossfade does.
   const float secondary_control = remedy_ == VARIANT_REMEDY_PULSE_WIDTH
       ? parameters.timbre
-      : ApplyMacro(parameters.timbre, 0.0f, 1.0f, parameters.macro);
+      : ApplyTwist(parameters.timbre, 0.0f, 1.0f, parameters.twist);
 #endif
 
   // Crossfade's trajectory, unchanged: below noon the detuned secondary fades
@@ -139,7 +139,7 @@ void VirtualAnalogVariantEngine::Render(
   }
   const float squashed_xmod_amount = xmod_amount * (2.0f - xmod_amount);
 
-  // HARMONICS alone sets the interval. Neither parent's MACRO scaling survives:
+  // HARMONICS alone sets the interval. Neither parent's TWIST scaling survives:
   // scaling a quantized interval is what made TWIST a second, worse detune
   // control, which is the whole reason this engine exists.
   const float auxiliary_detune = ComputeDetuning(parameters.harmonics);
@@ -156,8 +156,8 @@ void VirtualAnalogVariantEngine::Render(
   // SHAPE_SPREAD mirrors the secondary's departure onto the primary, so TWIST
   // still does something where only the primary is sounding.
   const float primary_control = remedy_ == VARIANT_REMEDY_SHAPE_SPREAD
-      ? ApplyMacro(parameters.timbre, 0.0f, 1.0f,
-            0.5f + (0.5f - parameters.macro) * spread_primary_ratio_)
+      ? ApplyTwist(parameters.timbre, 0.0f, 1.0f,
+            0.5f + (0.5f - parameters.twist) * spread_primary_ratio_)
       : parameters.timbre;
   float primary_shape, primary_pw;
   ShapeAndPulseWidth(primary_control, &primary_shape, &primary_pw);
@@ -166,8 +166,8 @@ void VirtualAnalogVariantEngine::Render(
 
   if (remedy_ == VARIANT_REMEDY_PULSE_WIDTH) {
     // Noon returns the coupled value untouched, so Crossfade is exact there.
-    primary_pw = ApplyMacro(primary_pw, 0.5f, 0.99f, parameters.macro);
-    secondary_pw = ApplyMacro(secondary_pw, 0.5f, 0.99f, parameters.macro);
+    primary_pw = ApplyTwist(primary_pw, 0.5f, 0.99f, parameters.twist);
+    secondary_pw = ApplyTwist(secondary_pw, 0.5f, 0.99f, parameters.twist);
   }
 
   const bool stereo =

@@ -25,7 +25,7 @@ namespace {
 // Braids' mangler, kept in uint8 arithmetic because the wrap is the sound:
 //   held = (((phase >> 24) ^ (x << 1)) & (~x)) + (x >> 1)
 // `~x` masks off every bit the operand sets, and the trailing bias term is
-// what MACRO reparameterises -- Braids hardcodes it to x/2.
+// what TWIST reparameterises -- Braids hardcodes it to x/2.
 inline uint8_t MangleRamp(uint8_t ramp, uint8_t x, int bias) {
   const int masked = (ramp ^ (x << 1)) & (~static_cast<int>(x));
   return static_cast<uint8_t>(masked + bias);
@@ -73,9 +73,9 @@ void ToyEngine::Render(
   // HARMONICS is Braids' `x = parameter_[1] >> 8`, the mangle operand.
   const uint8_t x = static_cast<uint8_t>(parameters.harmonics * 127.0f);
 
-  // MACRO scales the mangler's trailing bias. Braids welds it to x >> 1, so
+  // TWIST scales the mangler's trailing bias. Braids welds it to x >> 1, so
   // the detent value of 0.5 reproduces it exactly.
-  const float fold = ApplyMacro(0.5f, 0.0f, 1.5f, parameters.macro);
+  const float fold = ApplyTwist(0.5f, 0.0f, 1.5f, parameters.twist);
   const int bias = static_cast<int>(static_cast<float>(x) * fold);
 
   // TIMBRE sets the free-running hold count, Braids' pitch-independent clock.

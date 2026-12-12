@@ -33,7 +33,7 @@ class PlaitsAuditionProcessor extends AudioWorkletProcessor {
         this.mainPtr = e.main_out();
         this.auxPtr = e.aux_out();
         const p = options.processorOptions.params;
-        if (p) e.set_params(p.note, p.harmonics, p.timbre, p.morph, p.macro);
+        if (p) e.set_params(p.note, p.harmonics, p.timbre, p.morph, p.twist);
         const env = options.processorOptions.envMode | 0;
         if (typeof e.set_env_mode === 'function') e.set_env_mode(env);
         if (options.processorOptions.stereo && typeof e.set_stereo === 'function') e.set_stereo(1);
@@ -51,7 +51,7 @@ class PlaitsAuditionProcessor extends AudioWorkletProcessor {
       const data = event.data || {};
       if (!this.ready) return;
       if (data.type === 'params') {
-        this.exports.set_params(data.note, data.harmonics, data.timbre, data.morph, data.macro);
+        this.exports.set_params(data.note, data.harmonics, data.timbre, data.morph, data.twist);
       } else if (data.type === 'randomization') {
         if (typeof this.exports.set_randomizer_amounts === 'function') {
           this.exports.set_randomizer_amounts(data.timbre, data.morph);

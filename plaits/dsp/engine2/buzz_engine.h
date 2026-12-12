@@ -139,7 +139,7 @@
 // sum's partial cancellation into a real two-voice width instead of
 // discarding it.
 //
-// THE FOURTH MACRO. MACRO is hard sync inside each voice, Braids exactly at
+// THE FOURTH MACRO. TWIST is hard sync inside each voice, Braids exactly at
 // noon (2026-12-05; until then it widened HARMONICS' detune reach to an
 // octave, a second control on the dimension HARMONICS already set). Each
 // voice reads its pulse train k times as fast and restarts it at every one
@@ -164,7 +164,7 @@
 //     crossfade weight once per 24-sample block and steps pitch the same
 //     way. SPEC's `sub-oscillator` write-up calls the equivalent block-rate
 //     zipper "a Braids bug, not character"; the same reasoning applies here.
-//   - MORPH (zone spread) and MACRO's sync have no Braids equivalent at all;
+//   - MORPH (zone spread) and TWIST's sync have no Braids equivalent at all;
 //     both are declared new axes, not reproductions, and are not verified
 //     against hardware. Both are exactly Braids at noon.
 //   - TIMBRE's range is rescaled to the note (2026-12-04). Braids shifts the
@@ -223,7 +223,7 @@ const float kBuzzZoneSelectMaxNote = 128.0f;
 // ceiling -- just under one semitone -- and HARMONICS' full travel.
 const float kBuzzStockDetuneSemitones = 32767.0f / 32768.0f;
 
-// MACRO's sync: the ratio rises from 1 at noon by up to this much at either
+// TWIST's sync: the ratio rises from 1 at noon by up to this much at either
 // end (k = 4: two octaves of pulses inside each cycle).
 const float kBuzzMaxSyncRatioOffset = 3.0f;
 
@@ -261,7 +261,7 @@ class BuzzEngine : public Engine {
   float osc0_decimator_;
   float osc1_decimator_;
 
-  // MACRO's sync, per oscillator: the ratio k and its level, interpolated
+  // TWIST's sync, per oscillator: the ratio k and its level, interpolated
   // across each block, and the PolyBLEP's pending next sub-sample.
   float sync_ratio0_;
   float sync_ratio1_;

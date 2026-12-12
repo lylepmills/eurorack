@@ -8,7 +8,7 @@
 // 9) and changes it one breakpoint at a time, keeping the wave: a new
 // breakpoint splits the longest segment where the string already runs, and
 // the one removed is the breakpoint whose loss changes the shape least. A
-// trigger rerolls the whole wave. MACRO draws the string: stepped at 0,
+// trigger rerolls the whole wave. TWIST draws the string: stepped at 0,
 // straight lines at noon, then a spline through every breakpoint, then broad
 // B-spline curves that the breakpoints only guide.
 //

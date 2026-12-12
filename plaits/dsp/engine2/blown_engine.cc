@@ -191,10 +191,10 @@ void BlownEngine::Render(
       parameters.note, parameters.harmonics);
 
   // The two macros Braids does not have, both stock at noon.
-  const float target_blow = ApplyMacro(
+  const float target_blow = ApplyTwist(
       kBlownBreathPressure, kBlownBlowMin, kBlownBlowMax, parameters.morph);
-  const float target_reed_offset = ApplyMacro(
-      kBlownReedOffset, kBlownReedMin, kBlownReedMax, parameters.macro);
+  const float target_reed_offset = ApplyTwist(
+      kBlownReedOffset, kBlownReedMin, kBlownReedMax, parameters.twist);
 
   ParameterInterpolator noise_modulation(
       &noise_depth_, target_noise_depth, size);

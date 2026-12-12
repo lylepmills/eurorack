@@ -61,7 +61,7 @@ char engine_ram[16 * 1024];
 
 // One (instrument, timbre, morph, macro) point, rendered from a fresh engine so
 // no state carries between points.
-Stat Measure(int instrument, float timbre, float morph, float macro, float note) {
+Stat Measure(int instrument, float timbre, float morph, float twist, float note) {
   BufferAllocator allocator(engine_ram, sizeof(engine_ram));
   ShakersEngine engine;
   engine.Init(&allocator);
@@ -77,7 +77,7 @@ Stat Measure(int instrument, float timbre, float morph, float macro, float note)
   p.harmonics = (float(instrument) + 0.5f) / float(kNumInstruments);
   p.timbre = timbre;
   p.morph = morph;
-  p.macro = macro;
+  p.twist = twist;
   // Unpatched: the drone case, which is what the selector is swept in.
   p.trigger = TRIGGER_UNPATCHED;
 
@@ -101,12 +101,12 @@ Stat Measure(int instrument, float timbre, float morph, float macro, float note)
 }  // namespace
 
 int main(int argc, char** argv) {
-  // The grid: TIMBRE is shake strength, MORPH is decay, MACRO is object count.
+  // The grid: TIMBRE is shake strength, MORPH is decay, TWIST is object count.
   // Deliberately excludes the extremes -- an instrument shaken at 0.0 is silent
   // for every preset, which would flatter the match without meaning anything.
   const float kTimbre[] = { 0.35f, 0.6f, 0.85f };
   const float kMorph[] = { 0.3f, 0.5f, 0.7f };
-  const float kMacro[] = { 0.35f, 0.5f, 0.65f };
+  const float kTwist[] = { 0.35f, 0.5f, 0.65f };
   const float kNotes[] = { 48.0f, 60.0f };
 
   const bool verbose = argc > 1 && strcmp(argv[1], "--verbose") == 0;
@@ -120,7 +120,7 @@ int main(int argc, char** argv) {
     float peak = 0.0f;
     for (float t : kTimbre) {
       for (float m : kMorph) {
-        for (float o : kMacro) {
+        for (float o : kTwist) {
           for (float n : kNotes) {
             Stat s = Measure(inst, t, m, o, n);
             // Mean of the per-point RMS, not RMS-of-everything: each knob

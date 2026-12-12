@@ -83,9 +83,9 @@ inline float NoteToFrequency(float midi_note) {
       powf(2.0f, midi_note / 12.0f);
 }
 
-inline float ApplyMacro(float stock, float minimum, float maximum, float macro) {
-  const float amount = macro * 2.0f;
-  return macro < 0.5f
+inline float ApplyTwist(float stock, float minimum, float maximum, float twist) {
+  const float amount = twist * 2.0f;
+  return twist < 0.5f
       ? minimum + (stock - minimum) * amount
       : stock + (maximum - stock) * (amount - 1.0f);
 }
@@ -130,7 +130,7 @@ struct PortFluted {
   }
 
   void Render(float note, float harmonics, float timbre, float morph,
-              float macro, float* out, int size) {
+              float twist, float* out, int size) {
     const float frequency = NoteToFrequency(note);
 
     // MORPH: the reflection corner in harmonics of the note, ReedPipe's idiom.
@@ -172,7 +172,7 @@ struct PortFluted {
     const float noise_depth = static_cast<float>(breath_intensity) *
         (1.0f / 4096.0f);
 
-    const float drive = ApplyMacro(1.0f, 0.5f, 2.0f, macro);
+    const float drive = ApplyTwist(1.0f, 0.5f, 2.0f, twist);
 
     for (int i = 0; i < size; ++i) {
       const float bore_value = ReadLine(bore, kPortBoreLength, bore_delay);
@@ -215,7 +215,7 @@ struct PortFluted {
 void Usage() {
   fprintf(stderr,
       "fluted_probe --model port|braids --note N --harmonics X --timbre X "
-      "--morph X --macro X --seconds N --out PATH\n");
+      "--morph X --twist X --seconds N --out PATH\n");
 }
 
 }  // namespace
@@ -224,7 +224,7 @@ int main(int argc, char** argv) {
   std::string model = "port";
   std::string out_path;
   float note = 60.0f, harmonics = 0.5f, timbre = 0.5f, morph = 0.25f;
-  float macro = 0.5f;
+  float twist = 0.5f;
   float seconds = 3.0f;
   int drive_mode = 0;
   float in_loop_dc_pole = 0.98f;
@@ -241,7 +241,7 @@ int main(int argc, char** argv) {
     else if (k == "--harmonics") harmonics = atof(v);
     else if (k == "--timbre") timbre = atof(v);
     else if (k == "--morph") morph = atof(v);
-    else if (k == "--macro") macro = atof(v);
+    else if (k == "--twist" || k == "--macro") twist = atof(v);
     else if (k == "--seconds") seconds = atof(v);
     else if (k == "--drive-mode") drive_mode = atoi(v);
     else if (k == "--loop-dc") in_loop_dc_pole = atof(v);
@@ -266,7 +266,7 @@ int main(int argc, char** argv) {
     const int kBlock = 24;
     for (int i = 0; i < total; i += kBlock) {
       const int n = (total - i) < kBlock ? (total - i) : kBlock;
-      engine.Render(note, harmonics, timbre, morph, macro, &buffer[i], n);
+      engine.Render(note, harmonics, timbre, morph, twist, &buffer[i], n);
     }
   } else if (model == "braids") {
     // Braids' own fixed-point FLUT at 96 kHz, decimated with the [0.25, 0.5,

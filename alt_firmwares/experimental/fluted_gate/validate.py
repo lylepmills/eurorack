@@ -72,7 +72,7 @@ def main():
         rb = analyse(render(model="braids", note=60, harmonics=c, timbre=0.5,
                             seconds=3.0), f0)
         rp = analyse(render(model="port", note=60, harmonics=c, timbre=0.5,
-                            morph=morph_equiv, macro=0.5, seconds=3.0,
+                            morph=morph_equiv, twist=0.5, seconds=3.0,
                             pitch_term=1.0), f0)
         print("   %-8.2f %10.3f %10.3f %12.4f %10.4f" % (
             c, rb["dom_ratio"], rp["dom_ratio"], rb["rms"], rp["rms"]))

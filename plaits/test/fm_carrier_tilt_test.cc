@@ -35,7 +35,7 @@ std::vector<float> Render(
   p.accent = velocity;
   p.timbre = timbre;
   p.morph = 0.5f;
-  p.macro = 0.5f;
+  p.twist = 0.5f;
   std::vector<float> pcm;
   for (int block = 0; block < 1000; ++block) {
     p.trigger = drone

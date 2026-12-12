@@ -20,7 +20,9 @@ endif
 
 # External paths appear only in quoted include directives/flags. Rack's make
 # rules split SOURCES on whitespace, so they receive local generated wrappers.
-FLAGS += -DTEST -D_USE_MATH_DEFINES $(PLAITS_LAB_FLAGS)
+# -Dmacro=twist: packages written against EngineParameters::macro (renamed
+# `twist`) still compile; see LEGACY_MACRO_ALIAS_DEFINE in plaits_lab.py.
+FLAGS += -DTEST -D_USE_MATH_DEFINES -Dmacro=twist $(PLAITS_LAB_FLAGS)
 SOURCES += $(PLAITS_LAB_PLUGIN_SOURCE) $(PLAITS_LAB_VOICE_SOURCE) $(PLAITS_LAB_SOURCES)
 DISTRIBUTABLES += res LICENSE
 
@@ -34,7 +36,7 @@ clean:
 	rm -rf build plugin.dylib plugin.so plugin.dll dist
 endif
 
-TEST_FLAGS := -std=c++11 -O2 -DTEST -D_USE_MATH_DEFINES -MMD -MP
+TEST_FLAGS := -std=c++11 -O2 -DTEST -D_USE_MATH_DEFINES -Dmacro=twist -MMD -MP
 VOICE_OBJECTS := $(addprefix build/tests/,$(addsuffix .o,$(PLAITS_LAB_TEST_SOURCES)))
 SMOKE_SOURCES := $(PLAITS_LAB_SOURCES) $(PLAITS_LAB_VOICE_SOURCE) $(PLAITS_LAB_SMOKE_SOURCE)
 SMOKE_OBJECTS := $(addprefix build/tests/,$(addsuffix .o,$(SMOKE_SOURCES)))
@@ -62,7 +64,7 @@ $(SMOKE_OBJECTS): build/tests/%.o: %
 
 # Optional test against the real Rack API; no Rack process or window is opened.
 test-rack:
-	$(CXX) -std=c++11 -O2 -DTEST -D_USE_MATH_DEFINES $(PLAITS_LAB_FLAGS) -I$(RACK_DIR)/include -I$(RACK_DIR)/dep/include tests/test_rack_state.cpp $(PLAITS_LAB_VOICE_SOURCE) $(PLAITS_LAB_SOURCES) -L$(RACK_DIR) -lRack -o build/test_rack_state
+	$(CXX) -std=c++11 -O2 -DTEST -D_USE_MATH_DEFINES -Dmacro=twist $(PLAITS_LAB_FLAGS) -I$(RACK_DIR)/include -I$(RACK_DIR)/dep/include tests/test_rack_state.cpp $(PLAITS_LAB_VOICE_SOURCE) $(PLAITS_LAB_SOURCES) -L$(RACK_DIR) -lRack -o build/test_rack_state
 	PATH="$(RACK_DIR):$$PATH" LD_LIBRARY_PATH="$(RACK_DIR):$$LD_LIBRARY_PATH" DYLD_LIBRARY_PATH="$(RACK_DIR):$$DYLD_LIBRARY_PATH" build/test_rack_state
 
 .PHONY: test test-rack clean

@@ -106,11 +106,11 @@ void SubOscillatorEngine::Render(
   // Braids' second AnalogOscillator tracks the first's pitch.
   const float sub_ratio = SemitonesToRatio(sub_octave);
 
-  // MACRO narrows the sub's pulse over its whole travel, Braids' square at 0
+  // TWIST narrows the sub's pulse over its whole travel, Braids' square at 0
   // to the narrow pulse at 1 (2026-12, from the Palette engine-screen sound
   // review; the square used to hold the whole upper half).
   const float target_pw_sub = kSubOscillatorSubPwStock +
-      (kSubOscillatorSubPwMin - kSubOscillatorSubPwStock) * parameters.macro;
+      (kSubOscillatorSubPwMin - kSubOscillatorSubPwStock) * parameters.twist;
 
   // HARMONICS is the port's own axis: 0 is RenderSquare, 1 is
   // RenderVariableSaw, and in between the two crossfade off the shared phase.
@@ -216,7 +216,7 @@ void SubOscillatorEngine::Render(
     previous_pw_saw_ = pw_saw;
 
     // The sub: a plain square at its own frequency, Braids' `set_parameter(0)`
-    // widened into MACRO's range.
+    // widened into TWIST's range.
 #if PLAITS_BUILD_EXTENDED_TZFM
     if (parameters.frequency_offset) {
       TzfmEdge(phase_sub_, phase_sub_ + f_sub, previous_pw_sub_, pw_sub, 1.0f, 0.0f, &this_sub, &next_sub);

@@ -16,7 +16,7 @@
 // unfiltered full-bandwidth feedback with no one-pole on the path; NO
 // oversampling, where two-op-fm runs 4x; a LINEAR index law where two-op-fm
 // squares it; WTFM's chaotic frequency feedback, which two-op-fm cannot
-// reach at all; the modulator on AUX; and MACRO as feedback depth.
+// reach at all; the modulator on AUX; and TWIST as feedback depth.
 //
 // DECLARED, because it is the point rather than an oversight: this engine
 // ALIASES MORE THAN two-op-fm. Emilie's own milder engine runs 4x

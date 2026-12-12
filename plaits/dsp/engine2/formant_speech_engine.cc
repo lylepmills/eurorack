@@ -153,12 +153,12 @@ void FormantSpeechEngine::Render(
   } else {
     // Preserve Speech's useful fourth axis: excitation below noon, the stock
     // voice at noon, then progressively sharper formants above it.
-    const float voice_amount = parameters.macro * 2.0f;
-    const float spectral_sharpening = (parameters.macro - 0.5f) * 5.0f;
+    const float voice_amount = parameters.twist * 2.0f;
+    const float spectral_sharpening = (parameters.twist - 0.5f) * 5.0f;
     for (size_t i = 0; i < size; ++i) {
       const float voice = out[i];
       ONE_POLE(post_filter_, voice, 0.12f);
-      if (parameters.macro < 0.5f) {
+      if (parameters.twist < 0.5f) {
         out[i] = aux[i] + (out[i] - aux[i]) * voice_amount;
       } else {
         out[i] = voice + (voice - post_filter_) * spectral_sharpening;

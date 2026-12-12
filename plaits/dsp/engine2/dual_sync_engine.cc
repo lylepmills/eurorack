@@ -150,10 +150,10 @@ void DualSyncEngine::Render(
   const float target_balance = parameters.harmonics;
   const float target_shape = parameters.morph;
 
-  // Braids restarts the slave at phase zero; MACRO moves that restart point
+  // Braids restarts the slave at phase zero; TWIST moves that restart point
   // half a cycle either way, and noon returns 0.0 exactly.
-  const float target_reset_phase = ApplyMacro(
-      0.0f, -kDualSyncMaxResetPhase, kDualSyncMaxResetPhase, parameters.macro);
+  const float target_reset_phase = ApplyTwist(
+      0.0f, -kDualSyncMaxResetPhase, kDualSyncMaxResetPhase, parameters.twist);
 
   ParameterInterpolator master_fm(&master_frequency_, master_frequency, size);
   ParameterInterpolator slave_fm(&slave_frequency_, slave_frequency, size);
@@ -284,7 +284,7 @@ void DualSyncEngine::Render(
         }
         // Braids sets high_ = false because it always restarts at zero, which
         // is below pw. With the restart point movable the flag has to follow
-        // where it actually lands; at MACRO noon this is false, as there.
+        // where it actually lands; at TWIST noon this is false, as there.
         slave_high_ = slave_phase_ >= kDualSyncPulseWidth;
       }
       slave_next += NaiveShape(slave_phase_, square_amount, saw_amount);

@@ -11,13 +11,13 @@
 //
 // Two controls Braids does not have:
 //   MORPH bends the sawtooth segment, concave through straight to convex.
-//   MACRO tilts the notch plateau. Its reach is the plateau's own drop plus
+//   TWIST tilts the notch plateau. Its reach is the plateau's own drop plus
 //   twice the pulse width (see TiltGap), so it stays audible on a shallow
 //   notch: partway up the value step at the notch edge CANCELS, leaving a pure
 //   slope discontinuity, and past that it reverses into a spike; toward -1 it
 //   deepens several-fold.
 //
-// Because MACRO can cancel the value step, a value-BLEP alone would leave the
+// Because TWIST can cancel the value step, a value-BLEP alone would leave the
 // engine aliasing worst exactly where the new control is most interesting, so
 // the slope discontinuities carry integrated BLEP as well.
 //
@@ -46,7 +46,7 @@
 //     registered gain, which clips under a positive gain and breaks the
 //     matched-gain L/R pair. Mirroring keeps it inside OUT's own bounds.
 //   - Braids' analog oscillator has no bend or tilt, so only the MORPH and
-//     MACRO detents reproduce it.
+//     TWIST detents reproduce it.
 
 #ifndef PLAITS_DSP_ENGINE2_CSAW_ENGINE_H_
 #define PLAITS_DSP_ENGINE2_CSAW_ENGINE_H_

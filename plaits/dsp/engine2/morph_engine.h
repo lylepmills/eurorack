@@ -53,7 +53,7 @@
 //   MORPH      Tone    offsets the cutoff +/-60 semitones from where Fuzz put
 //                      it, which is the one thing the module cannot do: it is
 //                      the coupling at :99 taken apart. Zero at noon.
-//   MACRO      Sub     a square one octave down, mixed into the oscillator
+//   TWIST      Sub     a square one octave down, mixed into the oscillator
 //                      before the filter and fuzz: none at 0 (Braids), strong
 //                      at the top. It replaced a drive into the shaper that
 //                      was barely audible (see kMorphSubLevel).
@@ -249,14 +249,14 @@ const float kMorphFuzzRollOff = 2048.0f / 65535.0f;
 // fundamental, and anything narrower cannot get back out to a bright fuzz.
 const float kMorphMaxToneOffset = 60.0f;
 
-// MACRO is Sub (2026-12, from the Palette engine-screen sound review; it was a
+// TWIST is Sub (2026-12, from the Palette engine-screen sound review; it was a
 // drive into the shaper, x0.125 to x8 around Braids' welded 1.0, and barely
 // audible: the shaper is already a hard clip at unity, and the drive only
 // reached the sound as far as Fuzz let the shaper through). A square one
 // octave down joins the morph oscillator BEFORE the filter and fuzz, so it is
-// heard at any Fuzz: none at MACRO 0 (Braids), kMorphSubLevel of the
+// heard at any Fuzz: none at TWIST 0 (Braids), kMorphSubLevel of the
 // oscillator's +-1 at the top, with the sum scaled by 1 / (1 + kMorphSubTrim *
-// MACRO) to hold the level. The sub flips on the oscillator's own wrap, so its
+// TWIST) to hold the level. The sub flips on the oscillator's own wrap, so its
 // edges share the wrap's BLEP and it stays phase-locked an octave down.
 const float kMorphSubLevel = 0.8f;
 const float kMorphSubTrim = 0.4f;

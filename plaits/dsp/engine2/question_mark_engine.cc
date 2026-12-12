@@ -294,17 +294,17 @@ void QuestionMarkEngine::Render(
       kQuestionMarkNoiseFloorBase + (color >> 3);
 
   // MORPH splits the bed's level from COLOR. Exactly the module at 0.5:
-  // ApplyMacro returns its stock argument at the midpoint, so bed_gain is
+  // ApplyTwist returns its stock argument at the midpoint, so bed_gain is
   // 32768 (unity in Q15). The distortion depth is the module's own: `color`.
   const int32_t bed_gain = static_cast<int32_t>(
-      ApplyMacro(1.0f, 0.0f, kQuestionMarkMaxBed, parameters.morph) * 32768.0f);
+      ApplyTwist(1.0f, 0.0f, kQuestionMarkMaxBed, parameters.morph) * 32768.0f);
   const int32_t grit = color;
 
-  // MACRO's Chirp: each key-down glides into its note from above (right of
+  // TWIST's Chirp: each key-down glides into its note from above (right of
   // noon) or below (left), up to kQuestionMarkMaxChirp semitones, squared so
   // the first half-turn stays subtle. At noon the depth is exactly zero and
   // the increment is never touched, so noon is the module bit for bit.
-  const float chirp_amount = 2.0f * parameters.macro - 1.0f;
+  const float chirp_amount = 2.0f * parameters.twist - 1.0f;
   const float chirp_abs = chirp_amount < 0.0f ? -chirp_amount : chirp_amount;
   const float chirp_depth = kQuestionMarkMaxChirp * chirp_amount * chirp_abs;
   // First order in 1 / (time * rate), which stays above 576 here: within

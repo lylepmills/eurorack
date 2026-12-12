@@ -124,7 +124,7 @@ template<class T> std::vector<float> Render(const char* id, int bank,
   engine->Reset();
   EngineParameters p = {};
   p.note = pitch; p.harmonics = control; p.timbre = 1.f - control;
-  p.morph = control; p.macro = control; p.accent = .8f; p.stereo = stereo;
+  p.morph = control; p.twist = control; p.accent = .8f; p.stereo = stereo;
   const float base = NoteToFrequency(p.note);
   std::vector<float> result;
   for (int block = 0; block < 1024; ++block) {

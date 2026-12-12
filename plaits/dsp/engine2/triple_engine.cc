@@ -99,15 +99,15 @@ void TripleEngine::Render(
       ? 0.0f
       : (parameters.morph - kTripleSineRegion) / (1.0f - kTripleSineRegion);
 
-  // MACRO narrows pulse width and slope asymmetry above noon, as before.
+  // TWIST narrows pulse width and slope asymmetry above noon, as before.
   // Below noon, where every voice used to sit on Braids' symmetric waveform
   // (so half the knob did nothing), the three voices fan out instead: voice 1
   // keeps the symmetric width and voices 2 and 3 narrow toward 30% and 10% at
   // the bottom, so each detuned voice gets its own colour. Noon is Braids.
-  const float shape = ApplyMacro(0.5f, 0.5f, 0.95f, parameters.macro);
+  const float shape = ApplyTwist(0.5f, 0.5f, 0.95f, parameters.twist);
   const float pw = 1.0f - shape;
-  const float fan = parameters.macro < 0.5f
-      ? (0.5f - parameters.macro) * 2.0f : 0.0f;
+  const float fan = parameters.twist < 0.5f
+      ? (0.5f - parameters.twist) * 2.0f : 0.0f;
   const float pw_voice[kTripleNumVoices] = {
       pw, pw - 0.2f * fan, pw - 0.4f * fan };
 
@@ -118,7 +118,7 @@ void TripleEngine::Render(
     aux[i] = 0.0f;
   }
 
-  // A pulse of duty d sits at 2d - 1, so the narrow end of MACRO carries real
+  // A pulse of duty d sits at 2d - 1, so the narrow end of TWIST carries real
   // DC. It is subtracted here, in closed form, rather than filtered off the
   // mix: VariableShapeOscillator's naive sample averages
   // 0.5 * (1 - square_amount) + (1 - pw) * square_amount over a cycle, and its
@@ -181,7 +181,7 @@ void TripleEngine::Render(
         } else if (sine_phase_[v] < 0.0f) {
           sine_phase_[v] += 1.0f;
         }
-        // MACRO is deliberately INERT here: the phase skew that would shape a
+        // TWIST is deliberately INERT here: the phase skew that would shape a
         // sine is only C-zero, falls at -12 dB/oct past ~10*f0 with no BLEP,
         // and would run on all three voices at once. Cheapest honest answer,
         // and symmetric with the saw region already being inert.

@@ -99,7 +99,7 @@ void VirtualAnalogCrossfadeEngine::Render(
   const float xmod_amount = max(parameters.timbre - 0.5f, 0.0f) * 2.0f;
   const float squashed_xmod_amount = xmod_amount * (2.0f - xmod_amount);
 
-  // MACRO 0.5 is exactly Emilie's original interval spread.
+  // TWIST 0.5 is exactly Emilie's original interval spread.
   // Scaling the signed detuning preserves the centre/unison point and every
   // contour in the lookup, but a x0..x2 span means any setting off the exact
   // midpoint multiplies a chosen interval by something other than one: a fifth
@@ -115,7 +115,7 @@ void VirtualAnalogCrossfadeEngine::Render(
   // width at 1. QUANTIZED keeps both endpoints and steps the scale by a
   // quarter, which puts x1 exactly at noon with a +/-6.25% capture.
   const float spread_scale = TwistIntervalScale(
-      twist_tuning_, parameters.macro, 0.125f, 0.25f);
+      twist_tuning_, parameters.twist, 0.125f, 0.25f);
   const float auxiliary_detune =
       ComputeDetuning(parameters.harmonics) * spread_scale;
   const float primary_f = NoteToFrequency(parameters.note);

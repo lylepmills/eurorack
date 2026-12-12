@@ -320,7 +320,7 @@ void ScannedEngine::Render(
   const float base_frequency = min(0.24f, NoteToFrequency(parameters.note));
   // Twice the step rate of a 32-mass string with the same springs keeps the
   // low modes of this 64-mass one at the same pitches.
-  const float physics_rate = 40.0f * SemitonesToRatio(parameters.macro * 72.0f) / \
+  const float physics_rate = 40.0f * SemitonesToRatio(parameters.twist * 72.0f) / \
       kCorrectedSampleRate;
   // MORPH's left half sets how long the string rings, from nearly forever to
   // a short thud; its right half holds that short damping and adds the

@@ -60,7 +60,7 @@ void BassDrumEngine::Render(
     bool* already_enveloped) {
   const float f0 = NoteToFrequency(parameters.note);
   
-  const float punch = ApplyMacro(1.0f, 0.25f, 1.75f, parameters.macro);
+  const float punch = ApplyTwist(1.0f, 0.25f, 1.75f, parameters.twist);
   const float attack_fm_amount = min(parameters.harmonics * 4.0f, 1.0f) * punch;
   const float self_fm_amount = max(min(parameters.harmonics * 4.0f - 1.0f, 1.0f), 0.0f);
   const float drive = max(parameters.harmonics * 2.0f - 1.0f, 0.0f) * \

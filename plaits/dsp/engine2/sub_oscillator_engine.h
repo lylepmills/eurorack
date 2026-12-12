@@ -19,8 +19,8 @@
 // two octaves down, the CENTRE gives no sub at all, and fully clockwise gives
 // a half-and-half mix one octave down. The sub is at its loudest at BOTH ends.
 //
-// MACRO is new: Braids welds the sub to a plain square, and this narrows its
-// pulse. MACRO at 0 is Braids; turning it up narrows the sub over the whole
+// TWIST is new: Braids welds the sub to a plain square, and this narrows its
+// pulse. TWIST at 0 is Braids; turning it up narrows the sub over the whole
 // travel toward 12% pulse width, which Braids cannot do. (Until 2026-12 the
 // square sat at the detent and held the whole upper half.)
 //
@@ -165,8 +165,8 @@
 //    MIDI 60. It is common-mode here -- RenderSub sets both oscillators'
 //    shapes on the same first Render -- so main and sub stay in relative lock.
 //  - HARMONICS itself is the port's own axis: Braids switches models with a
-//    discrete menu, so only HARMONICS 0.0 and 1.0 are A/B-able. MACRO likewise
-//    has no Braids equivalent; MACRO at 0 is Braids.
+//    discrete menu, so only HARMONICS 0.0 and 1.0 are A/B-able. TWIST likewise
+//    has no Braids equivalent; TWIST at 0 is Braids.
 //  - AUX did not exist in Braids' SUB models (mono algorithm); it is
 //    manufactured as the bare sub.
 //
@@ -235,14 +235,14 @@
 //     two-octave sub rather than below it, so low subs used to lose level and
 //     phase; below about note 33 they now keep both (note 24, MORPH fully
 //     down, went from -1.11 dB AC RMS against Braids to -0.01 dB).
-//     AUX gets the same correction and gets it LARGEST AT MACRO'S STOCK
-//     PLATEAU, not with MACRO turned down. A DC blocker is a linear filter:
+//     AUX gets the same correction and gets it LARGEST AT TWIST'S STOCK
+//     PLATEAU, not with TWIST turned down. A DC blocker is a linear filter:
 //     what it took was the fundamental, and a 50% square puts more of its AC
 //     energy there than a 12% one does, so narrowing the sub SHRINKS the
 //     correction rather than growing it. Measured (AUX AC RMS, new vs old,
 //     MORPH fully down, TIMBRE 0.5):
 //
-//                     MACRO 0.0   MACRO 0.25   MACRO >= 0.5
+//                     TWIST 0.0   TWIST 0.25   TWIST >= 0.5
 //        note 21        +1.24        +2.38        +2.72
 //        note 24        +0.96        +1.85        +2.18
 //        note 28        +0.68        +1.32        +1.51
@@ -316,7 +316,7 @@ const float kSubOscillatorParameterScale = 1.0f / 65536.0f;
 // so the sub never quite reaches an equal blend.
 const float kSubOscillatorColourCentre = 16384.0f;
 
-// MACRO's range for the sub's own pulse width. The maximum equals the stock
+// TWIST's range for the sub's own pulse width. The maximum equals the stock
 // value, so the detent and everything above it are Braids exactly.
 const float kSubOscillatorSubPwStock = 0.5f;
 const float kSubOscillatorSubPwMin = 0.12f;

@@ -20,8 +20,8 @@
 // downsampler removes. In stereo OUT/AUX become L/R and the right channel
 // runs a second hold clock 2.93% fast.
 //
-// NOTE ON THE NEW MACROS: MACRO's Braids-reproducing position is the usual
-// detent, 0.5 -- ApplyMacro returns the stock value exactly there and
+// NOTE ON THE NEW MACROS: TWIST's Braids-reproducing position is the usual
+// detent, 0.5 -- ApplyTwist returns the stock value exactly there and
 // static_cast<int>(x * 0.5f) == x >> 1 for every x in 0..127. MORPH's is 0.0,
 // NOT 0.5: Braids' hold clock is always free-running, and the crossfade below
 // collapses to it only at morph == 0. tests/ab.json holds them there.
