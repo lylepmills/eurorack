@@ -23,6 +23,19 @@ using namespace stmlib;
 
 namespace {
 
+// tanh(y) as the [7/6] Pade approximant (Lambert's continued fraction cut at
+// 13), not tanhf, which would link newlib's tanhf and expm1f (800 B). Over the
+// warp's domain, y in [-2, 1.984], it is within 2.5e-7 of tanh: under 0.01 LSB
+// of the table WarpResonance reproduces. SoftLimit, the "Pade form" below, is
+// the [3/2].
+inline float PadeTanh(float y) {
+  const float t = y * y;
+  return y * (1.0f + t * (5.0f / 39.0f + t * (2.0f / 715.0f +
+      t * (1.0f / 135135.0f)))) /
+      (1.0f + t * (6.0f / 13.0f + t * (10.0f / 429.0f +
+      t * (4.0f / 19305.0f))));
+}
+
 // Braids warps the resonance knob through ws_moderate_overdrive
 // (digital_oscillator.cc:261-263). That table is NOT tanh(2x)/tanh(2): its
 // generator (braids/resources/waveshapers.py:26-40,62) samples tanh(2x) at
@@ -37,11 +50,11 @@ namespace {
 // Reproducing the generator instead of the Pade form: verified against the
 // real ws_moderate_overdrive through Braids' own Interpolate88, worst case
 // 4.05 LSB of 32768 over all 32,768 knob positions -- against 199 LSB for
-// the normalised SoftLimit this replaces. tanhf runs once per block, not per
+// the normalised SoftLimit this replaces. It runs once per block, not per
 // sample.
 inline float WarpResonance(float x) {
   CONSTRAIN(x, -1.0f, kSawCombWarpTop);
-  return kSawCombWarpScale * (tanhf(2.0f * x) - kSawCombWarpMean);
+  return kSawCombWarpScale * (PadeTanh(2.0f * x) - kSawCombWarpMean);
 }
 
 inline float ReadLine(const int16_t* line, uint32_t write_pointer,

@@ -143,7 +143,7 @@ void CymbalEngine::Render(
   // The SVF runs 2x oversampled (below) at Braids' OWN 96 kHz operating
   // rate, so the coefficient is computed directly against that rate with
   // Braids' own 1/8 cap and reads Braids' own literal 12 kHz ceiling --
-  // see cymbal_engine.h RATE. `sinf` is called directly, matching
+  // see cymbal_engine.h RATE. SinPi stands in for sinf, as in
   // kick_engine.cc.
   const float note_index = parameters.timbre * kCymbalToneIndexRange;
   float cutoff_hz = 440.0f * SemitonesToRatio(note_index - 69.0f);
@@ -152,7 +152,7 @@ void CymbalEngine::Render(
     cutoff_hz = cutoff_cap_hz;
   }
   const float f_norm = cutoff_hz / kCymbalOversampledRate;
-  const float f = 2.0f * sinf(float(M_PI) * f_norm);
+  const float f = 2.0f * SinPi(f_norm);
 
   // TWIST: Resonance, scaling both hardwired damp constants together
   // (cymbal_engine.h TABLES/THE FOURTH MACRO).

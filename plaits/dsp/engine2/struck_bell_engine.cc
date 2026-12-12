@@ -126,13 +126,13 @@ void StruckBellEngine::Render(
   // rate rather than per sample -- see PARAMETER MAPPING and RATE in the
   // header for the derivation. `unpatched` suppresses decay the same way
   // Braids' own drone threshold does (TRIGGER_UNPATCHED sustain, above).
-  const float timbre16 = floorf(parameters.timbre * 32767.0f);
+  const float timbre16 = Floor(parameters.timbre * 32767.0f);
   if (!unpatched && timbre16 < kBellDroneThreshold) {
     // digital_oscillator.cc:898-899, reproduced with Braids' exact integer
     // truncation (both operands are always >= 0, so floor(x / 2^n) is
     // bit-identical to the arithmetic right shift Braids performs).
-    const float balance_raw = floorf((32767.0f - timbre16) / 256.0f);
-    const float balance = floorf((balance_raw * balance_raw) / 128.0f);
+    const float balance_raw = Floor((32767.0f - timbre16) / 256.0f);
+    const float balance = Floor((balance_raw * balance_raw) / 128.0f);
 
     // TWIST's Decay spread -- see THE FOURTH MACRO in the header.
     const float spread_power = ApplyTwist(
@@ -149,7 +149,7 @@ void StruckBellEngine::Render(
       const float decay_short = kBellPartialDecayShort[i];
       // digital_oscillator.cc:900.
       const float decay16 = decay_long -
-          floorf(((decay_long - decay_short) * balance) / 128.0f);
+          Floor(((decay_long - decay_short) * balance) / 128.0f);
       block_decay[i] = static_cast<int32_t>(decay16);
       min_deficit = min(min_deficit, 65536 - block_decay[i]);
     }
@@ -200,8 +200,8 @@ void StruckBellEngine::Render(
   // COLOR: the odd/even detune, recomputed for all eleven partials every
   // call (a declared deviation from Braids' 3-per-call stagger -- see
   // PARAMETER MAPPING in the header) using Braids' own integer truncation.
-  const float color16 = floorf(parameters.harmonics * 32767.0f);
-  const float detune_units = floorf(color16 / 128.0f);
+  const float color16 = Floor(parameters.harmonics * 32767.0f);
+  const float detune_units = Floor(color16 / 128.0f);
   const float detune_semitones = detune_units / 128.0f;
 
   float increment_sin[kNumBellPartials];

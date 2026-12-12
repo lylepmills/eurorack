@@ -290,7 +290,7 @@
 //   - NOT a deviation, called out because it looks like one: the TIMBRE
 //     decay-balance and COLOR detune arithmetic, and the per-block
 //     amplitude update, all keep Braids' exact integer truncation (`>>8`,
-//     `>>7` reproduced as `floorf(x / 256.0f)` / `floorf(x / 128.0f)` on
+//     `>>7` reproduced as `Floor(x / 256.0f)` / `Floor(x / 128.0f)` on
 //     non-negative operands, and the amplitude state kept as the int32 it
 //     is in Braids). All three are once-per-BLOCK, so reproducing them
 //     costs nothing; the amplitude one is not optional at all (see

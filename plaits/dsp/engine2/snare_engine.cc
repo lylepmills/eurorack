@@ -41,7 +41,7 @@ inline float SvfFrequencyCoefficient(float note_semitones) {
   if (f_norm > kSnareSvfMaxNormalizedFrequency) {
     f_norm = kSnareSvfMaxNormalizedFrequency;
   }
-  return 2.0f * sinf(float(M_PI) * f_norm);
+  return 2.0f * SinPi(f_norm);
 }
 
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM
@@ -51,7 +51,7 @@ inline float SvfFrequencyCoefficientFromPlaitsFrequency(float frequency) {
   if (f_norm > kSnareSvfMaxNormalizedFrequency) {
     f_norm = kSnareSvfMaxNormalizedFrequency;
   }
-  return 2.0f * sinf(float(M_PI) * f_norm);
+  return 2.0f * SinPi(f_norm);
 }
 #endif
 
@@ -233,7 +233,7 @@ void SnareEngine::Render(
     // HARMONICS is Decay alone: its whole travel is COLOR's old top half
     // (:2401), the decay stretch; COLOR's bottom half, the snap level, is
     // MORPH's (below). See THE FOURTH MACRO in the header.
-    const float color_q15 = kSnareColorDecayThreshold + floorf(
+    const float color_q15 = kSnareColorDecayThreshold + FloorNonNegative(
         parameters.harmonics * (32767.0f - kSnareColorDecayThreshold));
     decay += color_q15 - kSnareColorDecayThreshold;   // :2401
     if (decay > kSnareDecayMax) {
@@ -241,8 +241,8 @@ void SnareEngine::Render(
     }
 
     // `decay >> 5` and `decay >> 14` are Braids' own integer right shifts,
-    // i.e. FLOOR (decay is always > 0 in this engine's domain -- floorf
-    // matches C++'s truncation for positive values). This is NOT a
+    // i.e. FLOOR (decay is always > 0 in this engine's domain, so
+    // FloorNonNegative's truncation is that floor). This is NOT a
     // sub-LSB rounding detail to smooth over: pulse_[3]'s decay coefficient
     // (below) sits within a few parts in 4096 of 1.0 (near-unity, i.e. a
     // very slowly decaying one-pole), so a fraction of one unit of
@@ -255,12 +255,12 @@ void SnareEngine::Render(
     // quantised one" trap, same class as particle-burst's resonator pole).
     tone0_resonance_domain = SvfResonanceDomain(
         kSnareTone0ResonanceBase +
-        floorf(decay * kSnareResonanceDecayScale));   // :2405
+        FloorNonNegative(decay * kSnareResonanceDecayScale));   // :2405
     tone1_resonance_domain = SvfResonanceDomain(
         kSnareTone1ResonanceBase +
-        floorf(decay * kSnareResonanceDecayScale));   // :2406
+        FloorNonNegative(decay * kSnareResonanceDecayScale));   // :2406
     pulse3_decay = (kSnarePulse3DecayBase +
-        floorf(decay * kSnarePulse3DecayScale)) *
+        FloorNonNegative(decay * kSnarePulse3DecayScale)) *
         kSnarePulse3DecayNormalize;   // :2407
 
     pulse0.Trigger(kSnarePulse0DelayTicks, kSnarePulse0Level);   // :2409
@@ -305,9 +305,10 @@ void SnareEngine::Render(
 
   // TWIST: Spread (header THE FOURTH MACRO). Read block-rate, not
   // ParameterInterpolator-smoothed per sample: SvfFrequencyCoefficient's
-  // sinf is by far the most expensive thing in this engine's inner loop
-  // (measured with qemu/estimate.py --sweep -- three per-sample sinf calls
-  // put the whole engine at the edge of the module's CPU budget), and
+  // sine, while it was libm sinf, was by far the most expensive thing in
+  // this engine's inner loop (measured with qemu/estimate.py --sweep -- three
+  // per-sample sinf calls put the whole engine at the edge of the module's
+  // CPU budget; SinPi is a fraction of that), and
   // Braids itself already retunes svf_[0]/svf_[1] only once per
   // RenderSnare() call, i.e. at the SAME block rate this now matches
   // (digital_oscillator.cc:2420-2422 sit outside the per-sample while

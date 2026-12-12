@@ -132,7 +132,7 @@ void RawFmEngine::Render(
     // is a 128-step staircase of 1/256 each, biased downward by up to one
     // step. In float terms previous_sample_ * 32768 >> 9 == floor of
     // previous_sample_ * 64, and int16 tops out at +63 steps.
-    float feedback_steps = floorf(previous_sample_ * kRawFmWtfmFeedbackSteps);
+    float feedback_steps = Floor(previous_sample_ * kRawFmWtfmFeedbackSteps);
     CONSTRAIN(feedback_steps, -kRawFmWtfmFeedbackSteps,
         kRawFmWtfmFeedbackSteps - 1.0f);
     float increment = (modulator_frequency + root_offset * modulator_ratio) *

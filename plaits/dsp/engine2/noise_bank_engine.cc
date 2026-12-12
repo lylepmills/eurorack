@@ -190,7 +190,7 @@ inline float SvfCutoffAt(int note) {
   if (f > kNoiseBankMaxCutoff) {
     f = kNoiseBankMaxCutoff;
   }
-  return 2.0f * sinf(3.14159265358979f * f);
+  return 2.0f * SinPi(f);
 }
 
 // lut_svf_damp: 2 * (1 - resonance ** 0.25), with resonance = index / 260.

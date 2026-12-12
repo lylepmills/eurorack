@@ -192,7 +192,7 @@ void KickEngine::Render(
     if (f_norm > kKickSvfMaxNormalizedFrequency) {
       f_norm = kKickSvfMaxNormalizedFrequency;
     }
-    const float f = 2.0f * sinf(float(M_PI) * f_norm);
+    const float f = 2.0f * SinPi(f_norm);
 
     const float resonance_domain = resonance_modulation.Next();
     const float damp_from_resonance =

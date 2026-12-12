@@ -74,6 +74,32 @@ static const float kCorrectedPitchOffset = 0.046105f;
 const size_t kMaxBlockSize = 24;
 const size_t kBlockSize = 12;
 
+// Inline stand-ins for libm calls. The module links newlib's own code for
+// each one it calls: floorf is 160 B, and sinf brings a 3.9 KB range reducer.
+
+// floorf(x), exact for |x| < 2^31 (it returns +0 where floorf returns -0).
+inline float Floor(float x) {
+  const float truncated = static_cast<float>(static_cast<int32_t>(x));
+  return truncated > x ? truncated - 1.0f : truncated;
+}
+
+// Floor(x) for 0 <= x < 2^31, where truncation already is the floor: two
+// VCVTs, without Floor's compare. In loops the compiler unrolls, that
+// difference is a few hundred bytes per engine.
+inline float FloorNonNegative(float x) {
+  return static_cast<float>(static_cast<int32_t>(x));
+}
+
+// sin(pi * f) for f in [0, 1/8], the range of Braids' lut_svf_cutoff
+// coefficient 2 * sin(pi * f). The Taylor series to x^7 leaves a remainder
+// under 2e-9 there, so this stays within 1 ulp of sinf.
+inline float SinPi(float f) {
+  const float x = 3.14159265358979f * f;
+  const float x2 = x * x;
+  return x * (1.0f + x2 * (-1.0f / 6.0f + x2 * (1.0f / 120.0f +
+      x2 * (-1.0f / 5040.0f))));
+}
+
 }  // namespace plaits
 
 #endif  // PLAITS_DSP_DSP_H_

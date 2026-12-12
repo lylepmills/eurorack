@@ -135,11 +135,11 @@
 //
 // Everything ELSE Braids reads from parameter_[0]/parameter_[1] in this
 // function (the TIMBRE decay balance, COLOR's harmonics/noise-mode gains) is
-// likewise kept at Braids' exact integer truncation, `floorf(x / 2^n)` on
-// non-negative operands standing in for the arithmetic right shift -- the
-// same choice struck-bell's header explains and for the same reason: these
-// are computed once per BLOCK, so truncating costs nothing and evaluating
-// the closed form in float would only add drift no one asked for.
+// likewise kept at Braids' exact integer truncation, `FloorNonNegative(x /
+// 2^n)` on non-negative operands standing in for the arithmetic right shift
+// -- the same choice struck-bell's header explains and for the same reason:
+// these are computed once per BLOCK, so truncating costs nothing and
+// evaluating the closed form in float would only add drift no one asked for.
 //
 // THE AMPLITUDE STATE ITSELF IS ALSO INTEGER-TRUNCATED, and this one is not
 // a fraction-of-an-LSB nicety -- it changes when a partial goes silent.
@@ -161,8 +161,9 @@
 // 480 ms -- exactly the shape of "my copy keeps something audible that
 // Braids has already zeroed", not a level or rate error. The fix keeps
 // `amplitude_` in Braids' raw (un-normalised) integer scale and truncates it
-// every block, `floorf(amplitude_[i] * multiplier)`, dividing by 65536.0f
-// only at the point of use in the per-sample partial read; see Render().
+// every block, `FloorNonNegative(amplitude_[i] * multiplier)`, dividing by
+// 65536.0f only at the point of use in the per-sample partial read; see
+// Render().
 // That fix brought every case inside 1 dB; the rest of the gap belonged to a
 // SECOND truncated state, in the noise filter -- see the next note, which
 // closed it to 0.04 dB.

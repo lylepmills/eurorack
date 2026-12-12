@@ -170,14 +170,16 @@ void StruckDrumEngine::Render(
     // header.
     float timbre_clamped = parameters.timbre;
     CONSTRAIN(timbre_clamped, 0.0f, 1.0f);
-    const float timbre16 = floorf(timbre_clamped * 32767.0f);
+    const float timbre16 = FloorNonNegative(timbre_clamped * 32767.0f);
     if (timbre16 < kStruckDrumDroneThreshold) {
       // digital_oscillator.cc:1008-1009, reproduced with Braids' exact
       // integer truncation (both operands are always >= 0, so
       // floor(x / 2^n) is bit-identical to the arithmetic right shift
       // Braids performs).
-      const float balance_raw = floorf((32767.0f - timbre16) / 256.0f);
-      const float balance = floorf((balance_raw * balance_raw) / 128.0f);
+      const float balance_raw =
+          FloorNonNegative((32767.0f - timbre16) / 256.0f);
+      const float balance =
+          FloorNonNegative((balance_raw * balance_raw) / 128.0f);
 
       // TWIST's Decay spread -- see THE FOURTH MACRO in the header: a power
       // on each partial's decay deficit, as struck_bell_engine.cc does.
@@ -192,7 +194,8 @@ void StruckDrumEngine::Render(
         const float decay_short = kDrumPartialDecayShort[i];
         // digital_oscillator.cc:1010.
         const float decay16 = decay_long -
-            floorf(((decay_long - decay_short) * balance) / 128.0f);
+            FloorNonNegative(((decay_long - decay_short) * balance) /
+                             128.0f);
         block_decay[i] = decay16 / 65536.0f;
         min_deficit = min(min_deficit, 1.0f - block_decay[i]);
       }
@@ -232,7 +235,8 @@ void StruckDrumEngine::Render(
           // under the true integer (e.g. 270.99997 instead of 271.0) and
           // flooring one unit low; it is three orders of magnitude below
           // the 1.0-unit boundary this floor actually needs to resolve.
-          amplitude_[i] = floorf(amplitude_[i] * adjusted + 5e-4f);
+          amplitude_[i] =
+              FloorNonNegative(amplitude_[i] * adjusted + 5e-4f);
         }
       }
     }
@@ -243,7 +247,7 @@ void StruckDrumEngine::Render(
   // PARAMETER MAPPING and MIX WEIGHTS in the header.
   float harmonics_clamped = parameters.harmonics;
   CONSTRAIN(harmonics_clamped, 0.0f, 1.0f);
-  const float color16 = floorf(harmonics_clamped * 32767.0f);
+  const float color16 = FloorNonNegative(harmonics_clamped * 32767.0f);
 
   // digital_oscillator.cc:1023, `(pitch_ - 12*128) + (parameter_[1] >> 2)`.
   // R6's correction is added by hand here because this path is a Braids
@@ -251,7 +255,7 @@ void StruckDrumEngine::Render(
   // partials below use instead, picking the correction up for free).
   const float pitch128 =
       (parameters.note + kStruckDrumPitchCorrection) * 128.0f;
-  const float color_shifted = floorf(color16 / 4.0f);  // >> 2
+  const float color_shifted = FloorNonNegative(color16 / 4.0f);  // >> 2
   const float cutoff = pitch128 - 12.0f * 128.0f + color_shifted;
   const int32_t noise_coefficient = SvfCutoffCoefficient(cutoff);
 
@@ -260,17 +264,19 @@ void StruckDrumEngine::Render(
       ? (color16 + kStruckDrumHarmonicsGainFloor)
       : 16384.0f) / 16384.0f;
 
-  // digital_oscillator.cc:1034-1035. Computed in double: the intermediate
-  // product (up to ~2.1e8) exceeds float's exact-integer range, and this
-  // feeds a floor() -- see the header's TABLE VERIFICATION note on why that
-  // level of care matters for a truncating computation even when (as here)
-  // the quantity being truncated is a smooth timbral control, not a table
-  // index.
-  const double noise_mode_gain_scaled =
-      std::max(0.0, static_cast<double>(color16) - 16384.0) *
-      static_cast<double>(kStruckDrumNoiseModeGainScale) / 16384.0;
-  const float noise_mode_gain =
-      static_cast<float>(std::floor(noise_mode_gain_scaled));
+  // digital_oscillator.cc:1034-1035. Computed in int32, as Braids does: the
+  // intermediate product (up to ~2.1e8) exceeds float's exact-integer range,
+  // and this feeds a truncation -- see the header's TABLE VERIFICATION note
+  // on why that level of care matters for a truncating computation even when
+  // (as here) the quantity being truncated is a smooth timbral control, not a
+  // table index. Both operands are whole numbers and the product is never
+  // negative, so `>> 14` is the floor. (Double would be exact too, but on the
+  // Cortex-M4 it links 2.7 KB of soft-float and libm floor.)
+  const int32_t noise_mode_excess = max(
+      static_cast<int32_t>(color16) - 16384, static_cast<int32_t>(0));
+  const float noise_mode_gain = static_cast<float>(
+      (noise_mode_excess *
+       static_cast<int32_t>(kStruckDrumNoiseModeGainScale)) >> 14);
   const float noise_mode_gain_norm = noise_mode_gain / 16384.0f;
 
   // Per-channel mix weights (see the header's MIX WEIGHTS and OUT/AUX
