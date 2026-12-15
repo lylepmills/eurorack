@@ -11,7 +11,8 @@
 // to be re-derived. Nothing in the stock palette is a continuous stick-slip
 // friction voice.
 //
-// MORPH is new: Braids welds the nut reflection to -1.0 and this opens it.
+// MORPH is new: Braids welds the nut reflection to -1.0 and this opens it, on
+// a cubic so the bow catches from around noon up. Braids' nut at MORPH 1.
 // TWIST is new: the body's size. Below the detent the body grows (its
 // resonance drops an octave and narrows into a boom); above it, it shrinks
 // (the resonance rises 19 semitones at Braids' width). Braids' body at the

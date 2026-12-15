@@ -196,8 +196,12 @@ void BowedEngine::Render(
       parameters.timbre * 32767.0f) >> 8);
   const float pressure = static_cast<float>(pressure_steps) * (1.0f / 32.0f);
 
-  // MORPH opens the nut reflection Braids welds to -1.0.
-  const float nut_gain = 0.55f + 0.45f * parameters.morph;
+  // MORPH opens the nut reflection Braids welds to -1.0, from 0.55 to 1.0. The
+  // loss is cubed because the bow stops catching somewhere below about 0.9 at
+  // ordinary pressures: spread evenly, that left the lower half of the knob,
+  // noon included, whispering. Cubed, noon is 0.94 and the choked end is kept.
+  const float nut_damping = 1.0f - parameters.morph;
+  const float nut_gain = 1.0f - 0.45f * nut_damping * nut_damping * nut_damping;
 
   // TWIST is the body's size. At the detent the offset is zero and the
   // coefficients reduce to Braids' to within the 0.94% error in

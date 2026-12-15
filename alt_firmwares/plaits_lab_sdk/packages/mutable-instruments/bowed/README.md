@@ -13,6 +13,13 @@ literally would land 1.6 dB darker than the hardware.
 MORPH and TWIST are new — Braids welds the nut reflection to −1.0 and the body
 resonance to one constant.
 
+MORPH is the nut damping: the reflection rises from 0.55 to Braids' 1.0 as
+1 − 0.45 (1 − MORPH)³. The bow only catches when the string keeps enough of
+each reflection; until 2026-12-15 the rise was linear, and at noon a middle C
+string only whispered. On the cubic noon is 0.94 and bows, and the choked,
+whispering sound stays at the bottom of the knob. MORPH 1.0, where every A/B
+case below sits, is unchanged.
+
 TWIST is the body's size, with Braids' body at its detent. Below the detent
 the body resonance drops up to an octave and narrows (radius 0.85 → 0.965),
 booming darker; above it the resonance keeps Braids' width and rises up to 19
