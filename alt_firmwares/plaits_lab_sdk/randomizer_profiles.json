@@ -300,11 +300,6 @@
       "timbre": "balanced",
       "morph": "stepped-identity"
     },
-    "attractor": {
-      "status": "seeded",
-      "timbre": "threshold-guarded",
-      "morph": "stepped-identity"
-    },
     "undertow": {
       "status": "seeded",
       "timbre": "stepped-identity",

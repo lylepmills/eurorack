@@ -33,7 +33,16 @@ class RetiredEnginesTest(unittest.TestCase):
         self.assertEqual(gec.RETIRED_ENGINES, {
             "virtual-analog-dual": REPLACEMENT,
             "virtual-analog-crossfade": REPLACEMENT,
+            "attractor": "gendy",
         })
+
+    def test_attractor_has_left_the_catalog_for_gendy(self) -> None:
+        # The first retirement carried all the way through: no simulation.
+        self.assertNotIn("attractor", gec.CATALOG)
+        self.assertEqual(gec.normalize_slots(["attractor"], 2), ["gendy"])
+        reference = {"engine": "attractor", "package": "rubato/attractor",
+                     "version": "1.0.0", "digest": "sha256:" + "0" * 64}
+        self.assertEqual(gec.normalize_slots([reference, None], 12), ["gendy", None])
 
     def test_a_retired_engine_still_in_the_catalog_builds_as_itself(self) -> None:
         self.assertEqual(gec.normalize_slots([RETIRED], 7), [RETIRED])

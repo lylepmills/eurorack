@@ -124,10 +124,9 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
     "tapfield": "sha256:6578f7d5917bb2ec47614f15bb6e9eb2cffb4134e1a7762079cc10f794cc66c3",
     "phase-weave": "sha256:248c802cb61734cf6e0b9dcc188e7a986398392f703f920658b963e6255f4a9c",
     "sideband-bank": "sha256:9796a1f1feb1afc79ae7170cda7bc8d2e5aea07e3b5b3a0f6b3809e2f072ccb5",
-    "attractor": "sha256:8876de4803dacb7ffd801b56e4cffcbd9ee27d5ece2d14b84f8b0ec2faecd6c0",
     "undertow": "sha256:355e1efde585a8822ff8c8aaa1f53b25798e32b4878d24233d872f425f3a80a6",
     "reed-pipe": "sha256:08eb4b2000fff1efcd710089749689b251ed74e8d682f7ab325c01563e5d9476",
-    "phase-flock": "sha256:c1eae5a6384f8ac24f59e7baf616a52a40af6a766a4d5fbe7a95fd2f243ef1f7",
+    "phase-flock": "sha256:04726165f82a212d130b2f92dff503ebd9d3809b209ece9dfda356d7cf9b6c17",
     "rulefield": "sha256:1463741d326d01c87240f534c4a955986f7252bcb0907ef70a5b07ff8b43c9b0",
     "spectral-spiral": "sha256:7def63fc3f97b34186c64580bbb91de12f3ba467ed42d10728b6915a5ce854d7",
     "bytebeat": "sha256:0c0b4488c8f191460f1b6a64a3ccf3b86816055b94800c3f01dab52a85767ceb",
@@ -137,7 +136,7 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
     "wavetable-scale-stack": "sha256:f4d32f3e629f54094fc04f1be65b2bc8cfeed914848c0bb61169f5dae9c1a554",
     "shakers": "sha256:872e4a48cb8cedf49859e475ecee7cf0762e45e161b4dc88067ea9d25347db18",
     "brass": "sha256:c21801b6b3248f3216e57f9157848868a6c014216be6d4ffa6a49f9616741c88",
-    "helix": "sha256:209c5191778a23c1286e875abaeeb6bdd200a4741795ec29e9bdf6fa01c64086",
+    "helix": "sha256:8d3c455699d8b3b08a130323320429dc940a8cbb6557c03f4cd4d4833e85f6e4",
     # Rubato percussion trio: control behavior, trigger semantics, mono AUX,
     # and the dedicated stereo paths audited during the 2026-09-01 review.
     "skins": "sha256:993a4a474162525da929028be61bdf97ba7394430155a2005327fb3bd0e92e36",
@@ -158,7 +157,7 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
 }
 
 REMAINING_FIXED_PAIR_ENGINES = {
-    "pulsar", "attractor", "spectral-spiral", "bytebeat",
+    "pulsar", "spectral-spiral", "bytebeat",
     "diatonic-chord", "scale-stack", "wavetable-chord",
     "wavetable-scale-stack", "shakers", "brass",
 }

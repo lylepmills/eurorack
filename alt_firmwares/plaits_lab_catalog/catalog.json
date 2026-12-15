@@ -4,7 +4,8 @@
   "packageVersion": "1.0.0",
   "retiredEngines": {
     "virtual-analog-dual": "virtual-analog-variant",
-    "virtual-analog-crossfade": "virtual-analog-variant"
+    "virtual-analog-crossfade": "virtual-analog-variant",
+    "attractor": "gendy"
   },
   "fmCapabilities": {
     "linearTzfm": [
@@ -55,7 +56,6 @@
       "tapfield",
       "phase-weave",
       "sideband-bank",
-      "attractor",
       "reed-pipe",
       "phase-flock",
       "rulefield",
@@ -120,7 +120,6 @@
       "tapfield",
       "phase-weave",
       "sideband-bank",
-      "attractor",
       "undertow",
       "reed-pipe",
       "phase-flock",
@@ -1800,44 +1799,6 @@
       }
     },
     {
-      "id": "attractor",
-      "packageId": "rubato/attractor",
-      "name": "Attractor",
-      "author": "Lyle Mills",
-      "origin": "Rubato Lab",
-      "family": "Chaos",
-      "description": "A bounded three-state cyclic flow turns deterministic attractor motion into audio.",
-      "tags": [
-        "experimental",
-        "chaos",
-        "attractor",
-        "nonlinear"
-      ],
-      "controls": [
-        "Lobe density",
-        "Damping and chaos",
-        "Coordinate scan",
-        "Rate skew"
-      ],
-      "outputs": [
-        "Selected attractor coordinate; the stereo toggle does not change this fixed MAIN/AUX pair.",
-        "Coordinate one step behind in the cyclic flow; the stereo toggle does not change this fixed MAIN/AUX pair."
-      ],
-      "source": {
-        "header": "plaits/dsp/engine2/attractor_engine.h",
-        "className": "AttractorEngine",
-        "member": "attractor_engine_",
-        "files": [
-          "plaits/dsp/engine2/attractor_engine.cc"
-        ]
-      },
-      "postProcessing": {
-        "alreadyEnveloped": false,
-        "outGain": 1.113,
-        "auxGain": 1.113
-      }
-    },
-    {
       "id": "undertow",
       "packageId": "rubato/undertow",
       "name": "Undertow",
@@ -1920,7 +1881,7 @@
       "author": "Lyle Mills",
       "origin": "Rubato Lab",
       "family": "Coupled",
-      "description": "Seven detuned band-limited voices pull into sync, a supersaw that finds itself, and can split into two, three or four clusters that step the register up.",
+      "description": "Four detuned band-limited voices pull into sync, a supersaw that finds itself, and can split into two, three or four clusters that step the register up.",
       "tags": [
         "experimental",
         "kuramoto",
@@ -1934,8 +1895,8 @@
         "Wave"
       ],
       "outputs": [
-        "Mono: the flock. Stereo: left spread of the seven voices.",
-        "Mono: the same seven phases as sines. Stereo: right spread of the seven voices."
+        "Mono: the flock. Stereo: left spread of the four voices.",
+        "Mono: the same four phases as sines. Stereo: right spread of the four voices."
       ],
       "source": {
         "header": "plaits/dsp/engine2/phase_flock_engine.h",
@@ -3689,12 +3650,12 @@
       "controls": [
         "Chord",
         "Glide",
-        "Fold",
+        "Wave",
         "Spread"
       ],
       "outputs": [
-        "Mono: folded chord. Stereo: folded left channel of the Shepard helix.",
-        "Mono: unfolded chord. Stereo: folded right channel of the Shepard helix."
+        "Mono: the whole chord stack. Stereo: the left side of the helix, spread from low octaves left to high octaves right.",
+        "Mono: the same chord stack as OUT. Stereo: the right side, so each voice crosses the field as it glides."
       ],
       "source": {
         "header": "plaits/dsp/engine2/helix_engine.h",
@@ -4523,15 +4484,6 @@
       },
       "trigger": "Rephases both finite sideband banks."
     },
-    "attractor": {
-      "controls": {
-        "harmonics": "Changes the density and spacing of the attractor lobes.",
-        "timbre": "Moves the flow from damped motion into a more chaotic regime.",
-        "morph": "Scans the audible projection among the X, Y, and Z coordinates.",
-        "macro": "Skews coordinate integration rates to reshape the cyclic motion."
-      },
-      "trigger": "Deterministically reseeds the three-state flow."
-    },
     "undertow": {
       "controls": {
         "harmonics": "Moves through five interpolated undertone registrations.",
@@ -4552,8 +4504,8 @@
     },
     "phase-flock": {
       "controls": {
-        "harmonics": "Detunes the seven voices up to 0.7 semitones at the outermost, from one unison wave to a supersaw chorus, with a little drift that grows with the spread.",
-        "timbre": "Couples the voices: from a free chorus, through capturing them one or two at a time nearest the centre first, to one locked and focused wave.",
+        "harmonics": "Detunes the four voices up to 0.7 semitones at the outermost, from one unison wave to a supersaw chorus, with a little drift that grows with the spread.",
+        "timbre": "Couples the voices: from a free chorus, through capturing them in pairs nearest the centre first, to one locked and focused wave.",
         "morph": "Sets the cluster order: one group, then two, three or four evenly spaced, which steps the register up an octave, a twelfth and two octaves.",
         "macro": "Shapes every voice: triangle at zero, saw at noon, square at the top."
       },
@@ -4959,7 +4911,7 @@
       "controls": {
         "harmonics": "Selects the chord, voiced at every octave of the helix at once.",
         "timbre": "Sets the glide: centered is still, either side sends the stack endlessly rising or falling.",
-        "morph": "Folds the summed voices, from clean through progressively harder wavefolding.",
+        "morph": "Shapes every voice's wave, sine at the left, then triangle, saw and square, to a narrow pulse at the right, at an even loudness.",
         "macro": "Sets how much of the helix you hear at once, from a tight chord to a wide cloud of octaves."
       },
       "trigger": "Strikes the low-pass gate while the helix keeps gliding underneath."
@@ -5099,13 +5051,13 @@
       "wave-terrain",
       "string-machine",
       "chiptune",
-      "glisson",
+      "loopback",
       "scanned",
       "reed-pipe",
       "phase-weave",
       "sideband-bank",
       "undertow",
-      "phase-flock",
+      "lockstep",
       "spectral-spiral"
     ],
     "stock": [
