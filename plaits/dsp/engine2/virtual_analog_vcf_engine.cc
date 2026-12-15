@@ -51,6 +51,19 @@ const float kVaVcfDriveRef = 0.6f;
 using namespace std;
 using namespace stmlib;
 
+// Out of line so the oscillator and its sub share one copy of the renderer;
+// inlined at both calls it costs several hundred bytes more.
+static void __attribute__((noinline)) RenderOscillator(
+    VariableShapeOscillator* oscillator,
+    float frequency,
+    float pw,
+    float shape,
+    float* out,
+    size_t size,
+    uint32_t hard_sync) {
+  oscillator->Render(frequency, pw, shape, out, size, hard_sync);
+}
+
 void VirtualAnalogVCFEngine::Init(BufferAllocator* allocator) {
   oscillator_.Init();
   sub_oscillator_.Init();
@@ -82,16 +95,13 @@ void VirtualAnalogVCFEngine::Render(
   // an exponential law, and above stock it also drives the filter's output
   // stage. It used to span x0.5 to x2 around noon, and most of it was barely
   // audible; the stock sound now sits at 0 rather than noon.
-  const float drive = parameters.twist == 0.0f ? 1.0f
-      : SemitonesToRatio(parameters.twist * 36.0f);
+  const float drive = SemitonesToRatio(parameters.twist * 36.0f);
   // Level make-up follows what the clipper actually took off, not the raw
   // drive: SoftClip(r) / SoftClip(r * drive) for a reference level r. When
   // clean that is ~1/drive (as before); when the clipper is pinned it stops
   // falling, so more drive means dirtier, not quieter. Exactly 1 at drive 1.
-  const float inverse_drive = SoftClip(kVaVcfDriveRef) / SoftClip(kVaVcfDriveRef * drive);
-  const float filter_drive = drive > 1.0f ? drive : 1.0f;
-  const float inverse_filter_drive =
-      SoftClip(kVaVcfDriveRef) / SoftClip(kVaVcfDriveRef * filter_drive);
+  const float inverse_drive = \
+      SoftClip(kVaVcfDriveRef) / SoftClip(kVaVcfDriveRef * drive);
 
   float shape = (parameters.morph - 0.25f) * 2.0f + 0.5f;
   CONSTRAIN(shape, 0.5f, 1.0f);
@@ -129,9 +139,9 @@ void VirtualAnalogVCFEngine::Render(
         hard_sync);
   } else {
 #endif
-  oscillator_.Render(f0, pw, shape, out, size, hard_sync);
-  sub_oscillator_.Render(
-      f0 * 0.501f, 0.5f, 1.0f, aux, size, hard_sync);
+  RenderOscillator(&oscillator_, f0, pw, shape, out, size, hard_sync);
+  RenderOscillator(
+      &sub_oscillator_, f0 * 0.501f, 0.5f, 1.0f, aux, size, hard_sync);
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM
   }
 #endif
@@ -176,21 +186,22 @@ void VirtualAnalogVCFEngine::Render(
     svf_[0].Process<FILTER_MODE_LOW_PASS, FILTER_MODE_HIGH_PASS>(
         input, &lp, &hp);
 
-    lp = SoftClip(lp * gain * filter_drive) * inverse_filter_drive;
+    lp = SoftClip(lp * gain * drive) * inverse_drive;
     lp += stage2_gain * \
         (SoftClip(svf_[1].Process<FILTER_MODE_LOW_PASS>(lp)) - lp);
 
+    const float high = SoftClip(hp * gain);
     if ((PLAITS_STEREO_VIRTUAL_ANALOG_VCF && parameters.stereo)) {
       // Mid/side high-frequency widener: the low/mid body (lp) stays centred
       // and only the SoftClip'd high band is spread as an L-R difference. A
       // mono sum (L + R = 2*lp) preserves the body and merely decorrelates the
       // highs, so this stays mono-compatible.
-      const float side = 0.6f * SoftClip(hp * gain);
+      const float side = 0.6f * high;
       out[i] = lp + side;
       aux[i] = lp - side;
     } else {
       out[i] = lp;
-      aux[i] = SoftClip(hp * gain);
+      aux[i] = high;
     }
   }
 }
