@@ -360,6 +360,11 @@ void FlutedEngine::Render(
       &jet_delay_integral, &jet_delay_fractional,
       &pickup_integral, &pickup_fractional);
 
+  const float dc_corner = min(
+      kFlutedDcCornerMax, kFlutedDcCornerRatio * frequency * 48000.0f);
+  const int32_t dc_blocking_pole = static_cast<int32_t>(
+      4096.0f * (1.0f - 6.2831853f * dc_corner / 96000.0f) + 0.5f);
+
   // Line 1403: breath_intensity = 2100 - (TIMBRE >> 4), applied at 1421 as a
   // fraction of 4096.
   const int timbre_code = static_cast<int>(parameters.timbre * 32767.0f);
@@ -372,6 +377,33 @@ void FlutedEngine::Render(
   // for term.
   const float target_blow = ApplyTwist(
       kFlutedBlowStock, kFlutedBlowMin, kFlutedBlowMax, parameters.morph);
+
+  // Blow also speeds the jet, which Braids does not do: a faster jet crosses
+  // the hole sooner, so above the stock breath its delay shrinks as the
+  // breath to the -3 power, while the bore takes up the difference and the
+  // period holds. Blown hard, the short jet tips the flute up a register;
+  // eased off, the long jet brings it back down. Braids' jet delay depends on
+  // the embouchure alone, so Blow could never overblow.
+  if (target_blow > kFlutedBlowStock) {
+    const float speed = kFlutedBlowStock / target_blow;
+    const uint32_t total = ((bore_delay_integral + jet_delay_integral) << 16) +
+        bore_delay_fractional + jet_delay_fractional;
+    uint32_t jet = static_cast<uint32_t>(
+        static_cast<float>((jet_delay_integral << 16) + jet_delay_fractional) *
+        speed * speed * speed);
+    jet = min(jet, total - (static_cast<uint32_t>(4) << 16));
+    // The lowest notes nearly fill the bore already.
+    const uint32_t bore_max =
+        static_cast<uint32_t>(kFlutedBoreLength - 2) << 16;
+    if (total > bore_max) {
+      jet = max(jet, total - bore_max);
+    }
+    const uint32_t bore = total - jet;
+    jet_delay_integral = jet >> 16;
+    jet_delay_fractional = jet & 0xffff;
+    bore_delay_integral = bore >> 16;
+    bore_delay_fractional = bore & 0xffff;
+  }
   const float body_offset = ApplyTwist(
       kFlutedBodyStock, kFlutedBodyMin, kFlutedBodyMax, parameters.twist);
 
@@ -451,7 +483,7 @@ void FlutedEngine::Render(
                    body_complement * lp_state_) >> 12;
 
       // The in-loop DC blocker, 1428-1431.
-      dc_blocking_y0_ = kFlutedDcBlockingPole * dc_blocking_y0_ >> 12;
+      dc_blocking_y0_ = dc_blocking_pole * dc_blocking_y0_ >> 12;
       dc_blocking_y0_ += lp_state_ - dc_blocking_x0_;
       dc_blocking_x0_ = lp_state_;
       const int32_t reflection = dc_blocking_y0_;

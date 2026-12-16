@@ -276,8 +276,8 @@ const float kHarmonicsMaxSpread = 6.0f;
 
 // Width scales multiplicatively around whatever Colour chose, so noon is
 // exactly Braids at every Colour setting rather than at one of them.
-const float kHarmonicsMinWidthScale = 1.0f / 16.0f;
-const float kHarmonicsMaxWidthScale = 16.0f;
+// The ends are 1/16x and 16x.
+const float kHarmonicsWidthRangeSemitones = 48.0f;
 
 // The two channels take opposing Peak offsets in stereo. Small, because Peak
 // is the model's main gesture and a wide split would make the two sides two

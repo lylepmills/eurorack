@@ -1,8 +1,8 @@
 # Plucked
 
-A port of Braids' PLUK — three round-robin Karplus-Strong voices. A strike
-drops a burst of noise into a resonant delay loop and moves on to the next
-voice, so up to three plucks ring together while the newest one keeps
+A port of Braids' PLUK — round-robin Karplus-Strong voices, four where the
+module has three. A strike drops a burst of noise into a resonant delay loop
+and moves on to the next voice, so up to four plucks ring together while the newest one keeps
 following the played pitch.
 
 The DSP is Emilie Gillet's `DigitalOscillator::RenderPlucked`.
@@ -31,16 +31,16 @@ metallic rattle at the top. COLOR is Pluck — how much of one string period
 gets struck with fresh noise, from a narrow flick to most of the cycle, read
 once at the strike.
 
-Chord and Stretch are the two new ones. Chord (MORPH) picks a chord from the
+Chord and Tone are the two new ones. Chord (MORPH) picks a chord from the
 module's selected chord table — the same shared tables as Chords and String
 Machine, editable in Plaits Palette — and successive strikes play its tones in
 turn, so the ringing strings build an arpeggiated chord as they decay together.
 Fully counter-clockwise is unison, exactly the module; the table spans the rest
 of the knob. Tones are the table's pitches as written, a four-tone chord cycles
-over four strikes, and a new chord starts on its first tone. Stretch, stock at
-noon, scales how far Damping's stochastic detuning reaches: fully off at the
-bottom, easing up to the module's own ceiling at exactly noon, and further than
-a real PLUK goes above it.
+over four strikes, each tone on a string of its own, and a new chord starts on
+its first tone. Tone (TWIST) is the colour of the noise burst that plucks the
+string: white at noon, as the module's, duller below and brighter above, with
+the level matched.
 
 ## Rate and delay length
 
@@ -108,6 +108,10 @@ that fundamental at all — the +925 cents there is a real gap against a
 module that plays the note in tune, exempted only to keep the case's level
 and spectrum figures readable, and worth closing rather than keeping. Its
 level and spectrum still pass unwidened.
+
+The A/B counts three strings, as the module has (`PLAITS_LAB_BRAIDS_REFERENCE`,
+set by `ab_engine.py`). The fourth adds its own ringing tail: up to 1.7 dB in
+these cases.
 
 With nothing patched to TRIG the engine strikes once on its first render,
 following the sibling stock engines' "unpatched fires once" convention —

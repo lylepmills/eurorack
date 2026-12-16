@@ -333,6 +333,7 @@ const float kSnareTone1ResonanceBase = 26500.0f;    // :2406
 const float kSnareResonanceDecayScale = 1.0f / 32.0f;   // `>> 5`, :2405-2406
 const float kSnarePulse3DecayBase = 4092.0f;        // :2407
 const float kSnarePulse3DecayScale = 1.0f / 16384.0f;   // `>> 14`, :2407
+const float kSnarePulse3Unity = 4096.0f;   // a coefficient that never decays
 const float kSnarePulse3DecayNormalize = 1.0f / 4096.0f;   // Excitation's
     // own decay/4096 fraction (excitation.h:66), applied on top of the
     // strike-time coefficient above.

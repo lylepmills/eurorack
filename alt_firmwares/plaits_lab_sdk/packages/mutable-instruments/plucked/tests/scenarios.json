@@ -39,14 +39,14 @@
     }
   },
   {
-    "id": "stretch",
-    "name": "Stretch pushed past the module, at full Damping",
+    "id": "tone",
+    "name": "Tone, dull to bright",
     "durationSeconds": 3,
     "note": 57,
-    "triggerHz": 1,
+    "triggerHz": 3,
     "controls": {
       "harmonics": [0.5, 0.5],
-      "timbre": [1.0, 1.0],
+      "timbre": [0.5, 0.5],
       "morph": [0.0, 0.0],
       "macro": [0.0, 1.0]
     }

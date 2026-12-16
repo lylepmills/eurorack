@@ -2,7 +2,8 @@
 // Copyright 2026 Lyle Mills.
 // SPDX-License-Identifier: MIT
 //
-// Braids' PLUK: three round-robin Karplus-Strong voices.
+// Braids' PLUK: round-robin Karplus-Strong voices, four where Braids has
+// three.
 
 #include "plaits/dsp/engine2/plucked_engine.h"
 
@@ -19,7 +20,7 @@ namespace plaits {
 using namespace std;
 using namespace stmlib;
 
-const float kPluckedPan[kNumPluckVoices] = { 0.15f, 0.5f, 0.85f };
+const float kPluckedPan[] = { 0.1f, 0.37f, 0.63f, 0.9f };
 
 namespace {
 
@@ -53,6 +54,34 @@ inline float PluckedQuantizedSize(float frequency) {
   return size;
 }
 
+// The string's two loop taps, at the period and one sample before, share one
+// fraction, so its Hermite weights are worked out once per block.
+struct LoopTaps {
+  size_t integral;
+  float weight[4];
+
+  inline void Set(float period) {
+    integral = static_cast<size_t>(period);
+    const float f = period - static_cast<float>(integral);
+    const float f2 = f * f;
+    const float f3 = f2 * f;
+    weight[0] = f2 - 0.5f * (f + f3);
+    weight[1] = 1.0f - 2.5f * f2 + 1.5f * f3;
+    weight[2] = 0.5f * f + 2.0f * f2 - 1.5f * f3;
+    weight[3] = 0.5f * (f3 - f2);
+  }
+};
+
+// Level trim over TWIST, in tenths of the knob. The string's loop filter
+// passes a dark burst and sheds a bright one, so the rung level moved by 7 dB
+// either way; this undoes the average, measured over notes 36-72 and Damping
+// 0.3-0.7.
+const float kPluckedToneTrimDb[11] = {
+  -7.32f, -7.62f, -6.60f, -4.58f, -1.99f, 0.0f,
+  3.34f, 4.80f, 5.74f, 6.30f, 6.57f
+};
+
+const float kPluckedDbToSemitones = 1.9931569f;  // 12 * log2(10) / 20
 
 }  // namespace
 
@@ -70,7 +99,10 @@ void PluckedEngine::Reset() {
     period_[v] = kPluckedDelaySize * 0.25f;
     min_period_[v] = kPluckedMinPeriod;
     excitation_remaining_[v] = 0.0f;
+    burst_lowpass_[v] = 0.0f;
+    burst_previous_[v] = 0.0f;
   }
+  UpdateTone(0.5f);
   active_voice_ = 0;
   chords_.Reset();
   slot_count_ = 0;
@@ -80,6 +112,38 @@ void PluckedEngine::Reset() {
   ever_struck_ = false;
   loss_frac_ = 0.0f;
   update_probability_frac_ = 1.0f;
+}
+
+// TWIST: Tone, the colour of the noise burst that plucks the string.
+void PluckedEngine::UpdateTone(float twist) {
+  tone_ = twist;
+  tone_lowpass_ = 1.0f;
+  tone_difference_ = 0.0f;
+  tone_gain_ = 1.0f;
+  if (twist == 0.5f) {
+    return;  // White noise, as Braids.
+  }
+  if (twist < 0.5f) {
+    // Darker: a one-pole low-pass whose cutoff falls seven octaves from
+    // 24 kHz, faded in over the first tenth of the travel.
+    const float amount = (0.5f - twist) * 2.0f;
+    const float pole = SemitonesToRatio(
+        -kPluckedToneOpenPole * SemitonesToRatio(-84.0f * amount));
+    tone_lowpass_ = 1.0f - pole * min(1.0f, amount * 10.0f);
+    tone_gain_ = Sqrt((2.0f - tone_lowpass_) / tone_lowpass_);
+  } else {
+    // Brighter: a first difference, mixed in fast off noon.
+    const float amount = (twist - 0.5f) * 2.0f;
+    tone_difference_ = 0.95f * Sqrt(amount);
+    tone_gain_ = 1.0f / Sqrt(1.0f + tone_difference_ * tone_difference_);
+  }
+  const float x = twist * 10.0f;
+  int i = static_cast<int>(x);
+  CONSTRAIN(i, 0, 9);
+  const float trim = kPluckedToneTrimDb[i] +
+      (kPluckedToneTrimDb[i + 1] - kPluckedToneTrimDb[i]) *
+      (x - static_cast<float>(i));
+  tone_gain_ *= SemitonesToRatio(trim * kPluckedDbToSemitones);
 }
 
 int PluckedEngine::SelectChord(
@@ -155,13 +219,9 @@ void PluckedEngine::Render(
       kPluckedProbabilityFull;
   CONSTRAIN(target_update_frac, 0.0f, 1.0f);
 
-  // TWIST: Stretch. Scales the shortfall of the update fraction below 1.0,
-  // i.e. how far TIMBRE's top half is allowed to push the stochastic
-  // detuning. 1.0 at twist=0.5 reproduces Braids exactly.
-  const float stretch_scale = ApplyTwist(
-      1.0f, 0.0f, kPluckedMaxStretch, parameters.twist);
-  target_update_frac = 1.0f - (1.0f - target_update_frac) * stretch_scale;
-  CONSTRAIN(target_update_frac, 0.0f, 1.0f);
+  if (parameters.twist != tone_) {
+    UpdateTone(parameters.twist);
+  }
 
   ParameterInterpolator loss_modulation(&loss_frac_, target_loss_frac, size);
   ParameterInterpolator update_modulation(
@@ -183,9 +243,12 @@ void PluckedEngine::Render(
   const bool self_strike = unpatched && !ever_struck_;
 
   if (rising_edge || self_strike) {
-    active_voice_ = (active_voice_ + 1) % kNumPluckVoices;
-    // Successive strikes play the chord's tones in turn, from its first;
-    // the round robin above decides which string rings.
+    // Successive strikes play the chord's tones in turn, from its first. Each
+    // tone owns a string, so a chord's tones all ring out together; in unison
+    // the strings take turns.
+    active_voice_ = chord_length > 1
+        ? tone_counter_ % chord_length
+        : (active_voice_ + 1) % kNumPluckVoices;
     active_ratio_ = chord[tone_counter_ % chord_length];
     ++tone_counter_;
 
@@ -204,17 +267,24 @@ void PluckedEngine::Render(
         frequency * active_ratio_);
     excitation_remaining_[active_voice_] = max(
         1.0f, excitation_fraction * quantized_size);
+    burst_lowpass_[active_voice_] = 0.0f;
+    burst_previous_[active_voice_] = 0.0f;
     ever_struck_ = true;
   }
 
   // Continuous pitch tracking for the currently active voice only
   // (digital_oscillator.cc:1120-1122): follows the played note upward by
   // at most an octave above where it was struck, unclamped downward. The
-  // other two voices stay frozen at whatever pitch they were struck with.
+  // other voices stay frozen at whatever pitch they were struck with.
   {
     float tracked = PluckedPeriod(frequency * active_ratio_);
     tracked = max(tracked, min_period_[active_voice_]);
     period_[active_voice_] = tracked;
+  }
+
+  LoopTaps taps[kNumPluckVoices];
+  for (int v = 0; v < kNumPluckVoices; ++v) {
+    taps[v].Set(period_[v]);
   }
 
   if (stereo) {
@@ -236,6 +306,7 @@ void PluckedEngine::Render(
           tracked_period, kPluckedMinPeriod, kPluckedDelaySize - 4.0f);
       period_[active_voice_] = max(
           tracked_period, min_period_[active_voice_]);
+      taps[active_voice_].Set(period_[active_voice_]);
     }
 #endif
 
@@ -249,8 +320,12 @@ void PluckedEngine::Render(
         // digital_oscillator.cc:1149-1151: 25% of the content about to be
         // evicted blended with 75% fresh noise -- on a fresh voice the old
         // content is silence, so this is 0.75x full-scale noise, not 1.0x.
-        const float noise = static_cast<float>(Random::GetSample()) *
+        const float white = static_cast<float>(Random::GetSample()) *
             (1.0f / 32768.0f);
+        ONE_POLE(burst_lowpass_[v], white, tone_lowpass_);
+        const float noise = tone_gain_ *
+            (burst_lowpass_[v] - tone_difference_ * burst_previous_[v]);
+        burst_previous_[v] = white;
         const float old = delay_line_[v].Read(period_[v]);
         const float excited = 0.25f * old + 0.75f * noise;
         delay_line_[v].Write(excited);
@@ -258,9 +333,9 @@ void PluckedEngine::Render(
         excitation_remaining_[v] -= 1.0f;
         sum_aux += excited;
       } else {
-        const float period = period_[v];
-        const float a = delay_line_[v].ReadHermite(period);
-        const float b = delay_line_[v].ReadHermite(period - 1.0f);
+        float a, b;
+        delay_line_[v].ReadWeightedPair(
+            taps[v].integral, taps[v].weight, &a, &b);
         const float filtered = 0.5f * (a + b) * (1.0f - loss_frac);
         const float gate = Random::GetFloat();
         const float value = (gate < update_frac) ? filtered : a;

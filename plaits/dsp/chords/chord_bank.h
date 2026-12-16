@@ -115,6 +115,9 @@ class ChordBank {
     return ratios_[note];
   }
 
+  // The same tone as written in the table, in semitones above the root.
+  float semitones(int note) const;
+
   inline float sorted_ratio(int note) const {
     return sorted_ratios_[note];
   }

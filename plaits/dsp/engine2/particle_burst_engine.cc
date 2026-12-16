@@ -129,6 +129,36 @@ inline float ResonatorScale(int32_t p) {
       ParticleInterpolate824(kParticleResonatorScale, p));
 }
 
+// MORPH's chords, the three filters' intervals in semitones. The lowest stays
+// an octave above the note, where Braids has it, so the sound keeps its pitch
+// while the chord opens above it.
+const int kNumParticleChords = 5;
+const float kParticleChords[kNumParticleChords][3] = {
+  { 12.0f, 12.0f, 12.0f },      // unison
+  { 12.0f, 19.0f, 12.0f },      // octave and fifth
+  { kParticleFilter1Interval,   // the module's own minor triad
+    kParticleFilter2Interval,
+    kParticleFilter3Interval },
+  { 12.0f, 22.0f, 15.125f },    // minor seventh
+  { 12.0f, 26.0f, 27.125f },    // open: a ninth, and the third an octave up
+};
+
+// Glides from chord to chord. Only the middle half of each step moves; the
+// quarter at either end dwells on its chord.
+inline void ParticleChord(float morph, float* interval) {
+  CONSTRAIN(morph, 0.0f, 1.0f);
+  const float position = morph * static_cast<float>(kNumParticleChords - 1);
+  int index = static_cast<int>(position);
+  index = min(index, kNumParticleChords - 2);
+  float t = 2.0f * (position - static_cast<float>(index)) - 0.5f;
+  CONSTRAIN(t, 0.0f, 1.0f);
+  t *= t * (3.0f - 2.0f * t);
+  for (int i = 0; i < 3; ++i) {
+    const float from = kParticleChords[index][i];
+    interval[i] = from + (kParticleChords[index + 1][i] - from) * t;
+  }
+}
+
 }  // namespace
 
 void ParticleBurstEngine::Init(BufferAllocator* allocator) {
@@ -167,10 +197,10 @@ void ParticleBurstEngine::Render(
   // (digital_oscillator.cc:2108,2114,2119).
   const float harmonics_scaled = parameters.harmonics * 32767.0f;
 
-  // MORPH: Chord width. 1.0 at MORPH 0.5 is Braids' own voicing exactly;
-  // MORPH has no detent (R11), but this engine still treats 0.5 as its
-  // stock position for A/B purposes, the same way fold treats Symmetry.
-  const float chord_width = parameters.morph * 2.0f;
+  // MORPH: Chord. Braids' own voicing exactly at 0.5; MORPH has no detent
+  // (R11), but the flat stretch around each chord covers noon.
+  float interval[3];
+  ParticleChord(parameters.morph, interval);
 
   // TWIST: Decay, ApplyTwist on the same raw per-sample coefficient Braids
   // hardcodes (digital_oscillator.cc:2076,2129), stock at 0.5.
@@ -195,9 +225,9 @@ void ParticleBurstEngine::Render(
   }
 #endif
 
-  const float offset1 = kParticleFilter1Interval * 128.0f * chord_width;
-  const float offset2 = kParticleFilter2Interval * 128.0f * chord_width;
-  const float offset3 = kParticleFilter3Interval * 128.0f * chord_width;
+  const float offset1 = interval[0] * 128.0f;
+  const float offset2 = interval[1] * 128.0f;
+  const float offset3 = interval[2] * 128.0f;
 
   const int num_channels = stereo ? 2 : 1;
 

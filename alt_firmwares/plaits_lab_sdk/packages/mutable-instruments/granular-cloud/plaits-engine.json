@@ -32,7 +32,7 @@
     {
       "id": "morph",
       "label": "Shape",
-      "description": "Slides where the grain window peaks, from a reversed swell through the module's symmetric window to a struck grain."
+      "description": "The grain window: a pointed puff, the module's rounded window at noon, then a flat top with clicking edges."
     },
     {
       "id": "macro",

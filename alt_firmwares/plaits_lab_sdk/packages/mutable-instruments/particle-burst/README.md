@@ -30,9 +30,10 @@ TIMBRE sets Density — how often a burst fires. COLOR sets Scatter — how far
 each filter jitters around its own fixed interval, by a different amount per
 filter (filter 1 the least, filters 2 and 3 the most), because that's what
 Braids' three different jitter formulas actually do; the asymmetry is kept,
-not smoothed over. MORPH is new: Chord width scales the three fixed
-intervals from unison, through the module's own voicing at noon, to double
-the spread. TWIST is new: Decay reshapes the burst envelope's fixed rate
+not smoothed over. MORPH is new: Chord width opens the chord above its
+lowest filter, which stays an octave over the note: unison, octave and fifth,
+the module's own voicing at noon, a minor seventh, and a wide voicing, with a
+flat stretch of the knob on each. TWIST is new: Decay reshapes the burst envelope's fixed rate
 from a short tick, through the module's own length at noon, to a long
 bloom.
 

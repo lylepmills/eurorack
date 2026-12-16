@@ -509,7 +509,7 @@ void Voice::Render(
 #endif
   p.twist = patch.locked_frequency_pot_option == 1
       ? patch.freqlock_param
-      : 0.5f;
+      : e->post_processing_settings.resting_twist;
   p.twist += macro_cv;
   CONSTRAIN(p.twist, 0.0f, 1.0f);
 

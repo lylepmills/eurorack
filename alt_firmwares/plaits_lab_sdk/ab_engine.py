@@ -219,7 +219,13 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="plaits-lab-ab-") as temp:
         temp_dir = Path(temp)
         engine_renderer = plaits_lab.host_binary(temp_dir, "render-model")
-        plaits_lab.compile_renderer(package, engine_renderer, arguments.compiler)
+        # An engine that departs from Braids on purpose, everywhere on its
+        # knobs, keeps the module's own constant under this define, so the A/B
+        # still measures the rest of the port (Fluted's loop DC blocker,
+        # Plucked's number of strings).
+        plaits_lab.compile_renderer(
+            package, engine_renderer, arguments.compiler,
+            defines=("PLAITS_LAB_BRAIDS_REFERENCE",))
 
         print(f"A/B {package['manifest']['id']}  vs Braids "
               f"{shape or '(per case)'}\n")

@@ -177,11 +177,10 @@ void HarmonicsEngine::Render(
   }
 
   const float spread = (parameters.morph - 0.5f) * 2.0f * kHarmonicsMaxSpread;
-  const float width_scale = ApplyTwist(
-      1.0f,
-      kHarmonicsMinWidthScale,
-      kHarmonicsMaxWidthScale,
-      parameters.twist);
+  // Geometric, so each step of the knob is the same factor of width instead
+  // of the top half saturating early.
+  const float width_scale = SemitonesToRatio(
+      (parameters.twist - 0.5f) * 2.0f * kHarmonicsWidthRangeSemitones);
 
   int32_t target[kHarmonicsNumPartials];
   int32_t target_aux[kHarmonicsNumPartials];

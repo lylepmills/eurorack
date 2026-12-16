@@ -9,7 +9,7 @@
   "author": "Emilie Gillet",
   "origin": "Mutable Instruments",
   "license": "MIT",
-  "description": "Braids' PLUK: three round-robin Karplus-Strong voices, a noise burst dropped into a resonant loop per strike. Inharmonic String is the same round robin with a far more elaborate model; this keeps PLUK's own stochastic damping instead.",
+  "description": "Braids' PLUK: Karplus-Strong strings plucked in turn, four where the module has three, each a noise burst in a resonant loop. Inharmonic String is a far more elaborate model; this keeps PLUK's own stochastic damping.",
   "family": "Physical",
   "tags": [
     "braids",
@@ -32,19 +32,19 @@
     {
       "id": "morph",
       "label": "Chord",
-      "description": "Picks a chord from the chord table; each strike plays its next tone. Unison, the module, fully counter-clockwise."
+      "description": "Picks a chord; each strike plays its next tone on its own string. Unison, the module, fully counter-clockwise."
     },
     {
       "id": "macro",
-      "label": "Stretch",
-      "description": "How far Damping's random detuning reaches: off at the bottom, the module's ceiling at noon, past it above."
+      "label": "Tone",
+      "description": "Colour of the noise burst that plucks the string: white at noon, as the module's, duller below, brighter above."
     }
   ],
   "outputs": {
-    "main": "All three round-robin voices, summed.",
+    "main": "All four round-robin voices, summed.",
     "aux": "Mono: the raw noise excitation only, silent between strikes. Stereo: dropped in favor of panning each voice to a fixed round-robin position."
   },
-  "trigger": "Plucks the next voice in the three-string round robin.",
+  "trigger": "Plucks the next string: the next chord tone, or in unison the next of four.",
   "sharedModules": [
     "chord-bank"
   ],

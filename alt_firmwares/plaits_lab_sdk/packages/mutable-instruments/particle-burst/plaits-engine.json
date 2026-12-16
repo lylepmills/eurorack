@@ -32,7 +32,7 @@
     {
       "id": "morph",
       "label": "Chord width",
-      "description": "Scales the three filters' fixed intervals from unison, through the module's own voicing, to double the spread."
+      "description": "Opens the chord over a fixed lowest filter, from unison through the module's triad at noon to a wide voicing."
     },
     {
       "id": "macro",

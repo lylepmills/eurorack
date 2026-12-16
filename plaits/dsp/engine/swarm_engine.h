@@ -38,6 +38,7 @@
 #include "stmlib/dsp/units.h"
 #include "stmlib/utils/random.h"
 
+#include "plaits/dsp/chords/chord_snap.h"
 #include "plaits/dsp/engine/engine.h"
 #include "plaits/dsp/oscillator/oscillator.h"
 #include "plaits/dsp/oscillator/string_synth_oscillator.h"
@@ -278,10 +279,11 @@ class SwarmVoice {
       float* sine,
       size_t size,
       uint32_t hard_sync,
-      const float* frequency_offset) {
+      const float* frequency_offset,
+      const ChordSnap* chord) {
     const float root = f0;
     const float amplitude = Step(
-        density, burst_mode, start_burst, spread, size_ratio, &f0);
+        density, burst_mode, start_burst, spread, size_ratio, chord, &f0);
     if (frequency_offset) {
       float scaled_offset[kMaxBlockSize];
       const float ratio = f0 / (root > 1.0e-9f ? root : 1.0e-9f);
@@ -310,10 +312,11 @@ class SwarmVoice {
       float* saw,
       size_t size,
       uint32_t hard_sync,
-      const float* frequency_offset) {
+      const float* frequency_offset,
+      const ChordSnap* chord) {
     const float root = f0;
     const float amplitude = Step(
-        density, burst_mode, start_burst, spread, size_ratio, &f0);
+        density, burst_mode, start_burst, spread, size_ratio, chord, &f0);
     if (frequency_offset) {
       float scaled_offset[kMaxBlockSize];
       const float ratio = f0 / (root > 1.0e-9f ? root : 1.0e-9f);
@@ -334,6 +337,7 @@ class SwarmVoice {
       bool start_burst,
       float spread,
       float size_ratio,
+      const ChordSnap* chord,
       float* f0) {
     envelope_.Step(density, burst_mode, start_burst);
 
@@ -341,10 +345,13 @@ class SwarmVoice {
     const float amplitude = envelope_.amplitude(size_ratio) * scale;
 
     const float expo_amount = envelope_.frequency(size_ratio);
-    *f0 *= stmlib::SemitonesToRatio(48.0f * expo_amount * spread * rank_);
-
-    const float linear_amount = rank_ * (rank_ + 0.01f) * spread * 0.25f;
-    *f0 *= 1.0f + linear_amount;
+    float semitones = 48.0f * expo_amount * spread * rank_;
+    float detune = 1.0f + rank_ * (rank_ + 0.01f) * spread * 0.25f;
+    if (chord) {
+      semitones = chord->Process(semitones, &detune);
+    }
+    *f0 *= stmlib::SemitonesToRatio(semitones);
+    *f0 *= detune;
 
     return amplitude;
   }
@@ -377,6 +384,7 @@ class SwarmEngine : public Engine {
 
  private:
   SwarmVoice* swarm_voice_;
+  ChordSnap chord_snap_;
   
   DISALLOW_COPY_AND_ASSIGN(SwarmEngine);
 };

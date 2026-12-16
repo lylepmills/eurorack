@@ -50,6 +50,8 @@ using namespace stmlib;
 
 void SwarmEngine::Init(BufferAllocator* allocator) {
   swarm_voice_ = allocator->Allocate<SwarmVoice>(kNumSwarmVoices);
+  chord_snap_.Init(allocator);
+  post_processing_settings.resting_twist = 0.0f;
 }
 
 void SwarmEngine::Reset() {
@@ -58,6 +60,7 @@ void SwarmEngine::Reset() {
     float rank = (static_cast<float>(i) - n) / n;
     swarm_voice_[i].Init(rank);
   }
+  chord_snap_.Reset();
 }
 
 // Voice i has rank (i - 3.5) / 3.5: detune grows from the middle indices
@@ -80,8 +83,12 @@ void SwarmEngine::Render(
       parameters.harmonics;
   float size_ratio = 0.25f * SemitonesToRatio(
       (1.0f - parameters.morph) * 84.0f);
-  const float size_dispersion = ApplyTwist(
-      0.97f, 0.86f, 1.04f, parameters.twist);
+  // Each voice's grains are a little longer than the one before's.
+  const float size_dispersion = 0.97f;
+  // TWIST: the voices' random pitches snap to a chord. Fully counter-clockwise
+  // they are free, the original swarm.
+  const ChordSnap* chord = chord_snap_.Select(
+      parameters.twist, parameters.chord_set_option);
   
   const bool burst_mode = !(parameters.trigger & TRIGGER_UNPATCHED);
   const bool start_burst = parameters.trigger & TRIGGER_RISING_EDGE;
@@ -104,7 +111,8 @@ void SwarmEngine::Render(
           saw,
           size,
           hard_sync,
-          parameters.frequency_offset);
+          parameters.frequency_offset,
+          chord);
       float left_gain, right_gain;
       StereoPanGains(swarm_pan[i], &left_gain, &right_gain);
       for (size_t j = 0; j < size; ++j) {
@@ -126,7 +134,8 @@ void SwarmEngine::Render(
           aux,
           size,
           hard_sync,
-          parameters.frequency_offset);
+          parameters.frequency_offset,
+          chord);
       size_ratio *= size_dispersion;
     }
   }

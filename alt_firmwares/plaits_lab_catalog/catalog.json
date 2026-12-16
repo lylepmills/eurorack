@@ -729,7 +729,7 @@
         "Pitch randomization",
         "Grain density",
         "Grain duration and overlap",
-        "Size dispersion"
+        "Chord"
       ],
       "outputs": [
         "Mono: sawtooth swarm. Stereo: left channel, with the eight saw voices panned by detune rank.",
@@ -752,7 +752,10 @@
         "alreadyEnveloped": false,
         "outGain": -3.0,
         "auxGain": 1.0
-      }
+      },
+      "sharedModules": [
+        "chord-bank"
+      ]
     },
     {
       "id": "filtered-noise",
@@ -813,7 +816,7 @@
         "Frequency randomization",
         "Density",
         "Filter type",
-        "Diffusion"
+        "Chord"
       ],
       "outputs": [
         "Mono: resonant particles. Stereo: left channel, with the six particles spread across fixed pan positions.",
@@ -836,7 +839,10 @@
         "alreadyEnveloped": false,
         "outGain": -2.0,
         "auxGain": 1.0
-      }
+      },
+      "sharedModules": [
+        "chord-bank"
+      ]
     },
     {
       "id": "inharmonic-string",
@@ -2608,7 +2614,7 @@
       "author": "Emilie Gillet",
       "origin": "Mutable Instruments",
       "family": "Physical",
-      "description": "Braids' PLUK: three round-robin Karplus-Strong voices, a noise burst dropped into a resonant loop per strike. Inharmonic String is the same round robin with a far more elaborate model; this keeps PLUK's own stochastic damping instead.",
+      "description": "Braids' PLUK: Karplus-Strong strings plucked in turn, four where the module has three, each a noise burst in a resonant loop. Inharmonic String is a far more elaborate model; this keeps PLUK's own stochastic damping.",
       "tags": [
         "braids",
         "karplus-strong",
@@ -2620,10 +2626,10 @@
         "Pluck",
         "Damping",
         "Chord",
-        "Stretch"
+        "Tone"
       ],
       "outputs": [
-        "All three round-robin voices, summed.",
+        "All four round-robin voices, summed.",
         "Mono: the raw noise excitation only, silent between strikes. Stereo: dropped in favor of panning each voice to a fixed round-robin position."
       ],
       "source": {
@@ -4264,7 +4270,7 @@
         "harmonics": "Changes the amount of random pitch spread across the eight swarm voices.",
         "timbre": "Changes grain density from sparse particles to a continuous swarm.",
         "morph": "Changes grain duration and overlap, merging into continuous oscillators at maximum.",
-        "macro": "Widens the distribution of grain sizes around the stock midpoint."
+        "macro": "Snaps the eight random pitches to a chord from the chord table. Fully counter-clockwise they are free, the original swarm."
       },
       "trigger": "Restarts the internal envelope and rearticulates the swarm when TRIG is patched."
     },
@@ -4282,7 +4288,7 @@
         "harmonics": "Randomizes particle frequencies around the played note.",
         "timbre": "Changes particle density from isolated ticks to a continuous cloud.",
         "morph": "Changes filter type: diffused all-pass textures below noon, then increasingly resonant band-pass filters.",
-        "macro": "Adds diffusion from a dry particle stream to a dense cloud."
+        "macro": "Snaps each particle's random pitch to a chord from the chord table. Fully counter-clockwise they are free, the original sound."
       },
       "trigger": "Restarts the internal envelope and particle articulation when TRIG is patched."
     },
@@ -4497,7 +4503,7 @@
       "controls": {
         "harmonics": "Moves the pressure pickup through the bore and changes its contribution.",
         "timbre": "Raises breath pressure from soft excitation into nonlinear reed motion.",
-        "morph": "Changes reed stiffness and introduces breath noise.",
+        "morph": "Stiffens the reed, from loose and beating like a switch to one that barely moves, while the pipe stays in tune. Looser is also breathier.",
         "macro": "Changes bore reflection loss and high-frequency brightness."
       },
       "trigger": "Adds a brief pressure tongue to articulate the modeled pipe."
@@ -4596,7 +4602,7 @@
       "controls": {
         "harmonics": "Widens the random pitch each grain takes when it respawns, from unison to a cloud with no pitch left.",
         "timbre": "Sets grain length, from long overlapping windows down to short ones that respawn far more often.",
-        "morph": "Slides where the grain window peaks, from a reversed swell through the module's symmetric window to a struck grain.",
+        "morph": "The grain window: a pointed puff, the module's rounded window at noon, then a flat top with clicking edges.",
         "macro": "Sets how readily a finished grain respawns, from a sputtering cloud full of gaps up to four voices that never leave one."
       },
       "trigger": "The engine itself ignores TRIG and its grains keep running; Plaits' shared envelope still shapes a patched note."
@@ -4623,7 +4629,7 @@
       "controls": {
         "harmonics": "Jitters each filter around its own fixed interval; the lowest one jitters about three quarters as far as the other two.",
         "timbre": "Sets how often a burst fires, from a few sparse ticks a second to a dense rattle.",
-        "morph": "Scales the three filters' fixed intervals from unison, through the module's own voicing, to double the spread.",
+        "morph": "Opens the chord over a fixed lowest filter, from unison through the module's triad at noon to a wide voicing.",
         "macro": "Reshapes the burst envelope from a short tick, through the module's fixed length, to a long bloom."
       },
       "trigger": "The engine itself ignores TRIG and its random bursts keep running; Plaits' shared envelope still shapes a patched note."
@@ -4677,10 +4683,10 @@
       "controls": {
         "harmonics": "How much of one string period gets struck with noise, from a narrow flick to most of the cycle.",
         "timbre": "Below noon, extra muting under the decay. Above noon, random skipped filter passes stretch and detune it toward metal.",
-        "morph": "Picks a chord from the chord table; each strike plays its next tone. Unison, the module, fully counter-clockwise.",
-        "macro": "How far Damping's random detuning reaches: off at the bottom, the module's ceiling at noon, past it above."
+        "morph": "Picks a chord; each strike plays its next tone on its own string. Unison, the module, fully counter-clockwise.",
+        "macro": "Colour of the noise burst that plucks the string: white at noon, as the module's, duller below, brighter above."
       },
-      "trigger": "Plucks the next voice in the three-string round robin."
+      "trigger": "Plucks the next string: the next chord tone, or in unison the next of four."
     },
     "blown": {
       "controls": {
@@ -4758,7 +4764,7 @@
       "controls": {
         "harmonics": "Braids' COLOR: splits one fixed loop length between jet and bore. Moves the embouchure without moving the pitch.",
         "timbre": "Braids' TIMBRE: breath turbulence, 51% depth down to 1%. Backwards, as the module's is: low airy, high steady.",
-        "morph": "Breath pressure, welded at twice the envelope in Braids. Under- or over-blow the pipe until it changes register.",
+        "morph": "Breath pressure. Blow harder and the jet speeds up until the note jumps a register; ease off and it drops back.",
         "macro": "The bore's damping, which Braids ties rigidly to the note and gives no knob. Down for a dark pipe, up for a bright one."
       },
       "trigger": "Restarts the excitation envelope, flushes both delay lines, and clears the reflection filter."

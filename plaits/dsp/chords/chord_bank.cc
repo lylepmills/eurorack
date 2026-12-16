@@ -150,6 +150,10 @@ void ChordBank::UpdateRatios(int chord_index) {
   num_notes_ = PLAITS_CHORD_ARP_LENGTHS_REF[chord_index];
 }
 
+float ChordBank::semitones(int note) const {
+  return static_cast<float>(PLAITS_CHORD_CENTS_REF[chord_index_][note]) * 0.01f;
+}
+
 void ChordBank::set_chord(float parameter, uint8_t chord_set_option) {
   if (chord_set_option >= PLAITS_CHORD_TABLE_COUNT_REF) {
     chord_set_option = 0;

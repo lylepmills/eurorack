@@ -296,6 +296,11 @@ struct PostProcessingSettings {
   // a continuous vowel sound (which needs to be enveloped by the LPG)
   // or a word/sentence (which is already enveloped).
   bool already_enveloped;
+  // Where TWIST rests while no knob is assigned to it. Most engines keep their
+  // original sound at the midpoint, the default. One whose TWIST starts from
+  // the original and only adds to it sets 0 in its Init, so that the original
+  // is what plays until the player asks for more.
+  float resting_twist;
 };
 
 class Engine {
@@ -451,6 +456,7 @@ class EngineRegistry {
     s->already_enveloped = already_enveloped;
     s->out_gain = out_gain;
     s->aux_gain = aux_gain;
+    s->resting_twist = 0.5f;
     ++num_engines_;
   }
   

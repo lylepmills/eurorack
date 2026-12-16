@@ -337,8 +337,10 @@ void VowelEngine::Render(
 
   const float spread = ApplyTwist(
       1.0f, kVowelMinSpread, kVowelMaxSpread, parameters.harmonics);
-  const float grain = ApplyTwist(
-      1.0f, kVowelMinGrain, kVowelMaxGrain, parameters.twist);
+  // Interpolated as the inverse, so equal knob steps are equal steps in the
+  // ramp's slope; the ends match the old 0.2x and 3x grains.
+  const float grain = 1.0f / ApplyTwist(
+      1.0f, 1.0f / kVowelMinGrain, 1.0f / kVowelMaxGrain, parameters.twist);
   // At TWIST's detent ApplyTwist returns exactly 1.0f, so this is exactly
   // 1.0f and the envelope below reduces to Braids' `255 - (phase >> 24)`.
   const float inverse_grain = 1.0f / grain;

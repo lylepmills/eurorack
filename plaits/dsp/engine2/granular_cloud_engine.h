@@ -52,10 +52,12 @@
 //
 //   HARMONICS  Scatter    Braids' COLOR: the per-grain random pitch offset.
 //   TIMBRE     Grain      Braids' TIMBRE: grain length, long to short.
-//   MORPH      Shape      where the Hann window peaks. Braids' window is fixed
-//                         and symmetric; this slides the peak from late (a
-//                         reversed swell) through Braids' Hann at noon to
-//                         early (a struck grain).
+//   MORPH      Shape      the grain window's shape, which Braids fixes as a
+//                         Hann: a pointed puff at 0, Braids' Hann at noon, a
+//                         flat top with clicking edges at 1. (Until 2026-12 it
+//                         moved the window's peak from late to early, but a
+//                         grain a few ms long has no audible direction, so
+//                         the two ends sounded alike.)
 //   TWIST      Density    the respawn probability. Braids fixes it at 0x4000
 //                         in 0x10000 (line 2026), i.e. one chance in four per
 //                         250 us slot; this runs it from 1/64 -- a sputtering,
@@ -262,11 +264,14 @@ const float kGranularCloudRateBase = 2048.0f;
 const uint32_t kGranularCloudEnvelopeEnd = 1 << 24;
 const int kGranularCloudRateShift = 4;
 
-// Where the Hann window peaks. 0.5 is Braids' symmetric window and is what
-// Shape returns at noon; the ends stop short of 0 and 1 so the window always
-// has both an attack and a decay.
-const float kGranularCloudPeakLate = 0.9f;
-const float kGranularCloudPeakEarly = 0.1f;
+// How much of the grain the window's flat top covers at MORPH 1.
+const float kGranularCloudFlatTop = 0.95f;
+
+// Steps in the pointed window's table, which holds its rising half.
+const int kGrainWindowSteps = 16;
+
+// Seeds TWIST's grain-length variation.
+const uint32_t kGranularCloudLengthSeed = 0x9e3779b9;
 
 // Each grain contributes a quarter of full scale, which is Braids' `>> 17` on
 // a product of two 15-bit quantities (digital_oscillator.cc:2049).
@@ -311,7 +316,7 @@ class GranularCloudEngine : public Engine {
 
  private:
   void ScheduleGrains(int timbre_code, int color_code, uint32_t spawn_threshold,
-      float base_increment);
+      float base_increment, float length_jitter);
   inline uint32_t NextWord();
 
   struct Grain {
@@ -324,10 +329,14 @@ class GranularCloudEngine : public Engine {
   Grain grain_[kGranularCloudNumGrains];
 
   float aux_phase_;
-  float peak_position_;
+  float shape_;
+  // The rising half of the pointed grain window, for the current shape_.
+  float pointed_window_[kGrainWindowSteps + 2];
+  bool pointed_window_ready_;
 
   int scheduler_countdown_;
   uint32_t rng_state_;
+  uint32_t length_rng_state_;
 
   DISALLOW_COPY_AND_ASSIGN(GranularCloudEngine);
 };

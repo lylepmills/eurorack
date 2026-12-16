@@ -149,10 +149,13 @@
 // for this engine -- does not make the low register any closer.
 //
 // THE FOURTH MACRO.
-//   MORPH  Chord width   Scales the three fixed offsets (+12, +15.125, +19
-//                         semitones) from unison at 0 through Braids' own
-//                         voicing at 0.5 to double the spread at 1 --
-//                         reshaping the chord itself, which neither the
+//   MORPH  Chord width   Opens the chord above a fixed lowest filter (an
+//                         octave over the note): unison, octave and fifth,
+//                         Braids' own voicing at 0.5 (+12, +15.125, +19),
+//                         minor seventh, and a wide open voicing. Until
+//                         2026-12 it scaled all three offsets, so the whole
+//                         sound climbed two octaves with the knob. It
+//                         reshapes the chord itself, which neither the
 //                         module (the offsets are hardwired) nor Plaits'
 //                         particle-noise (which has no fixed intervals to
 //                         begin with, only a randomised cluster) can do.
@@ -253,8 +256,7 @@ namespace plaits {
 
 // The three filters' fixed intervals above the note, in semitones --
 // digital_oscillator.cc:2108 (0x600 = 1536 = 12*128), :2114 (0x980 = 2432 =
-// 19*128), :2119 (0x790 = 1936 = 15.125*128). MORPH's Chord width scales all
-// three together; 1.0 (MORPH at 0.5) is the module exactly.
+// 19*128), :2119 (0x790 = 1936 = 15.125*128). MORPH at 0.5 is these exactly.
 const float kParticleFilter1Interval = 12.0f;
 const float kParticleFilter2Interval = 19.0f;
 const float kParticleFilter3Interval = 15.125f;

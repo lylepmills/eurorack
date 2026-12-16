@@ -321,7 +321,21 @@ const size_t kFlutedBoreLength = 4096;
 const size_t kFlutedJetLength = 1024;
 
 // digital_oscillator.cc:1365 -- kDCBlockingPole = uint16_t(0.99 * 4096).
-const int32_t kFlutedDcBlockingPole = 4055;
+// The loop's DC blocker. Braids fixes its pole at 4055/4096, a ~153 Hz
+// high-pass at the 96 kHz internal rate -- right on the fundamental of the
+// lowest notes, which it weakened until the third mode held the loop as well
+// as the first: breath noise then flipped low notes up a twelfth and nothing
+// brought them back. Its corner follows the note instead, a quarter of the
+// fundamental, capped at Braids' own, so notes above about 612 Hz are
+// unchanged.
+const float kFlutedDcCornerMax = 153.0f;
+#ifdef PLAITS_LAB_BRAIDS_REFERENCE
+// The A/B against the module (ab_engine.py) keeps Braids' fixed corner, so
+// that it still measures everything else in the loop.
+const float kFlutedDcCornerRatio = 100.0f;
+#else
+const float kFlutedDcCornerRatio = 0.25f;
+#endif  // PLAITS_LAB_BRAIDS_REFERENCE
 
 // The excitation envelope's plateau index. Braids clamps excitation_ptr to
 // LUT_BLOWING_ENVELOPE_SIZE - 32 = 360 at the end of every block (1456-1458);

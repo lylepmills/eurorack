@@ -321,6 +321,9 @@ void UndertowEngine::Render(
   float main_sum = 0.0f;
   float aux_sum = 0.0f;
   for (int i = 0; i < kNumUndertowVoices; ++i) {
+    // Above noon the anchor is pulled through zero to the negative of the
+    // dividers' shared series (after this loop), so at the top of MORPH it
+    // cancels that series; the lower half is unchanged.
     const float balance = i == 0
         ? 1.45f - 0.65f * parameters.morph
         : 0.32f + 1.08f * parameters.morph;
@@ -332,6 +335,16 @@ void UndertowEngine::Render(
     const float polarity = (i & 1) ? 1.0f : -1.0f;
     aux_target[i] = i == 0 ? 0.0f : registration[i] * polarity;
     aux_sum += fabsf(aux_target[i]);
+  }
+  if (parameters.morph > 0.5f) {
+    float shared = 0.0f;
+    for (int i = 1; i < kNumUndertowVoices; ++i) {
+      shared += main_target[i] / static_cast<float>(i + 1);
+    }
+    const float cancel = 2.0f * parameters.morph - 1.0f;
+    main_sum -= fabsf(main_target[0]);
+    main_target[0] += (-shared - main_target[0]) * cancel;
+    main_sum += fabsf(main_target[0]);
   }
   const float main_gain = main_sum > 0.0f ? 0.86f / main_sum : 0.0f;
   const float aux_gain = aux_sum > 0.0f ? 0.76f / aux_sum : 0.0f;

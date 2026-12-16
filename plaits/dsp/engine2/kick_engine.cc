@@ -148,6 +148,9 @@ void KickEngine::Render(
   if (target_gain0 > 1.0f) target_gain0 = 1.0f;
   float target_gain1 = 2.0f * parameters.morph;
   if (target_gain1 > 1.0f) target_gain1 = 1.0f;
+  // Squared, so the balance moves twice as fast in dB near noon.
+  target_gain0 *= target_gain0;
+  target_gain1 *= target_gain1;
 
   ParameterInterpolator resonance_modulation(
       &resonance_domain_, target_resonance_domain, size);

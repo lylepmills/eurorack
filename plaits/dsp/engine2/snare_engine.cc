@@ -259,8 +259,19 @@ void SnareEngine::Render(
     tone1_resonance_domain = SvfResonanceDomain(
         kSnareTone1ResonanceBase +
         FloorNonNegative(decay * kSnareResonanceDecayScale));   // :2406
-    pulse3_decay = (kSnarePulse3DecayBase +
-        FloorNonNegative(decay * kSnarePulse3DecayScale)) *
+    // Braids' `decay >> 14` only ever reaches a couple of integers, so on its
+    // own HARMONICS would switch between two noise lengths. HARMONICS 0 and 1
+    // keep Braids' own coefficients; between them the coefficient's distance
+    // from 1 (the decay rate) moves in a straight line instead of one step.
+    const float rate_low = kSnarePulse3Unity - kSnarePulse3DecayBase -
+        FloorNonNegative((kSnareDecayPitchBase - pitch_q7) * kSnarePulse3DecayScale);
+    const float decay_high = kSnareDecayPitchBase - pitch_q7 +
+        (32767.0f - kSnareColorDecayThreshold);
+    const float rate_high = kSnarePulse3Unity - kSnarePulse3DecayBase -
+        FloorNonNegative(min(decay_high, kSnareDecayMax) * kSnarePulse3DecayScale);
+    const float rate = rate_low + (rate_high - rate_low) *
+        parameters.harmonics;
+    pulse3_decay = (kSnarePulse3Unity - rate) *
         kSnarePulse3DecayNormalize;   // :2407
 
     pulse0.Trigger(kSnarePulse0DelayTicks, kSnarePulse0Level);   // :2409

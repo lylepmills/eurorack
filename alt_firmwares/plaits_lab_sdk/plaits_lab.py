@@ -1039,13 +1039,14 @@ def report_cpu_reference_ratio(cost: dict[str, Any] | None) -> None:
 
 def compile_renderer(
     package: dict[str, Any], output: Path, requested_compiler: str | None,
-    sanitizers: bool = False,
+    sanitizers: bool = False, defines: tuple[str, ...] = (),
 ) -> None:
     manifest = package["manifest"]
     compiled = engine_translation_units(package, Path(__file__).with_name("render_model.cc"))
     command = [
         compiler_path(requested_compiler),
         "-std=c++11", MATH_CONSTANTS_DEFINE, LEGACY_MACRO_ALIAS_DEFINE, "-DTEST", "-O2", "-Wall", "-Werror",
+        *(f"-D{define}" for define in defines),
         "-Wno-unused-variable", "-Wno-unused-parameter",
         "-Wno-unused-local-typedefs", "-Wno-deprecated-declarations",
         # Same reason as -Wno-unused-variable above, for the two warnings that

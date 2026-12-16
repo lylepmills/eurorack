@@ -269,7 +269,7 @@ const float kSawSwarmResonanceStock = 1.0f / kSawSwarmDampStock;
 // peak at all) at macro=0, a controlled resonant peak at macro=1. Unlike
 // Braids' naive filter, the ZDF `stmlib::Svf` has no stability ceiling to
 // respect here -- ordinary Q bounds.
-const float kSawSwarmResonanceCalm = 0.35f;
+const float kSawSwarmResonanceCalm = 0.15f;
 const float kSawSwarmResonancePeak = 3.0f;
 
 // Sum-gain from digital_oscillator.cc:220-227: seven +-1 naive sawtooths

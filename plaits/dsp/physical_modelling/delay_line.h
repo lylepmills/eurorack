@@ -91,6 +91,21 @@ class DelayLine {
     return (((a * f) - b_neg) * f + c) * f + x0;
   }
 
+  // The same interpolation as ReadHermite at a whole delay of `delay_integral`
+  // and at one sample less, for a fraction whose four tap weights the caller
+  // has already worked out.
+  inline void ReadWeightedPair(
+      size_t delay_integral, const float* w, T* at, T* before) const {
+    const size_t t = write_ptr_ + delay_integral + max_delay;
+    const T x0 = line_[(t - 2) % max_delay];
+    const T x1 = line_[(t - 1) % max_delay];
+    const T x2 = line_[t % max_delay];
+    const T x3 = line_[(t + 1) % max_delay];
+    const T x4 = line_[(t + 2) % max_delay];
+    *before = x0 * w[0] + x1 * w[1] + x2 * w[2] + x3 * w[3];
+    *at = x1 * w[0] + x2 * w[1] + x3 * w[2] + x4 * w[3];
+  }
+
  private:
   size_t write_ptr_;
   T* line_;

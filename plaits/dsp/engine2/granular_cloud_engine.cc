@@ -58,23 +58,62 @@ inline float BraidsSine(float phase) {
 // 3.03e-5, which is 0.99 LSB of 32767, worst at index 10 -- measured against
 // the table extracted from braids/resources.cc, not asserted.
 //
-// `peak` slides where the window crests. At 0.5 the warp is the identity and
-// this is Braids' window exactly.
+// MORPH reshapes that window. At noon it is Braids' Hann exactly. Toward 0
+// the Hann is raised to a power, up to 4: a narrower, pointed puff. Toward 1
+// it opens into a Tukey window whose flat top grows to 95% of the grain, a
+// near-rectangle whose sharp edges click and buzz.
 //
-// `rise` and `fall` are 0.5 / peak and 0.5 / (1 - peak), computed by the
-// caller once per block (or per sample while MORPH moves) instead of dividing
-// here for every grain: a float divide is 14 cycles on the M4 and stalls the
-// FPU, and this ran four of them per sample. Multiplying by the reciprocal
-// differs from the division by at most an ulp of the window.
-inline float GrainEnvelope(float position, float peak, float rise, float fall) {
-  if (position >= 1.0f) {
-    return 0.0f;
+// The pointed side is sin^q for q from 2 (the Hann) to 8. A true power of each
+// grain on each sample does not fit the module's budget, so its rising half is
+// a table, rebuilt on the blocks where MORPH moves, and a q between two whole
+// powers is their blend. Together they stay within 2% of full scale of the
+// true power.
+struct GrainWindow {
+  float edge;
+  float edge_rate;
+  bool pointed;
+
+  // shape runs from -1 (pointed) through 0 (the Hann) to +1 (flat-topped).
+  inline void SetFlat(float shape) {
+    edge = 0.5f - 0.5f * kGranularCloudFlatTop * shape;
+    edge_rate = 0.5f / edge;
   }
-  const float warped = position < peak
-      ? position * rise
-      : 0.5f + (position - peak) * fall;
-  return 0.5f - 0.5f * Sine(warped + 0.25f);
-}
+
+  static void BuildPointed(float shape, float* table) {
+    const float q = -6.0f * shape;
+    int whole = static_cast<int>(q);
+    CONSTRAIN(whole, 0, 5);
+    const float next = q - static_cast<float>(whole);
+    for (int i = 0; i <= kGrainWindowSteps; ++i) {
+      const float sine = lut_sine[
+          i * (kSineLUTQuadrature / kGrainWindowSteps)];
+      float power = sine * sine;
+      for (int j = 0; j < whole; ++j) {
+        power *= sine;
+      }
+      table[i] = power * (1.0f - next + next * sine);
+    }
+    table[kGrainWindowSteps + 1] = 1.0f;  // Read at from_end 0.5 exactly.
+  }
+
+  inline float Read(float position, const float* table) const {
+    if (position >= 1.0f) {
+      return 0.0f;
+    }
+    // The window is symmetric, so only its rising half is needed.
+    const float from_end = position < 0.5f ? position : 1.0f - position;
+    if (pointed) {
+      const float x = from_end * (2.0f * kGrainWindowSteps);
+      const int i = static_cast<int>(x);
+      return table[i] +
+          (table[i + 1] - table[i]) * (x - static_cast<float>(i));
+    }
+    if (from_end >= edge) {
+      return 1.0f;
+    }
+    return 0.5f - 0.5f * SineNoWrap(from_end * edge_rate + 0.25f);
+  }
+};
 
 }  // namespace
 
@@ -93,6 +132,7 @@ void GranularCloudEngine::Init(BufferAllocator* allocator) {
   // the generator had got to -- which is how the module behaves, its generator
   // being global and shared with every other shape.
   rng_state_ = kGranularCloudSeed;
+  length_rng_state_ = kGranularCloudLengthSeed;
   Reset();
 }
 
@@ -108,7 +148,8 @@ void GranularCloudEngine::Reset() {
     grain_[i].envelope_phase_increment = 0;
   }
   aux_phase_ = 0.0f;
-  peak_position_ = 0.5f;
+  shape_ = 0.0f;
+  pointed_window_ready_ = false;
   scheduler_countdown_ = 0;
 }
 
@@ -117,7 +158,8 @@ void GranularCloudEngine::ScheduleGrains(
     int timbre_code,
     int color_code,
     uint32_t spawn_threshold,
-    float base_increment) {
+    float base_increment,
+    float length_jitter) {
   for (int i = 0; i < kGranularCloudNumGrains; ++i) {
     Grain* g = &grain_[i];
     if (g->envelope_phase <= kGranularCloudEnvelopeEnd &&
@@ -140,6 +182,14 @@ void GranularCloudEngine::ScheduleGrains(
         kGranularCloudRateBase * SemitonesToRatio(
             static_cast<float>(index) * kGranularCloudRateSemitonesPerStep));
     g->envelope_phase_increment = rate << kGranularCloudRateShift;
+    if (length_jitter > 0.0f) {
+      length_rng_state_ = length_rng_state_ * 1664525u + 1013904223u;
+      const float random = static_cast<float>(length_rng_state_ >> 8) *
+          (1.0f / 16777216.0f);
+      g->envelope_phase_increment = static_cast<uint32_t>(
+          static_cast<float>(g->envelope_phase_increment) *
+          SemitonesToRatio(12.0f * length_jitter * (2.0f * random - 1.0f)));
+    }
     g->envelope_phase = 0;
     g->phase_increment = base_increment;
 
@@ -191,18 +241,27 @@ void GranularCloudEngine::Render(
       kGranularCloudSpawnMax,
       parameters.twist);
   const uint32_t spawn_threshold = static_cast<uint32_t>(spawn);
+  // Above noon, density also varies each grain's length, by up to half an
+  // octave either way, so at full density the four grains no longer restart in
+  // lockstep. The variation has its own generator: Braids' sequence is
+  // untouched.
+  const float length_jitter = max(0.0f, parameters.twist - 0.5f);
 
   float morph = parameters.morph;
   CONSTRAIN(morph, 0.0f, 1.0f);
-  const float target_peak = kGranularCloudPeakLate +
-      (kGranularCloudPeakEarly - kGranularCloudPeakLate) * morph;
+  const float target_shape = 2.0f * morph - 1.0f;
 
-  // Unless MORPH moved, the window's peak is constant over the block, and so
-  // are its reciprocals.
-  const bool peak_moving = target_peak != peak_position_;
-  float rise = 0.5f / target_peak;
-  float fall = 0.5f / (1.0f - target_peak);
-  ParameterInterpolator peak_modulation(&peak_position_, target_peak, size);
+  // Unless MORPH moved, the window is constant over the block.
+  const bool shape_moving = target_shape != shape_;
+  GrainWindow window;
+  window.pointed = target_shape < 0.0f;
+  window.SetFlat(max(target_shape, 0.0f));
+  if (window.pointed && (shape_moving || !pointed_window_ready_)) {
+    GrainWindow::BuildPointed(target_shape, pointed_window_);
+    pointed_window_ready_ = true;
+  }
+  const bool flat_moving = shape_moving && !window.pointed;
+  ParameterInterpolator shape_modulation(&shape_, target_shape, size);
 
   float pan_left[kGranularCloudNumGrains];
   float pan_right[kGranularCloudNumGrains];
@@ -228,15 +287,16 @@ void GranularCloudEngine::Render(
     }
 #endif
     if (scheduler_countdown_ <= 0) {
-      ScheduleGrains(timbre_code, color_code, spawn_threshold, base_increment);
+      ScheduleGrains(
+          timbre_code, color_code, spawn_threshold, base_increment,
+          length_jitter);
       scheduler_countdown_ = kGranularCloudSchedulerPeriod;
     }
     --scheduler_countdown_;
 
-    const float peak = peak_modulation.Next();
-    if (peak_moving) {
-      rise = 0.5f / peak;
-      fall = 0.5f / (1.0f - peak);
+    const float shape = shape_modulation.Next();
+    if (flat_moving) {
+      window.SetFlat(max(shape, 0.0f));
     }
 
     float mono = 0.0f;
@@ -253,8 +313,9 @@ void GranularCloudEngine::Render(
       }
       g->envelope_phase += g->envelope_phase_increment;
 
-      const float envelope = GrainEnvelope(
-          static_cast<float>(g->envelope_phase) * inverse_end, peak, rise, fall);
+      const float envelope = window.Read(
+          static_cast<float>(g->envelope_phase) * inverse_end,
+          pointed_window_);
       const float value = BraidsSine(g->phase) * envelope *
           kGranularCloudGrainGain;
 

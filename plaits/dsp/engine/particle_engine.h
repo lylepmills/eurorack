@@ -60,6 +60,7 @@ class ParticleEngine : public Engine {
   virtual bool stereo_capable() const { return PLAITS_STEREO_PARTICLE_NOISE; }
 
  private:
+  ChordSnap chord_snap_;
   Particle particle_[kNumParticles];
   Diffuser diffuser_;
   stmlib::Svf post_filter_;

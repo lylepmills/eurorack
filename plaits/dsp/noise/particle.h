@@ -33,11 +33,14 @@
 #include "stmlib/dsp/filter.h"
 #include "stmlib/utils/random.h"
 
+#include "plaits/dsp/chords/chord_snap.h"
 #include "plaits/dsp/copyable_svf.h"
 #include "plaits/dsp/local_random.h"
 
 namespace plaits {
 
+// Each particle's random pitch can snap to a chord: pass a ChordSnap, or NULL
+// to leave it free.
 class Particle {
  public:
   Particle() { }
@@ -55,6 +58,7 @@ class Particle {
       float frequency,
       float spread,
       float q,
+      const ChordSnap* chord,
       float* out,
       float* aux,
       size_t size) {
@@ -72,8 +76,12 @@ class Particle {
         s = u * gain;
         if (can_radomize_frequency) {
           const float u = 2.0f * random.GetFloat() - 1.0f;
+          float semitones = spread * u;
+          if (chord) {
+            semitones = chord->Process(semitones);
+          }
           const float f = std::min(
-              stmlib::SemitonesToRatio(spread * u) * frequency,
+              stmlib::SemitonesToRatio(semitones) * frequency,
               0.25f);
           pre_gain = 0.5f / stmlib::Sqrt(q * f * stmlib::Sqrt(density));
           filter.set_f_q<stmlib::FREQUENCY_DIRTY>(f, q);
@@ -100,6 +108,7 @@ class Particle {
       float frequency,
       float spread,
       float q,
+      const ChordSnap* chord,
       float left_gain,
       float right_gain,
       float* left,
@@ -119,8 +128,12 @@ class Particle {
         s = u * gain;
         if (can_radomize_frequency) {
           const float u = 2.0f * random.GetFloat() - 1.0f;
+          float semitones = spread * u;
+          if (chord) {
+            semitones = chord->Process(semitones);
+          }
           const float f = std::min(
-              stmlib::SemitonesToRatio(spread * u) * frequency,
+              stmlib::SemitonesToRatio(semitones) * frequency,
               0.25f);
           pre_gain = 0.5f / stmlib::Sqrt(q * f * stmlib::Sqrt(density));
           filter.set_f_q<stmlib::FREQUENCY_DIRTY>(f, q);

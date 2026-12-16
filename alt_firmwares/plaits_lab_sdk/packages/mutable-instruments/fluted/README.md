@@ -129,7 +129,7 @@ a positive-biased range.
 |---|---|---|
 | HARMONICS | Embouchure | Braids' COLOR: the jet/bore split of one fixed loop length, 18.75% to 30.86% jet. Moves the embouchure without moving the pitch. |
 | TIMBRE | Air | Braids' TIMBRE: breath turbulence, 51.3% depth down to 1.3%. Runs backwards, as the module's does. |
-| MORPH | Blow | Breath pressure, welded at twice the excitation envelope in Braids. |
+| MORPH | Blow | Breath pressure, welded at twice the excitation envelope in Braids. Above noon it also speeds the jet, so the note overblows. |
 | TWIST | Body | An offset on the note index Braids uses to pick the reflection filter's corner, which Braids gives no knob at all. |
 
 Blow and Body are the two Braids does not have, and both are stock at noon.
@@ -149,6 +149,16 @@ stay inside what was measured. Across them the tone really moves — at MIDI 45
 Blow runs a 6007 Hz spectral centroid at its floor through 6734 Hz at noon to
 7203 Hz at its ceiling, and the register jumps with it, which is the flute
 gesture the module cannot make.
+
+Two things in the loop are not Braids' (2026-12). Above noon Blow shortens the
+jet's delay, as the breath to the −3 power, and lengthens the bore to match: in
+Braids the jet's delay depends on the embouchure alone, so more breath could
+never tip the pipe into the next register. And the loop's DC blocker follows
+the note, at a quarter of the fundamental up to Braids' fixed 152.9 Hz. Fixed
+there, it weakened the lowest fundamentals until breath noise could flip a low
+note up a twelfth and leave it there. Notes above about 612 Hz are unchanged.
+The A/B in `tests/ab.json` keeps the fixed corner (`PLAITS_LAB_BRAIDS_REFERENCE`,
+set by `ab_engine.py`), so it still measures the rest of the loop.
 
 ## Outputs
 

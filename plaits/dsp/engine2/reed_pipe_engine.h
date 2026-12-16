@@ -24,10 +24,12 @@ const size_t kReedPipeDelaySize = 2048;
 // breath pressure can never park the reed shut.
 const float kReedPipeRestOpening = 0.40f;
 
-// Stiffness acts on the oscillating part of the pressure difference only, so
-// it can span a wide range without moving the reed's operating point.
-const float kReedPipeStiffnessMin = 2.0f;
-const float kReedPipeStiffnessRange = 12.0f;
+// The reed's compliance, from 14 (MORPH 0, loose) down to 1.2 (MORPH 1,
+// stiff): the range is log2(14 / 1.2) octaves, in semitones. It acts on the
+// oscillating part of the pressure difference only, so it can span a wide
+// range without moving the reed's operating point.
+const float kReedPipeLoosestCompliance = 14.0f;
+const float kReedPipeComplianceRange = 42.5316f;
 
 // Reflection-filter corner, in harmonics of the played note. Tracking pitch
 // keeps TWIST, MORPH and TIMBRE responsive across the whole keyboard; with a
@@ -61,7 +63,7 @@ class ReedPipeEngine : public Engine {
   float excitation_;
   float reflection_coefficient_;
   float reflection_brightness_;
-  float reed_stiffness_;
+  float reed_compliance_;
   float breath_noise_;
   float pickup_position_;
   float pickup_amount_;

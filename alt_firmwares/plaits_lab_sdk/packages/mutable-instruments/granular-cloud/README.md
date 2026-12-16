@@ -41,9 +41,11 @@ the scatter, applied as a linear multiple of the phase increment and
 deliberately asymmetric — the `>> 8` on the downward side against `>> 7` on
 the upward one gives a 0.75× to 1.496× spread.
 
-Shape and Density are the two the port adds, both stock at noon. Shape slides
-where the Hann window peaks, which Braids fixes at the middle; Density opens
-the respawn probability that Braids fixes at one in four.
+Shape and Density are the two the port adds, both stock at noon. Shape
+reshapes the grain window, which Braids fixes as a Hann: a pointed puff at the
+bottom, a flat top with clicking edges at the top. Density opens the respawn
+probability that Braids fixes at one in four; above noon it also varies each
+grain's length, so a full cloud does not restart in lockstep.
 
 ## Rate
 

@@ -53,12 +53,15 @@ void ParticleEngine::Init(BufferAllocator* allocator) {
     particle_[i].Init();
   }
   diffuser_.Init(allocator->Allocate<uint16_t>(8192));
+  chord_snap_.Init(allocator);
+  post_processing_settings.resting_twist = 0.0f;
   post_filter_.Init();
   right_post_filter_.Init();
 }
 
 void ParticleEngine::Reset() {
   diffuser_.Reset();
+  chord_snap_.Reset();
 }
 
 // Equal-power gains for the fixed pan positions
@@ -104,11 +107,13 @@ void ParticleEngine::Render(
   const float spread = 48.0f * parameters.harmonics * parameters.harmonics;
   const float raw_diffusion_sqrt = 2.0f * fabsf(parameters.morph - 0.5f);
   const float raw_diffusion = raw_diffusion_sqrt * raw_diffusion_sqrt;
-  const float stock_diffusion = parameters.morph < 0.5f
+  const float diffusion = parameters.morph < 0.5f
       ? raw_diffusion
       : 0.0f;
-  const float diffusion = ApplyTwist(
-      stock_diffusion, 0.0f, 1.0f, parameters.twist);
+  // TWIST: each drop's random pitch snaps to a chord. Fully counter-clockwise
+  // the drops are free, the original sound.
+  const ChordSnap* chord = chord_snap_.Select(
+      parameters.twist, parameters.chord_set_option);
   const bool sync = parameters.trigger & TRIGGER_RISING_EDGE;
   
   fill(&out[0], &out[size], 0.0f);
@@ -132,6 +137,7 @@ void ParticleEngine::Render(
               instantaneous_f0,
               spread,
               q,
+              chord,
               particle_pan_left[particle],
               particle_pan_right[particle],
               out + sample,
@@ -159,6 +165,7 @@ void ParticleEngine::Render(
               instantaneous_f0,
               spread,
               q,
+              chord,
               out + sample,
               aux + sample,
               1);
@@ -183,6 +190,7 @@ void ParticleEngine::Render(
           f0,
           spread,
           q,
+          chord,
           particle_pan_left[i],
           particle_pan_right[i],
           out,
@@ -197,8 +205,8 @@ void ParticleEngine::Render(
 
     // The diffuser is fed with the mono sum, and processed with a wet-only
     // mix so that its output can then be crossfaded - at the mono dry/wet
-    // law - into both channels. At zero diffusion (MORPH past noon at stock
-    // TWIST, or TWIST fully down) it would change nothing: skip it.
+    // law - into both channels. At zero diffusion (MORPH past noon) it would
+    // change nothing: skip it.
     const float amount = 0.8f * diffusion * diffusion;
     if (amount != 0.0f) {
       float mono[kMaxBlockSize];
@@ -222,6 +230,7 @@ void ParticleEngine::Render(
         f0,
         spread,
         q,
+        chord,
         out,
         aux,
         size);

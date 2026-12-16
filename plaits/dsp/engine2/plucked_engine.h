@@ -2,7 +2,7 @@
 // Copyright 2026 Lyle Mills.
 // SPDX-License-Identifier: MIT
 //
-// Braids' PLUK: three round-robin Karplus-Strong voices, each a noise burst
+// Braids' PLUK: round-robin Karplus-Strong voices, each a noise burst
 // dropped into a resonant delay loop and left to ring while the next strike
 // moves on to the next voice.
 //
@@ -127,8 +127,8 @@
 //      (1) at the same time.
 //
 // `kPluckedDelaySize` (1024) matches Braids' own per-voice slot count
-// (digital_oscillator.cc:1105, `1024 >> p->shift` starts at 1024) and keeps
-// three voices at 12 KiB of the engine's 16 KiB arena (SPEC R15) -- but see
+// (digital_oscillator.cc:1105, `1024 >> p->shift` starts at 1024) and makes
+// four voices fill the engine's 16 KiB arena exactly (SPEC R15) -- but see
 // (2): the same NUMBER of slots does not buy the same pitch range once the
 // slots are pinned to one sample each.
 //
@@ -171,29 +171,28 @@
 // invisible to every tests/ab.json case (all of which set triggerHz > 0).
 //
 // THE FOURTH MACRO.
-//   MORPH  Chord    Braids' three voices always strike at whatever note is
+//   MORPH  Chord    Braids' voices always strike at whatever note is
 //                    currently played -- unison, always. Here MORPH picks a
 //                    chord from the module's selected chord table (the shared
 //                    chord bank, editable in Plaits Palette), and successive
-//                    strikes play its tones in turn, so the three ringing
-//                    strings build an arpeggiated chord. Fully CCW is unison,
-//                    exactly the module; the table spans the rest of the
-//                    knob. Tones are the table's own pitches, as written, and
-//                    a chord of four tones cycles over four strikes (the
-//                    fourth re-plucks the oldest string). A new chord starts
+//                    strikes play its tones in turn. Each tone has a string
+//                    of its own, so the tones of an arpeggiated chord all
+//                    ring out together (2026-12; with Braids' three strings
+//                    a fourth tone cut off the first). Fully CCW is unison;
+//                    the table spans the rest of the knob. Tones are the
+//                    table's own pitches, as written, and a new chord starts
 //                    on its first tone. Neither the module nor
 //                    inharmonic-string (also always-unison round robin,
 //                    string_engine.cc:71-77) can do this. Chosen by ear on
 //                    hardware (2026-10-05) over a continuous spread, stepped
 //                    fifth/fourth stacks, a fixed chord list, and table
 //                    variants that dropped or folded tones.
-//   TWIST  Stretch  Scales how far `update_probability` is allowed to fall
-//                    below "always filter" -- 0 disables the stochastic
-//                    detuning entirely at every TIMBRE setting (a clean,
-//                    un-stretched decay throughout), 0.5 reproduces
-//                    Braids' own top-TIMBRE ceiling exactly, 1.0 pushes the
-//                    thinning well past what a real PLUK can reach, into a
-//                    sparse, broken, almost-frozen loop.
+//   TWIST  Tone     The colour of the noise burst that plucks the string:
+//                    white at noon, as Braids', duller below and brighter
+//                    above, level-matched. Until 2026-12 this was Stretch,
+//                    which scaled how far `update_probability` falls below
+//                    "always filter" and so did nothing unless TIMBRE was in
+//                    its top half.
 //
 // REFERENCE RENDERER FIX (Lyle: worth knowing about, not just for this
 // engine). `braids/test/render_braids_model.cc`'s `MacroOscillator osc` was
@@ -239,7 +238,7 @@
 // kept. AC RMS and spectrum still pass there at a modest tolerance
 // (-1.0 dB, 2.6 dB against 2.5/3.0 dB), left tight rather than widened.
 //
-// OUT: all three voices, summed, hard-clamped to +-1 (digital_oscillator.cc
+// OUT: all four voices, summed, hard-clamped to +-1 (digital_oscillator.cc
 // :1181 CLIPs the identical sum) -- a bounded expression of individually-
 // bounded terms (SPEC R1), so this engine uses a positive gain. AUX (mono):
 // the raw excitation noise only, summed across whichever voices are
@@ -264,13 +263,20 @@
 
 namespace plaits {
 
-// digital_oscillator.h:49.
+// Braids has three (digital_oscillator.h:49). A chord has up to four tones, and
+// with a string each none of them cuts another off.
+#ifdef PLAITS_LAB_BRAIDS_REFERENCE
+// The A/B against the module (ab_engine.py) counts Braids' strings: the
+// fourth adds a ringing tail, up to 1.7 dB in these cases.
 const int kNumPluckVoices = 3;
+#else
+const int kNumPluckVoices = 4;
+#endif  // PLAITS_LAB_BRAIDS_REFERENCE
 
 // Matches Braids' own per-voice buffer cap (digital_oscillator.cc:1105);
 // see the header's DELAY-LINE MODEL note for why a fixed-size fractional
-// delay line reproduces the same effective filter rate. Three voices at
-// 1024 floats fit in 12 KiB of the engine's 16 KiB arena.
+// delay line reproduces the same effective filter rate. Four voices of
+// 1024 floats fill the engine's 16 KiB arena exactly.
 const size_t kPluckedDelaySize = 1024;
 const float kPluckedMinPeriod = 4.0f;
 
@@ -298,13 +304,13 @@ const float kPluckedWidthGain = 1.5f;
 const float kPluckedWidthBase = 8192.0f;
 const float kPluckedWidthFull = 65536.0f;
 
-// TWIST: Stretch, scales how far below 1.0 the update-probability fraction
-// may fall. 1.0 at twist=0.5 reproduces Braids' own ceiling exactly.
-const float kPluckedMaxStretch = 2.5f;
+// TWIST: Tone. The dark side's low-pass pole with its cutoff at 24 kHz, as a
+// decay in semitones: 2 pi * 24000 / 47872 nepers.
+const float kPluckedToneOpenPole = 54.533f;
 
 // string_engine.cc:60, reused verbatim for the same round-robin-into-
 // stereo-position idiom.
-extern const float kPluckedPan[kNumPluckVoices];
+extern const float kPluckedPan[];
 
 class PluckedEngine : public Engine {
  public:
@@ -326,6 +332,14 @@ class PluckedEngine : public Engine {
   float period_[kNumPluckVoices];
   float min_period_[kNumPluckVoices];
   float excitation_remaining_[kNumPluckVoices];
+  float burst_lowpass_[kNumPluckVoices];
+  float burst_previous_[kNumPluckVoices];
+
+  void UpdateTone(float twist);
+  float tone_;
+  float tone_lowpass_;
+  float tone_difference_;
+  float tone_gain_;
 
   // MORPH's chord: the knob's slot (0 = unison, then the table), refreshed
   // every block so the hysteresis tracks the knob, and the tones a strike
