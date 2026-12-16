@@ -32,7 +32,7 @@
         "tone": "green"
       },
       "version": "1.0.0",
-      "digest": "sha256:2be100946e76c7c4db97145d46edfa82e1c956f9c93578d7fdfb1aa94c0001aa",
+      "digest": "sha256:a7e249bacbd2007e311ecf2949ec858003b46dc259833ce8166ef9763c543561",
       "documentationDigest": "sha256:10385a1ca2561134eecc9ecaf912e13e019bd44c9f5b1743a4b34545dd4e8ba1",
       "manual": {
         "controls": {
@@ -77,7 +77,7 @@
         "tone": "green"
       },
       "version": "1.0.0",
-      "digest": "sha256:fb8203743de4b5d2da10b807475142a907cb6676062a1e27ed55f96879b2985d",
+      "digest": "sha256:71b2438af8ee0ed2a71311363c10d968c9838a8201db04212e23587bce495472",
       "documentationDigest": "sha256:29da22de50e88b987e352041a5fd83d3e89515fee6c802a765a9e7f9c153a055",
       "manual": {
         "controls": {
@@ -122,7 +122,7 @@
         "tone": "green"
       },
       "version": "1.0.0",
-      "digest": "sha256:981e28b810793be2c46dc90eca0c7477701447ab34270ded1012d1ef82807009",
+      "digest": "sha256:ff905ec29ac6d7cd69961ca2a67a08e51cd21f213ddc59c5296fbcf576745e4f",
       "documentationDigest": "sha256:7b3070c69a72cc44e2fc2d5cb7cd30e421a8677ee8326547ef0773d36af84093",
       "manual": {
         "controls": {
@@ -166,7 +166,7 @@
         "tone": "green"
       },
       "version": "1.0.0",
-      "digest": "sha256:3ff3063d858723f8c20d3c4aa5d1daa34daa2ab7f5bc88c1f10cedb364af9905",
+      "digest": "sha256:93784f1f13a8970a06a919c637c219d5a77952c5abebaad4533e694e4bbc98ab",
       "documentationDigest": "sha256:cddaf571ca106c3b4c2a548351663dd3f05655aab7de3073d099500110f6abd5",
       "manual": {
         "controls": {
@@ -210,7 +210,7 @@
         "tone": "green"
       },
       "version": "1.0.0",
-      "digest": "sha256:1da739e9ab72b6f8e5616b3a549e96683b5eabb43f8f8f98f58b9dbe411b0020",
+      "digest": "sha256:aba6c8d7d36a4a95c48cc21b52b3eb776ff0d24fedcdc2dad4c308b98e2f9db3",
       "documentationDigest": "sha256:6b060d78228cedd5a80272714d2166e183db155b043adc651dd8396580d7aa15",
       "manual": {
         "controls": {
@@ -254,7 +254,7 @@
         "tone": "green"
       },
       "version": "1.0.0",
-      "digest": "sha256:5d8ed54b8fa12ed00f77a84500c4198bfd63775a6ff7d6b3d1d12932341331ab",
+      "digest": "sha256:5ce6c2d4820bd5b682e83c618f430a781e25d924fe739b7548b31c5d19681324",
       "documentationDigest": "sha256:29ff46962c624c5d756f01114b76b1a89bb1405b0cf4396e271ccbb16957a5c1",
       "manual": {
         "controls": {
@@ -298,7 +298,7 @@
         "tone": "green"
       },
       "version": "1.0.0",
-      "digest": "sha256:39d6f9219947ed84336f5d03dc9834dfc45f475029fe01a2901ab6ae1b344592",
+      "digest": "sha256:1c27b8ec9e1e2e3a76dd6f43aba8334dbfff34f148e4cb73cea3727b8550a9b1",
       "documentationDigest": "sha256:3a859701532734d9b913a4b8c12b5f41e1e7ef3de48ade0c499f67ec8aa07b3c",
       "manual": {
         "controls": {
@@ -342,7 +342,7 @@
         "tone": "green"
       },
       "version": "1.0.0",
-      "digest": "sha256:b74b2d49fd2afbde9d023b60a6498149d8d1f24d2a672497af9e876d40789514",
+      "digest": "sha256:253f113973a9960bc493a2e19a3239261dc4de78224e975a91b2e57220a3c04d",
       "documentationDigest": "sha256:c8eff8dccd67678e4f70032ca2fb51886e6cc5db7e82795c833e0ed5cb842efa",
       "manual": {
         "controls": {
@@ -389,7 +389,7 @@
         "chord-bank"
       ],
       "version": "1.0.0",
-      "digest": "sha256:9eb0318bdbee5f88c6215cabe85162dea69cd9b0ae37a7fe5acea36733fd11d2",
+      "digest": "sha256:0a85dafaff98d5240f93719985aec8bedd53630547649efcda6dc03ca63ed5e4",
       "documentationDigest": "sha256:80d07cb2b3e4cae4610d0288f25d777674eec98d35ae384a50d99660a1fee32c",
       "manual": {
         "controls": {
@@ -433,7 +433,7 @@
         "tone": "green"
       },
       "version": "1.0.0",
-      "digest": "sha256:23b413f16f6fdab25e5a8bfce0f33ad24e2845b333e527a77d124e38d0fc79b0",
+      "digest": "sha256:ae7f125486d4d2aa6001dd7e57804bbb6a8ff582df230d1e395f751cbbaf7138",
       "documentationDigest": "sha256:c4950b3c470fa914813b41693376f8a13ab0d0dc3fe0f2bc5ebf442392dcf31d",
       "manual": {
         "controls": {
@@ -480,7 +480,7 @@
         "tone": "green"
       },
       "version": "1.0.0",
-      "digest": "sha256:f0ec0d6d2229843814ab97b48b0d16b994e0818362ad80197d18f95e41e4aa0f",
+      "digest": "sha256:9816318444f5ca4207a74b94e2d95ed7acd02c0846f829c85085eb9d7f2c8e9b",
       "documentationDigest": "sha256:1e167ec409d6a66d944e01debc46740c619dfcd708403718930116903f1a4854",
       "manual": {
         "controls": {
@@ -526,7 +526,7 @@
         "tone": "green"
       },
       "version": "1.0.0",
-      "digest": "sha256:4d6012700cc152d03be33096392eff8a6a4be824955e0b62fc5443464f407aa8",
+      "digest": "sha256:0683be7470fc88e43e7844bcad102029728ee7f2596e98565594d0884e646fa0",
       "documentationDigest": "sha256:25a13ab99dee33cb4d5d750bafaeb6f98bff8c7ef74e61dcf2a9cc2b63b888ea",
       "manual": {
         "controls": {
@@ -570,7 +570,7 @@
         "tone": "red"
       },
       "version": "1.0.0",
-      "digest": "sha256:f00defbdeb842c942d130d44cde0dbbfe7142fd46c3c07530d37abfec90cd449",
+      "digest": "sha256:9a332479866db230d60c6b87a978118f447b59828e6ca69facd293a9766b76f5",
       "documentationDigest": "sha256:66c6745a611123f9309fd6dbe5bc0ddc5437ebaf237012a9fa3b1d33c188d505",
       "manual": {
         "controls": {
@@ -614,7 +614,7 @@
         "tone": "red"
       },
       "version": "1.0.0",
-      "digest": "sha256:abe5268917ebca3bc98525b50245227e1d02f9c31b0a9206377962c9d509de81",
+      "digest": "sha256:87e9ad621fcca2400c4bef09e5e857691a6cba14b74e900d516a33aead0a96cd",
       "documentationDigest": "sha256:31cdf53a3f38be0c9ec2b1d1eda8b53d41aabddfaf1f02f5619b93c20d437a70",
       "manual": {
         "controls": {
@@ -658,7 +658,7 @@
         "tone": "red"
       },
       "version": "1.0.0",
-      "digest": "sha256:a42b63fedddb0ef4ecf6427bfd6bec570f01d4effd048e86e98c9f5e8860920b",
+      "digest": "sha256:f0e13c5f1d7afa9bdbe3ad853ca0b553f041bef14e134d99fc24dc3d536ed4f1",
       "documentationDigest": "sha256:777124f848a99a33d6208874e634ad4fd1e02bb256d9b7e6d6bbe54dfddddac8",
       "manual": {
         "controls": {
@@ -705,7 +705,7 @@
         "physical-string"
       ],
       "version": "1.0.0",
-      "digest": "sha256:65ff8e7f8a16e467a444d3e91b02614e8f30c1919974cdb053e56b199aaf0b77",
+      "digest": "sha256:434b960f2b9c455ead366a55e93e18ff4fd6e6f97e091c2091e9be320f842796",
       "documentationDigest": "sha256:3142f028c13831a694b02a1f563983e29fb724c917adfe29748ede95c6a8c919",
       "manual": {
         "controls": {
@@ -752,7 +752,7 @@
         "physical-modal"
       ],
       "version": "1.0.0",
-      "digest": "sha256:fa2105a2ce7533eaa160f266af2593b7f0b3edd99759b623a8f438c57b7f8d10",
+      "digest": "sha256:afbd0ced529246079f50278d65ab9116b81b8ed42b802681533b8ab3aa1ce582",
       "documentationDigest": "sha256:56f462a745b67956eddb054108013a3e0048a2cf34bc525473413fc1e756f74d",
       "manual": {
         "controls": {
@@ -796,7 +796,7 @@
         "tone": "red"
       },
       "version": "1.0.0",
-      "digest": "sha256:83f9a20b6979b7ed40faa1540d27c39de33527cab39a0dfb71d6f1be39644d5d",
+      "digest": "sha256:2737913e9de4afa764f12e3d08854ef7f96e3fc69d2ef439a610692dbaa1f273",
       "documentationDigest": "sha256:49c0a0c29b76a6d030defeb61b3eb2235a4e6a437786bedd25ef85ff45fd8ef2",
       "manual": {
         "controls": {
@@ -840,7 +840,7 @@
         "tone": "red"
       },
       "version": "1.0.0",
-      "digest": "sha256:f96653a528773213c3ab4180d43e6c47573220234c04d359a7f4642d85863523",
+      "digest": "sha256:e32ed4c57c663fcc1b0a7a5b55369164b9171669798a7bf2fce540bb373bb43f",
       "documentationDigest": "sha256:1867326eb49cbb2092e087ad681dd3e425e694876ab97161880e033dc23af7b4",
       "manual": {
         "controls": {
@@ -885,7 +885,7 @@
         "tone": "red"
       },
       "version": "1.0.0",
-      "digest": "sha256:3c5bb3e989596874816dc3f30e8a9ac2701070e9eb0fc174858ccc767f60a1d6",
+      "digest": "sha256:4cfa5427fbf045276fbe7534e7f0d330f36a59246d29fefc798c2376aeed2b1b",
       "documentationDigest": "sha256:344ca6272fba253fa380188d03ce1c60f22446863fbb58708a9e9a69b06b45cf",
       "manual": {
         "controls": {
@@ -930,7 +930,7 @@
         "tone": "amber"
       },
       "version": "1.0.0",
-      "digest": "sha256:292693eb210d8ee78df52b3ff70e322469b4c7a87b5f39f8aa5052d8b59de443",
+      "digest": "sha256:5e0e0af8d4965743e450242050e79d06753a17091d17751b00ea8d3dd6d4bad0",
       "documentationDigest": "sha256:c8c0d6cf45e1fba8b654de9ab2caebb1b4d3fc4b19bc0028e7d6446be7251754",
       "manual": {
         "controls": {
@@ -974,7 +974,7 @@
         "tone": "amber"
       },
       "version": "1.0.0",
-      "digest": "sha256:432b2457c77c916bdd14ae75dada6bc23f4718358cac923d620eecda2cfa54ee",
+      "digest": "sha256:74c5bad29bd7c8dadcc98f6649340fd237641829b7a2a09c6c1477ecdce5adc7",
       "documentationDigest": "sha256:318fb9bf07e2402c60a0ddbb164a98e1b96f57f8c5c09df04eba7b3504966fbd",
       "manual": {
         "controls": {
@@ -1022,7 +1022,7 @@
         "fm-core"
       ],
       "version": "1.0.0",
-      "digest": "sha256:1ab872816ff76c950c15145150bb541c8443fac53a6578098e839628b3bab267",
+      "digest": "sha256:c03e25108a27e7b8f7e89bb4711953e5b2dab71597900d3a69ca5efb00e4c598",
       "documentationDigest": "sha256:5ebab97ab34e9cba9de05474d30b1b25df8c75da587ceb492543b0231b63d79b",
       "manual": {
         "controls": {
@@ -1071,7 +1071,7 @@
         "fm-core"
       ],
       "version": "1.0.0",
-      "digest": "sha256:38c42149dc1927cd125342ea00d68bb5244d3e031f73a35d777cdb501f27e73c",
+      "digest": "sha256:3eb88dcbe0a31881f430b679939f1e4687f9bb6cfc0d27ea81d014d9c65ffdaf",
       "documentationDigest": "sha256:2e862986408f2e40486f862aebdd389de5ef914a6277bec746f0958642cb788f",
       "manual": {
         "controls": {
@@ -1120,7 +1120,7 @@
         "fm-core"
       ],
       "version": "1.0.0",
-      "digest": "sha256:976b2a342bcb6375abffe35c67f3f32e457e1bf3a06da673d16189602c740c24",
+      "digest": "sha256:b1881e0abbe5804b1c9a28538e37020509890a0a4f55e3136a46aec9bf4b43d2",
       "documentationDigest": "sha256:3b32f1799ab38b374c1d1524da37f86cbbad51b4cba91b7332f34f0d45868a34",
       "manual": {
         "controls": {
@@ -1165,7 +1165,7 @@
         "tone": "amber"
       },
       "version": "1.0.0",
-      "digest": "sha256:310772c372fd704fa7fe3069c779286c8b6c99eee5f584902180342171d569c3",
+      "digest": "sha256:90f24cd2005913a18406d5f112a1f06dbb4cd86a5cc9f357ab4bd52f53ddc822",
       "documentationDigest": "sha256:55ca430f2314f36ed9ee35ea188674a6ac66ded9a5db96634b224f7efb373830",
       "manual": {
         "controls": {
@@ -1213,7 +1213,7 @@
         "chord-bank"
       ],
       "version": "1.0.0",
-      "digest": "sha256:e47400e9f7cba27e12baa86e88faa2a3ce47e2f6d6397107eff167f9860f4d03",
+      "digest": "sha256:7e429d1e1489c0666d722d870da28d706cce96c3655f38abe47ffa8074c8e573",
       "documentationDigest": "sha256:280a414deb2a1d27eb1d7b5aec6a552ed16c60bf93c1d9bf5364e510883ccd43",
       "manual": {
         "controls": {
@@ -1261,7 +1261,7 @@
         "chord-bank"
       ],
       "version": "1.0.0",
-      "digest": "sha256:65856f0d4126ade79b108add56629f0b18122390181f03688839079bc3193605",
+      "digest": "sha256:c4275aff35223390fec13e764f231768b832a15728a936a96dfc480d66cffcf2",
       "documentationDigest": "sha256:3428ef64647bef3ad0eaa19418f4c93cb39755d19804139072ca9307083d956f",
       "manual": {
         "controls": {
@@ -1301,7 +1301,7 @@
         "Mono: a whisper, the same tract driven by noise alone. Stereo: the right channel of the widened pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:ff0239cbf87923fdd1f7fab7f0dd0f3af7f87c6f119dd18a93766670d88845ce",
+      "digest": "sha256:890dc93c46ae52589352cd71119ca6322deba33e8b59129d79f1cc35927a330d",
       "documentationDigest": "sha256:7ab10c5900c9e576dae362da660ae4498a04d2f23100a293697d3a6d22b78b5d",
       "manual": {
         "controls": {
@@ -1341,7 +1341,7 @@
         "Mono: counter-moving chirps. Stereo: selected chirps moving through the right channel."
       ],
       "version": "1.0.0",
-      "digest": "sha256:aa6efa35e49e7797466254e24d0ab49ee4930c8ea14527c5cd1e5fa0b6cdb62a",
+      "digest": "sha256:ea91429dc547fd695ac46104d7cde80401ee07446b94bda2331c795d9c35bf9d",
       "documentationDigest": "sha256:eff93fc32651914a7167ddf03a8dfb2efdf505f22df38d51e06974bc0f88ff96",
       "manual": {
         "controls": {
@@ -1381,7 +1381,7 @@
         "Mono: raw stepped waveform. Stereo: an antipodal readout of the same evolving breakpoints."
       ],
       "version": "1.0.0",
-      "digest": "sha256:aaba3fcaa2f34096cf7e1ff8bea684269bc6f4eeb5dba635abebaf37c8c99f62",
+      "digest": "sha256:a2fe62841826b975b3446920adb1c7d60e57a7b6d8e9562b169566be9063e6e7",
       "documentationDigest": "sha256:1278aae2ee99c011612c3947ad1c93f50e07d314b9e4d9b441f7d8c3bd8e6958",
       "manual": {
         "controls": {
@@ -1421,7 +1421,7 @@
         "Mono: spatial derivative. Stereo: a second pickup one quarter of the scan span away."
       ],
       "version": "1.0.0",
-      "digest": "sha256:bf2ff5cbc3893467557e95d2903cd3c4f8588bf78238f8f37ea64ae2e0d2bc8c",
+      "digest": "sha256:1165d902bb9498313f7627aa317ec81a58de5109ba3bc0348c8f6438b02cc2ba",
       "documentationDigest": "sha256:5d4ba1fe2b40159f846098bf344e47f79dd571d03cfd3ca4b1d2371f7dc8eda3",
       "manual": {
         "controls": {
@@ -1462,7 +1462,7 @@
         "Complementary phase-offset train; the stereo toggle does not change this fixed MAIN/AUX pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:6ce7bcfe047e3e836685a08056e0012caaa366e988f392cf988602e58603ec5e",
+      "digest": "sha256:a9fc0194f34b1f62c343ff16e384ee34288d775d782399153e758f9edbbd62df",
       "documentationDigest": "sha256:257586c48e3f75f491a1ebacbceb906bb86e669cac8e3445d25d8e7b5b53df65",
       "manual": {
         "controls": {
@@ -1502,7 +1502,7 @@
         "Mono: isolated recursive sidebands. Stereo: right blend of the body and recursive sidebands."
       ],
       "version": "1.0.0",
-      "digest": "sha256:9c27c2209c078e8793c334412a955ff8a2604ccfc79ca241a8eb6eb2111a8cf6",
+      "digest": "sha256:f0ef419a0fd7bf0c8a16c5e08ce5286d8c938bb6b282cd22633003c6dd5f20bf",
       "documentationDigest": "sha256:3458f7f0bdc06b341ea729674c137ecbcc163b9039c411cc102a28e77b0a4827",
       "manual": {
         "controls": {
@@ -1542,7 +1542,7 @@
         "Mono: acquisition charge-pump and phase error. Stereo: right blend of the follower and reference oscillators."
       ],
       "version": "1.0.0",
-      "digest": "sha256:d8c9a6598b91ae5ff5c414f5019c0f68d2ad813d45d46b0b9d55f342b2a73e57",
+      "digest": "sha256:0092179d9ea2a39de261a20933f683f631f45a1d905c244aba9bb95d0e2ab831",
       "documentationDigest": "sha256:ce3e52eb585b9e4a8b040e08d41c137829dbe46d9714ef3448a50204a3236795",
       "manual": {
         "controls": {
@@ -1582,7 +1582,7 @@
         "Mono: raw carry stream. Stereo: reversed-order decode of the shared register."
       ],
       "version": "1.0.0",
-      "digest": "sha256:68577415e9fe721a65efb65678420073617aef3e140612f9c7ddf2b34a5cda77",
+      "digest": "sha256:7a661901068d9e372868665679b717f9ed81885b37704b38edd6f510001c7934",
       "documentationDigest": "sha256:e05ea69bb317a4661f97412390374d7b55d6c77c584a0ff3da362fe9d0d2efe7",
       "manual": {
         "controls": {
@@ -1622,7 +1622,7 @@
         "Mono: orthogonal pair differences. Stereo: right spread of the four harmonic voices."
       ],
       "version": "1.0.0",
-      "digest": "sha256:70b72cf91cde6883dc9eb99a734f0005305be3abb9c79f9637e27acf5915573a",
+      "digest": "sha256:5ae8765fd9e988ad6cbb4ecd1401003dceaeb4e538adaf27fbee4eebb99e25a8",
       "documentationDigest": "sha256:7e40df61566c0d0f3cd0a503ee84ca969a17d53dea8a51b1b2a3813eddb97255",
       "manual": {
         "controls": {
@@ -1662,7 +1662,7 @@
         "Mono: lower sideband bank. Stereo: full spectrum biased 85/15 toward the lower bank."
       ],
       "version": "1.0.0",
-      "digest": "sha256:12aa4700efeeb685be07801462bc23dbe6857a07b198dfaf8acace56d34d0b71",
+      "digest": "sha256:18bbbb5e24c0f6a9cb21095abdff8dcea943d615797e2ddaa0a111f92401d587",
       "documentationDigest": "sha256:39c1329fff1a289329d4486d7e1c8f4fb14f52f5f72f7787356b46c46d276c02",
       "manual": {
         "controls": {
@@ -1702,7 +1702,7 @@
         "Mono: hollow alternating lattice without the anchor. Stereo: right spread of the registered mixture."
       ],
       "version": "1.0.0",
-      "digest": "sha256:b70cc616711f39e02a5b4578822f17675ff5d47aa3b13811290542f97b5f15df",
+      "digest": "sha256:84ed6658ae582125f69904a6e39cd6c9e746cf2d2b11080ae5406127dac867d7",
       "documentationDigest": "sha256:ab7c1e2d07ec6db1be9428197603ed5bd255904a5cda9ee0facabaad29f3c6ad",
       "manual": {
         "controls": {
@@ -1742,7 +1742,7 @@
         "Mono: reed flow. Stereo: right bore pickup a fixed third of the bore away."
       ],
       "version": "1.0.0",
-      "digest": "sha256:2237d017127fc597f2a4ec0f1acd7db45daafe89309066e8e97f40bb2c2beffa",
+      "digest": "sha256:2ce911f3a02d40a30bf3aa41579f80102c3cd1abf8e86411a2882e2d83063fc8",
       "documentationDigest": "sha256:b2e3ce4c3236bb6cc001d9e4ad3db55327bf4342d6cc05946eda1e384e4fdd2e",
       "manual": {
         "controls": {
@@ -1782,7 +1782,7 @@
         "Mono: the same four phases as sines. Stereo: right spread of the four voices."
       ],
       "version": "1.0.0",
-      "digest": "sha256:741aad6c38034a62543a206178546c680bd526f39ea0ddf69edb6d3d92138d92",
+      "digest": "sha256:70e2378ebc6e3fd8ae36e42dcdd7f2af33ee2e3cb8a08ab09b39171a52c76ddb",
       "documentationDigest": "sha256:3833a5fa243e08182415b6732bd37ae4334e5e1ac8036bab9a1ba401e601df10",
       "manual": {
         "controls": {
@@ -1822,7 +1822,7 @@
         "Mono: inter-generation activity. Stereo: antipodal spatial read of the cell-to-edge blend."
       ],
       "version": "1.0.0",
-      "digest": "sha256:30e3ad6ceb558fc308ded077439e6ffa643d2185002836532bec59bbe22b7e6a",
+      "digest": "sha256:41c985eacee8eb1f7d991b404fca6e3f9a278e36f5ef368aa1e3bfafdf8b9104",
       "documentationDigest": "sha256:1f0c993d42b437f65a893f4abab56eba66a11dd10297d8c5b4d2a8c43f93a4cc",
       "manual": {
         "controls": {
@@ -1862,7 +1862,7 @@
         "Quadrature counter-shift projection; the stereo toggle does not change this fixed MAIN/AUX pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:bda57d6442a2c5f3ffcba22e744781b34a6f953e65e41e73e5b8dac54d194a7c",
+      "digest": "sha256:855da6200b4f0a501c39afad9c2d54dc54c4c717c0dcf11bac0d27f6ccbcbcf7",
       "documentationDigest": "sha256:1bf6c2320b278d8b3fcbf7d85210e4fb0e9a7079a2bc12099e56121a6e3ef06f",
       "manual": {
         "controls": {
@@ -1902,7 +1902,7 @@
         "Its complement, so LP pairs with HP and PK with BP. The stereo toggle does not change this fixed model pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:da89082cc4d51cd301df9c8f415ab9d7cbf129538fa304a17c1c8254d02c27b4",
+      "digest": "sha256:bfe13af4408092886f244122ad0cabb26184e3964ec6c484dfc4e4489047119a",
       "documentationDigest": "sha256:a6fe44d473317600014aa58912d4523b21935f5e6b65a8f520b0f291bab7c8bd",
       "manual": {
         "controls": {
@@ -1942,7 +1942,7 @@
         "Mono: the unfiltered aliased stream. Stereo: a filtered right stream whose hold clock runs slightly fast."
       ],
       "version": "1.0.0",
-      "digest": "sha256:b09942ce9709a7bee12b2ab18726208e36b46aee56fbd276b10b519df534fad1",
+      "digest": "sha256:92edfe14ac84a2909421d9e0d1946ba294dea5834ab217e5be0759f6e49a641b",
       "documentationDigest": "sha256:6f2c21233167f527c21ab54c6e5ff083e0628c2691a616d691f11940662d10f8",
       "manual": {
         "controls": {
@@ -1982,7 +1982,7 @@
         "Mono: a variable-width pulse. Stereo: a second notched saw on the right, with mirrored depth and an offset bend."
       ],
       "version": "1.0.0",
-      "digest": "sha256:095cf48d44889b15ce925733cde946664267d6e68e2178573102d884ab28a8c4",
+      "digest": "sha256:2ae3c5244d7ad37ab7a4b73c73769202d82c9451f0eade23ef66e4bdb0f4c4f1",
       "documentationDigest": "sha256:a39ad6a4cabb55ebffa1135630be38e8363bee748ffd6d2d1bca8f11f3e003f2",
       "manual": {
         "controls": {
@@ -2022,7 +2022,7 @@
         "Mono: the first modulator alone. Stereo: the carrier times the first modulator on the right."
       ],
       "version": "1.0.0",
-      "digest": "sha256:5c08736a031131e15f4a92e9b1087508b73a022fbfd18a353af2ef831c42494c",
+      "digest": "sha256:d0e0f2f93ac8f092be8679e0a04b4797c72bbeac60f765c13fb438b470c0b9ad",
       "documentationDigest": "sha256:fc41b60bc017d08556bc9a66309c0094fad4b11298d171c2e5385a4063f7ce3e",
       "manual": {
         "controls": {
@@ -2062,7 +2062,7 @@
         "Mono: the complementary folder crossfade. Stereo: the same sound with a small rightward blend offset."
       ],
       "version": "1.0.0",
-      "digest": "sha256:2bec8927cbd389dcb92c0b18a0d301cc48bf58e0fa05b493d63ce2ba3a6766a5",
+      "digest": "sha256:cf655f0345f9cebab1c80af96c5bdc79476fa2aa22abdd13fafd5c259e567b9e",
       "documentationDigest": "sha256:b38c0f1af22a6181ad1db966e832490fa95810748498d81d1233d43c2d06dc5e",
       "manual": {
         "controls": {
@@ -2104,7 +2104,7 @@
         "The two voices' difference, or the second voice alone in stereo."
       ],
       "version": "1.0.0",
-      "digest": "sha256:7f946ad608523c934290a0b129468fdc91af7ed83839556d05f83ce6dd3cf14a",
+      "digest": "sha256:4844468455698440602290c29d369f9d62729bcd7b671315fab147e6fdcc2533",
       "documentationDigest": "sha256:d82944c81814603149812eebc1de6dfff123f9a7e8a48f7193029ab8acb6b848",
       "manual": {
         "controls": {
@@ -2144,7 +2144,7 @@
         "Mono: the complementary master/slave crossfade. Stereo: the same sound with a small rightward balance offset."
       ],
       "version": "1.0.0",
-      "digest": "sha256:7ab88cbc6a7e732faadb67e0d05512a2c9559d5064f89ebca652b63e74d02c37",
+      "digest": "sha256:21a7f36fe86914d433ec5c2b43ab106e54253f0201dd20a88f3282b3ea3cd7b6",
       "documentationDigest": "sha256:b761b66503c30342d73c89a06fe6f32d9b344c7cee2d02d91e7fcef464d1b8ab",
       "manual": {
         "controls": {
@@ -2185,7 +2185,7 @@
         "Mono: the cloud's amplitude on one steady tone at the played pitch. Stereo: the right side of the four-grain pan spread."
       ],
       "version": "1.0.0",
-      "digest": "sha256:51f457f5f947ed8b1fcf4ea8960ead56445052ff8e3f27df86a3ab180f75e2f6",
+      "digest": "sha256:32bfd819cb63ffc2a0bdee3308e3c6be9d48054163d165428b0a71734ddb106c",
       "documentationDigest": "sha256:8fdc9e172a6428d072d3598d2f9d22913abce10e8faa1b25c7fb228a785b4b0d",
       "manual": {
         "controls": {
@@ -2225,7 +2225,7 @@
         "Mono: the dry morph oscillator. Stereo: the processed voice at the higher Fuzz offset on the right."
       ],
       "version": "1.0.0",
-      "digest": "sha256:a1a2c94101af15034ac9cc2f6cd1dae4f4bfe5e5ea93c29f2714702f85d6c533",
+      "digest": "sha256:2b11e44adc341632a5636c4ef555ef5e054f8cbff56565584ca06ce81935617d",
       "documentationDigest": "sha256:dcecd011ca0777984e28d5aa88f452ff5f761be06d153d75ffebc07faea3ed95",
       "manual": {
         "controls": {
@@ -2265,7 +2265,7 @@
         "Its fixed complement: the notch, the peak difference, or a second sequence. The stereo toggle does not change this pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:cbf126140e6c9b12372aecaa48eeb537b819da1b5f149ed0804b9aa8490772d0",
+      "digest": "sha256:238a596372d4f352808574f13c288d89d8c6474a93acb3365c5e7b6b371c404d",
       "documentationDigest": "sha256:7c592297073303b12f5aa9b8a8e2dfd4952489ad97fabe6d6264bd056a23d509",
       "manual": {
         "controls": {
@@ -2306,7 +2306,7 @@
         "Mono: the raw decaying-noise burst before filtering. Stereo: a second, fully independent filter bank and RNG stream, for genuinely decorrelated left and right bursts."
       ],
       "version": "1.0.0",
-      "digest": "sha256:1f47f9061c44a11e8897044bc8aa1ecc1f90873918bf23aa738e2da728aa7faa",
+      "digest": "sha256:3bf0b588f527d2a0a4625e50b8d3341fe07395dce61b5c1dd71a3cc2d967f79f",
       "documentationDigest": "sha256:8b0df5915c3dec9bd3a2674d4cee950d57823983ce328c26700c2d8adff64303",
       "manual": {
         "controls": {
@@ -2346,7 +2346,7 @@
         "Mono: the complementary saw/square crossfade. Stereo: the same pair with a small rightward blend offset."
       ],
       "version": "1.0.0",
-      "digest": "sha256:d69371f4896c9903c431c75a397803471ccf18c37312a352ab2c9c0f6726b8cc",
+      "digest": "sha256:3a484fae0215a1d30c16c6c39569521d274b8df4e6dfc75295d5cc232b504d8e",
       "documentationDigest": "sha256:a1a5ef7507cf0cd39f3b81ddcaa3786361350901d398a4cb1afdd1749107d65d",
       "manual": {
         "controls": {
@@ -2387,7 +2387,7 @@
         "Mono: the mirrored filter position. Stereo: a magnitude-matched phase-rotated copy of the filtered swarm."
       ],
       "version": "1.0.0",
-      "digest": "sha256:1f1c22b5226c7b7d448b162dfe8c32d09082c2fddf281f1a3df0f8786998dead",
+      "digest": "sha256:e1f14dfaa921b8df53cc1e6fd49bfb931aad1e396a4d96002d2b7a2e47d5284d",
       "documentationDigest": "sha256:67858991bbcbaadbf6f17cb67d3dc817e5003cb9d64b279b91ef7675f356a2d1",
       "manual": {
         "controls": {
@@ -2427,7 +2427,7 @@
         "Mono: the clean stack ahead of the overdrive. Stereo: the shaped stack with a small upward formant shift on the right."
       ],
       "version": "1.0.0",
-      "digest": "sha256:3a4c63d22845ae829b23ed2b31782f1fc13b51cbbcbd517af45c99332eef1267",
+      "digest": "sha256:dfac3570ec552a722ae220a141a42fc7fb8f5d432aab5ac1554764fadd42580e",
       "documentationDigest": "sha256:3c9e4a5a3ca9b5228d5a6393770d3b1bc452a478b47c819c07e5f797db2d1146",
       "manual": {
         "controls": {
@@ -2467,7 +2467,7 @@
         "Mono: the stack with Peak reflected. Stereo: the same stack with a small rightward Peak offset."
       ],
       "version": "1.0.0",
-      "digest": "sha256:fd9cfeefc6bb7ada23071670a4fe55813f0ec5f61c26a32e7ce098d610d4df65",
+      "digest": "sha256:150ec6d29237870d4978def30177d985b7d3eddef34f33df6745ca588b2a36a0",
       "documentationDigest": "sha256:2998c718d3458b6a0cf5c361bc9e8c1cb8b0eaf96b9a66f52a70e92e6da35069",
       "manual": {
         "controls": {
@@ -2507,7 +2507,7 @@
         "Mono: the grain train with Balance mirrored. Stereo: the same voice with a small rightward balance offset."
       ],
       "version": "1.0.0",
-      "digest": "sha256:7ef22ba6fce2417ea9f16f25bf2078393e47f79bdd07576f4da94ab68fba6dd8",
+      "digest": "sha256:5bf4d54a4406bc8f3c80deab817bf0b2a1f1c0551902472ef8a3c1f276dd60bb",
       "documentationDigest": "sha256:7d582f522fc9b15ad7ff6231eb02657c3c0df6e115f97373ad185fec3bf06713",
       "manual": {
         "controls": {
@@ -2551,7 +2551,7 @@
         "chord-bank"
       ],
       "version": "1.0.0",
-      "digest": "sha256:84751c04417af038fdbe4efe5dd9f7302f7923de7764c8485cf4fa772cf2364f",
+      "digest": "sha256:71c671de2d283a6d353a4e66e81f6006f29518212a2941e77474f3abdda3c4dd",
       "documentationDigest": "sha256:a575e95afe9aa24f3b429b4e47a2da3e82f45defb6a812cacbbd8e50b971bc93",
       "manual": {
         "controls": {
@@ -2591,7 +2591,7 @@
         "Mono: the raw bore pressure, before the body filter. Stereo: a second pickup 0.62 of the way down the same bore, through its own copy of the body filter, so the two channels are one standing wave heard at two points."
       ],
       "version": "1.0.0",
-      "digest": "sha256:bc3767aaa8ac16795d4671120138e0dc688538ddfc525d307b97ed7572625d8e",
+      "digest": "sha256:8b4372961896e18436573eb1e9ab98965ab1d0abb0e4ddfda97da5adbb123c9e",
       "documentationDigest": "sha256:f4c5ecf5d7d11c1e2ca18fccd4c94788ebb9601cabe62b889029c081c65b2a1a",
       "manual": {
         "controls": {
@@ -2633,7 +2633,7 @@
         "Mono: the five highest partials alone, a bright fast-decaying companion voice. Stereo: a magnitude-matched phase-rotated copy of the full bell, widening the same eleven partials without retuning them."
       ],
       "version": "1.0.0",
-      "digest": "sha256:b08ea0dfd332aa22795e79ac74f04318aac32e47d838bcb08015f421a64a9b62",
+      "digest": "sha256:528e63ac854d58b62e87cc4359788d70ec5877aa2bb9ef7eadb346afcc23a72c",
       "documentationDigest": "sha256:d23e67fdfcf2e4e95bfb4d5fdd2812b93bedd8174465c3582bff95fb6c848017",
       "manual": {
         "controls": {
@@ -2675,7 +2675,7 @@
         "Mono: the two noise-ring-modulated partials alone, without the direct tone or the harmonics sum. Stereo: a second, independently-filtered noise realization for the right channel, sharing the same tonal partials as the left."
       ],
       "version": "1.0.0",
-      "digest": "sha256:1a52e3575ac01e0a89273a6d6516e567f3afea9eeffdc7314f344a0ce14ee5ee",
+      "digest": "sha256:f7d17840f700803ac79f605c2ac1fc69059665f1f2b92d1d478b25227a1396d5",
       "documentationDigest": "sha256:d3bfd0e3cec4f071f0d290ee8ff30717f42fb79442ef333176565c6973bb9678",
       "manual": {
         "controls": {
@@ -2715,7 +2715,7 @@
         "Mono: the raw excitation pulses before the resonator. Stereo: the kick body minus that side signal on the right."
       ],
       "version": "1.0.0",
-      "digest": "sha256:f4eb4270a8f7a3622ce9611d5395cbf895c6abca8795e7873e48c35044539f6b",
+      "digest": "sha256:d1e763861f0e10309f7c7fdfa6fc2f6fae15eb97059871d8099bcee71cc466d6",
       "documentationDigest": "sha256:ace5968a9542a074c511b21477c604c963c0e7a9454db235b739b50122c73655",
       "manual": {
         "controls": {
@@ -2756,7 +2756,7 @@
         "Mono: the snap resonator alone. Stereo: the snare minus that side signal on the right."
       ],
       "version": "1.0.0",
-      "digest": "sha256:37eea636b1f2b58b1faf96118e069355dba0f1c934ead046f55e3232e59ce46c",
+      "digest": "sha256:0d1b08a19f438b07aaa860c72d4e76742c6e9d3b6e215ff87098a1bc76c54b6d",
       "documentationDigest": "sha256:d9188bdd5b0d4501a76e471b2956329b097828fec745507b5f4864f98a6e9898",
       "manual": {
         "controls": {
@@ -2799,7 +2799,7 @@
         "Mono: the complementary crossfade, always favoring the side MAIN does not. Stereo: a second, independent raw-noise stream and a small opposing offset on Color."
       ],
       "version": "1.0.0",
-      "digest": "sha256:4a9480564aeb28c8194c43537e549471644a5fd61d61c9657551d828c52f5f45",
+      "digest": "sha256:cb0c6e794ac8a54bf5a3014f29203ab413f0ea2312f0fd26f588733c67a338eb",
       "documentationDigest": "sha256:75a5d9765d30b1df47b8c462cfd32ce5c8b15afbe507e84f96640eb4d2258f89",
       "manual": {
         "controls": {
@@ -2839,7 +2839,7 @@
         "Mono: the adjacent wave, opposite map corner, or other crush endpoint. Stereo: the scan with a small rightward offset."
       ],
       "version": "1.0.0",
-      "digest": "sha256:f6425e035c229248eb1b85958c3d0515cda227827526bfedef5371c0cd5079ca",
+      "digest": "sha256:75f9ea7d670b00d998d4694d8528d7137008bdd3973d0cfe98d8a3146156efe2",
       "documentationDigest": "sha256:27075802027561171fee70f7919479264c86dd51e309dcec7cd1fe8c4aa606dd",
       "manual": {
         "controls": {
@@ -2882,7 +2882,7 @@
         "chord-bank"
       ],
       "version": "1.0.0",
-      "digest": "sha256:e7f338ed6285eef969f2decaaccc988b5997273e3189f82e5de9034eaaa69fad",
+      "digest": "sha256:a48f548523d8d553a347f62a044d5a30ee7a7f69d7fa1ddd795e2a697b5f12c5",
       "documentationDigest": "sha256:f53e50e8f1398223576cf7f65144b51b27f58f3953f9b09938513005fe1882b4",
       "manual": {
         "controls": {
@@ -2922,7 +2922,7 @@
         "A second tap halfway along the same bore, level-matched but decorrelated. The stereo toggle does not change this fixed two-pickup pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:82a3791743d16260ed9bc1c38e99382f5bbb3b1117ef38e2fffe38e8ebbca31d",
+      "digest": "sha256:45e5ec6ea20b0874dcb7be19a112d723d8d97e733b1ebd00b7407de0a118ba34",
       "documentationDigest": "sha256:f764e28ec71485acb65367c8cd79d51b758405589060d50b5b3fbabfd2444dbc",
       "manual": {
         "controls": {
@@ -2963,7 +2963,7 @@
         "Mono: the keyed carrier alone, before the bed and the distortion. Stereo: a second full transmission whose noise draws come from an independent generator, so the tone stays centered and the bed opens out."
       ],
       "version": "1.0.0",
-      "digest": "sha256:976c690518ccbee53e10334277adcb928f6bceba99352c6aa2576aa3ded36621",
+      "digest": "sha256:8643e6a979eb9eab39484dab1ba0e1c0737fd96aa140314a8a2835d154f17879",
       "documentationDigest": "sha256:bd90c5c3c5d8d534e2c10bfdbf1c456e6e22b50c1a530d4d79d96872b71cc7d6",
       "manual": {
         "controls": {
@@ -3008,7 +3008,7 @@
         "tone": "green"
       },
       "version": "1.0.0",
-      "digest": "sha256:23e32eb498af754b6dd304f80b61933e51770efe4d429de7178ae52976761241",
+      "digest": "sha256:4f696000d0c6a37b47caa08526ab77c147727db349e7067bc8718556f6dcdf1d",
       "documentationDigest": "sha256:783d134419f4c7a01d56efcd4e30cabe761d218dc2fd4a9a8a67cd8f27abceab",
       "manual": {
         "controls": {
@@ -3048,7 +3048,7 @@
         "Mono: the bow exciter before the string and body. Stereo: the neck pickup through the body on the right."
       ],
       "version": "1.0.0",
-      "digest": "sha256:e4d5d9c4704a9967bc8a0e27c60a93524b89a0c689a105b53386ca5bd84d474b",
+      "digest": "sha256:2d013a1c33e212d9c036f7d67e1626639f2b6bbb408475058db215a8e763800d",
       "documentationDigest": "sha256:f257eceb53cb988e27c1d1966e575ef4b8135db4b286a1e3abdab766a457abc7",
       "manual": {
         "controls": {
@@ -3088,7 +3088,7 @@
         "The sub oscillator alone, at full level. The stereo toggle does not change this fixed main/sub pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:ce7a8323080d3e56356f42aa9d64f2d8a4298f1083f2e6846ffb97965f2c6f27",
+      "digest": "sha256:7ba453e7e4027e1999bb57457c8702c1c1a8adb9b5ff802943caa8f115041d79",
       "documentationDigest": "sha256:97ef9d208b93e7d21a911a90a595b51e94ec1d4f1a789c4c4756e4c97d4a095d",
       "manual": {
         "controls": {
@@ -3128,7 +3128,7 @@
         "Mono: the DC-blocked symbol staircase. Stereo: the quadrature carrier component on the right."
       ],
       "version": "1.0.0",
-      "digest": "sha256:21ef8cd6cbe038d9484a7b0e40083cf77897cf646c73dbf0130e88fa9336d7f5",
+      "digest": "sha256:9bd16d025445fcc7090e0de4e8e7cc78a0fcf5a1640daa2ab145295cf6e79144",
       "documentationDigest": "sha256:590b16fec0a10cff121188a4316388ebd37ad1c9e73f2b20bdabb2332774eba5",
       "manual": {
         "controls": {
@@ -3168,7 +3168,7 @@
         "Second comb tap a fifth below the main one. The stereo toggle does not change this fixed two-tap pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:968134c16d0af9c7144dc49eaaa77678a1ea1b0fbfed1cdbebdba3d1c8bca691",
+      "digest": "sha256:f5c41d607cec3835d364d6ca4f991729761606f4a1b9a04b0d47fb8b084daf35",
       "documentationDigest": "sha256:032fd48d0b2e52a4bbcfec0fa2ffec573fab38364834205388e087803b89fe88",
       "manual": {
         "controls": {
@@ -3208,7 +3208,7 @@
         "Glottal source, level-matched to the main output only near mid register; upper-formant weighting in stereo."
       ],
       "version": "1.0.0",
-      "digest": "sha256:d4ae624a4c0182b2cb1cfcc9c09c364e061da8f9ada8086e28f4c630e38b1eff",
+      "digest": "sha256:41344c95a3c496f74c7f0b4e7ced875f0aa75b24f546579add10730269af0373",
       "documentationDigest": "sha256:f9ca8513b67a1a61fdcb07f4260750b400b287abf8bfa09be85e4d930e3383e2",
       "manual": {
         "controls": {
@@ -3248,7 +3248,7 @@
         "Modulator. The stereo toggle does not change this fixed carrier/modulator pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:3216bd37521b2c533597c7b66c95f916055efe637624e45631d11c2e4d4ff99f",
+      "digest": "sha256:d274b20d9658a8fa213cb9fe52a5ce290886ac81439d415793d3a2ad4c6087d9",
       "documentationDigest": "sha256:2e38022582e77c465606ef597b171aedd5bf5645eaca55e90d2e878488cc8c1a",
       "manual": {
         "controls": {
@@ -3288,7 +3288,7 @@
         "Undetuned root voice. The stereo toggle does not change this fixed mix/root pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:b4e138a8880c116b1bd596844efa898d30c29835a85236f4cc8b20a9c52e44e5",
+      "digest": "sha256:9e8ae1608cc58630c385dcb76e93e555057b450430512756351c1acbd0298957",
       "documentationDigest": "sha256:038699d8541757d709b117eec37c31912e6f2dee89e5513ffc91b3fcb43f69da",
       "manual": {
         "controls": {
@@ -3329,7 +3329,7 @@
         "Same expression at half the tick rate; the stereo toggle does not change this fixed MAIN/AUX pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:1af3f693fea2cbdc39db1aa79b75a2295d531b7a3eef0aea825e309f7c96cae3",
+      "digest": "sha256:4f4880895cf47a8e9057db3bb6e7c993653b3a4b020847c5922f18750b66cf7e",
       "documentationDigest": "sha256:a49f15be7c6fe1c51a8d88d7288aaa4447e5108fdb6072dcb089112f3ed50a54",
       "manual": {
         "controls": {
@@ -3371,7 +3371,7 @@
         "Root voice; the stereo toggle does not change this fixed MAIN/AUX pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:8fa619f70ed1ba25fa2417160cfd28b802e5f3f7fec0132bb02e8b8bc5cbc3c0",
+      "digest": "sha256:511dd62a0aefc88d04c3cb1554456eab44af2c1859835fd0152f087b76abe93a",
       "documentationDigest": "sha256:cbf8257ff273bb8ef450bf3d0e5994f1d83be7fefe1f1ff954739ca3553406c8",
       "manual": {
         "controls": {
@@ -3413,7 +3413,7 @@
         "Root voice; the stereo toggle does not change this fixed MAIN/AUX pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:fcb5478c23d0d0b03a756e51d09e098387091114d9b2b808c83a5d62bdde2ac2",
+      "digest": "sha256:a20000aa8d400ed0c460d9529df3518ecf693f151e55c8716417d58064f40767",
       "documentationDigest": "sha256:eb37d954a490fa032bdcf67f7e81a2576b503c6d000e1872561cdf9430cb9548",
       "manual": {
         "controls": {
@@ -3456,7 +3456,7 @@
         "Root voice; the stereo toggle does not change this fixed MAIN/AUX pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:17fec308acf98ab572d17c57cfb0a0cf80f834a355acd381b5cee7ba71b8a445",
+      "digest": "sha256:13490b069cc1bf5e24aa32ede529a47bb6b7ddcfce80fdb65a13784683d64c56",
       "documentationDigest": "sha256:983746160b072d2478a5feb1be2c17c69143ba2ab2b98789147f8577a4f80847",
       "manual": {
         "controls": {
@@ -3499,7 +3499,7 @@
         "Root voice; the stereo toggle does not change this fixed MAIN/AUX pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:45cb755aebc77a37df1271dae4fdee8535074e17eef08e2ed2f3bafcb8e6f757",
+      "digest": "sha256:3bf0934ee49226f12dca9439e9751caf544a2e0216d4c7efd03ee66368561aa9",
       "documentationDigest": "sha256:d4be06fdc2414a0373f5fbb28a28628b23990f94a670088aa340685d4f66fae7",
       "manual": {
         "controls": {
@@ -3541,7 +3541,7 @@
         "Bare collision train before resonance; the stereo toggle does not change this fixed MAIN/AUX pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:1a6f72e75e186022aa13d826ac6965821c707b4819bbdf7652852a8abd2be34e",
+      "digest": "sha256:bec039ee7f8ec0fcd0074295c1dd82846b1500894a63c5327d45be0319d7eddc",
       "documentationDigest": "sha256:ce3b48597c83da4e77356d3ed78bf3c9f60601dc00dcc10b825c675804c0430a",
       "manual": {
         "controls": {
@@ -3583,7 +3583,7 @@
         "Valve flow that drives the bore; the stereo toggle does not change this fixed MAIN/AUX pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:7c4cd663ceae754b01e3b056b1b1903fa248086d87e1ca8b0960d078d34acacc",
+      "digest": "sha256:e5afbd92ea0f7e78b6e15a5b7dce4b25479a4ff4163183c900fbab31230641ea",
       "documentationDigest": "sha256:c0fa3899d6930a09346e0f0b0608bc42dcbf261e3fa56066a59be95026dc9237",
       "manual": {
         "controls": {
@@ -3629,7 +3629,7 @@
         "color": "#5796E4"
       },
       "version": "1.0.0",
-      "digest": "sha256:815acae474ded4049392c365c6cde8f3115dafc9b917e6b859685c10c9dded89",
+      "digest": "sha256:e0205be983b13ed469d4d841fed0f025bb1fb9e296e1f570a5e57d0966e807fb",
       "documentationDigest": "sha256:8d42f6d5a07d8bf5d445dfdfe00b42dd964a80024b4227444f92c28a654e1077",
       "manual": {
         "controls": {
@@ -3671,7 +3671,7 @@
         "Mono: rim-weighted upper modes and dry slap. Stereo: the right membrane pickup."
       ],
       "version": "1.0.0",
-      "digest": "sha256:c8a0b40634e13785e7ee70e4ee6b436936cb5c698fcd3f34d12949801f0e0bbe",
+      "digest": "sha256:df82d09efe02ec438be3aebf6f0facdc554a691ca9c8d6874f54dc1c268dcdb6",
       "documentationDigest": "sha256:224c5930a754f115cf5c938681fe56fbf44b5df394822a87cc502830e959ed76",
       "manual": {
         "controls": {
@@ -3713,7 +3713,7 @@
         "Mono: the clean oscillators and attack transient. Stereo: the right crossed circuit and independent spark."
       ],
       "version": "1.0.0",
-      "digest": "sha256:d8dc6b0e3e3c6eb4ac67e6297d30a27d636183b855530b55d742624ddf53baba",
+      "digest": "sha256:1374dd77ee897c6d175410f81d8459f1767a0fe5688803a0869684867cd5f36b",
       "documentationDigest": "sha256:92c6d5e20eee4d5d36d8e7ce34611b88519ecdff4755addb7d22f9a6e78798ec",
       "manual": {
         "controls": {
@@ -3756,7 +3756,7 @@
         "Mono: upper modes and dry metal strike. Stereo: the right modal pickup."
       ],
       "version": "1.0.0",
-      "digest": "sha256:5848ebe55bc83ff68f697d85ddc2e5409aa57a3de141bdab75e478e25c07dd84",
+      "digest": "sha256:252ff53f0e16d4abb1e8e6d5880f9d28e16b6ceff384e8d5f5c70f9819716378",
       "documentationDigest": "sha256:879984b407439825a987b735a59a29b360910c06af758f5d58bc136136e46b9e",
       "manual": {
         "controls": {
@@ -3802,7 +3802,7 @@
         "color": "#009a98"
       },
       "version": "1.0.0",
-      "digest": "sha256:bfc60b38916aa540fdfa949722605dfe9195ea618dad62bac3697fb0214e8b87",
+      "digest": "sha256:68606970fb8af255b709b4146e333adfde35d9ec87246dd77ca8ace10614a77f",
       "documentationDigest": "sha256:aae77e628b1d9fa3ce59fc047200bb3c1deee8d224837662ed0dc7adb805c393",
       "manual": {
         "controls": {
@@ -3851,7 +3851,7 @@
         "color": "#009a98"
       },
       "version": "1.0.0",
-      "digest": "sha256:c3069aa7053309ec1898ebf3c4ec31a41ffdbd1b6c9023886d1591efd61a8597",
+      "digest": "sha256:89a7649ce9b8a2064e524e053e4c6922237ae2c904d44d43a37fca7e90d2cbf9",
       "documentationDigest": "sha256:6bb56ca51287a221ea7be39924c478ac7c04dbdf48ce55a8c1896366d73d1319",
       "manual": {
         "controls": {
@@ -3896,7 +3896,7 @@
         "color": "#009a98"
       },
       "version": "1.0.0",
-      "digest": "sha256:dded3c9af0192adfb05c028d37602dc4bbb8ee1e090b3ee45927cf0e66a1cb08",
+      "digest": "sha256:fb85e6e23d15832155a0c573dbd7e99e67d2929d33190708bdca3a7893599f9f",
       "documentationDigest": "sha256:36c585082ea98186b8ba5f4dbd6193cd92e194d513bda50e3820cb7a0d6020e0",
       "manual": {
         "controls": {
@@ -3941,7 +3941,7 @@
         "chord-bank"
       ],
       "version": "1.0.0",
-      "digest": "sha256:35ffd6b4f62ed04d57dbee5bbe23ccc88b07c22afdd40c44451815bdfad6e912",
+      "digest": "sha256:5221bf10f3b21c388abdd3f5b93bccc66663732a79fa93e331e34aad5fe4a540",
       "documentationDigest": "sha256:e063f01302c58102957234f0106e5f72b06ba9cc26a87db6d1015cb3d1e8e738",
       "manual": {
         "controls": {
@@ -3982,7 +3982,7 @@
         "Mono: oscillator 2 solo. Stereo: longer phase-rotated right channel derived from the same boolean bus."
       ],
       "version": "1.0.0",
-      "digest": "sha256:b71f8aac846716c805a3e338d9783c817d71997f1062b4c832a19a6a035fb0ab",
+      "digest": "sha256:f7edff13c879f30a346b158c19ba108df61d57f8d629dfd7222fc604a82f537d",
       "documentationDigest": "sha256:604d8e79ee1cf5b35af170af9690fbae331fe0f4d7de671a26e3eade042f0030",
       "manual": {
         "controls": {
@@ -4026,7 +4026,7 @@
         "chord-bank"
       ],
       "version": "1.0.0",
-      "digest": "sha256:3f3585152f7c686574e6b5771cec4418a342bcc1a919e5af98d98a188e535267",
+      "digest": "sha256:0d2e5258a2bfb001206318b12d31aa43041403fd14d1f096cf7ddd10ee5bfd24",
       "documentationDigest": "sha256:30a4a96dc394e68957730d47c0131727dc1b5d3ae4b56ec287b7b2faea2a8058",
       "manual": {
         "controls": {
@@ -4072,7 +4072,7 @@
         "color": "#009a98"
       },
       "version": "1.0.0",
-      "digest": "sha256:ba172919cf633937729e041e17fe045de81867c63b7d84b92339ff65b184aa7d",
+      "digest": "sha256:ba9af55f252b69ed397e3603562093a314b5d7f343cfd9d6599d199281d7c5bc",
       "documentationDigest": "sha256:abacb52cd74a8d71ccefa1b97bac67ea8ebeb9381fe48c0be79a1151956db668",
       "manual": {
         "controls": {
@@ -4119,7 +4119,7 @@
         "chord-bank"
       ],
       "version": "1.0.0",
-      "digest": "sha256:18794229c0583df02b01bd181e1a87cbcbed508f5a51b364480f774f66686c01",
+      "digest": "sha256:b072ae54df948575024a878ad34fd9cfe34662c6116ee28971078a62eeb74d16",
       "documentationDigest": "sha256:71145855f2ee0ff96064ed9043ca35738a86ef340863a11d230cac435520a5f0",
       "manual": {
         "controls": {
