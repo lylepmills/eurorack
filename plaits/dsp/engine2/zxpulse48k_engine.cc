@@ -16,7 +16,10 @@ namespace {
 const float kVoiceAmp = 0.3f;
 const float kEchoAmp = 0.24f;
 const float kMaxDt = 0.2f;
-const float kTwoOctavesDown = -24.0f;
+// One octave below the panel pitch. Two, the original voicing, put a chord's
+// root near 33 Hz at C3, where close intervals turn rough and most speakers
+// reproduce only the clicks.
+const float kVoicingTransposition = -12.0f;
 
 // Stereo mode distributes the actual pin trains rather than processing a
 // mono sum. The root is anchored, inner chord tones alternate across the
@@ -110,13 +113,16 @@ void ZxPulse48kEngine::Render(
   const float echo_amount = echo_on ? (twist - 0.55f) * (1.0f / 0.45f) : 0.0f;
   const int echo_delay = 2 + static_cast<int>(echo_amount * 9.99f);
   const float echo_width_scale = 0.75f - 0.4f * echo_amount;
-  const float pull_depth = twist < 0.45f
-      ? 0.03f + (0.45f - twist) * (1.0f / 0.45f) * 0.09f
-      : 0.03f;
+  // The dying speaker: past noon's authentic trace of pull, the sag deepens to
+  // about a semitone, stops depending on how much pin traffic there is, and
+  // takes longer to arrive, so a struck note starts in tune and droops.
+  const float dying = twist < 0.45f ? (0.45f - twist) * (1.0f / 0.45f) : 0.0f;
+  const float pull_depth = 0.03f + 0.97f * dying * dying;
+  const float pull_rate = 0.02f - 0.0185f * dying;
 
   // Assemble voices from the chord. Stack mode: root, chord tones, root
   // octave on top. Arp mode: root + fifth drone under the arp voice.
-  const float note = parameters.note + kTwoOctavesDown;
+  const float note = parameters.note + kVoicingTransposition;
   const float f0 = NoteToFrequency(note);
   float dts[kNumVoices];
   float duties[kNumVoices];
@@ -165,7 +171,11 @@ void ZxPulse48kEngine::Render(
   }
   float load = traffic * (1.0f / 0.15f);
   CONSTRAIN(load, 0.0f, 1.5f);
-  pull_ += 0.02f * (pull_depth * load - pull_);
+  load += (1.0f - load) * dying;
+  if (parameters.trigger & TRIGGER_RISING_EDGE) {
+    pull_ *= 1.0f - dying;
+  }
+  pull_ += pull_rate * (pull_depth * load - pull_);
   const float pull_ratio = SemitonesToRatio(-pull_);
   for (int v = 0; v < n; ++v) {
     if (v == echo_slot) continue;

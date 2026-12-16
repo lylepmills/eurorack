@@ -149,7 +149,7 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
     # hardware CPU diagnostics audited during the 2026-08-31 review.
     "bubbletime": "sha256:ab82314d6d6e98a1e195513e7a2300beb6b9e1302352fabbe38428224bae387f",
     "zxphase48k": "sha256:c5c82bb414b95fc53c7dc8f78654d67ee93d9d112299a2eddd921119c59dd26f",
-    "zxpulse48k": "sha256:43925cf5cccd3025234460c47dab19d989cbaa1689c3ab855988b94ccf2c0dab",
+    "zxpulse48k": "sha256:fee0fe11da4a6fc543068688a999aa5930a5a68c58bf9f0bcddcd26d8afbfc7d",
     # Acid: software gauntlet and stereo hardware CPU diagnostics audited
     # during the 2026-09-01 community review.
     "acid": "sha256:386fa01e192a0ccbff3389892faf757e1fa1c311611feeb495ec2133847eb189",

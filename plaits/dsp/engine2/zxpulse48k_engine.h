@@ -5,10 +5,10 @@
 // HARMONICS selects the chord through the firmware's ChordBank (so Palette
 // chord tables apply), MORPH builds the stack (low half) or runs the arp
 // with continuous rate (high half), TIMBRE is pin width (the level control),
-// and macro is exaggerated pitch pull (CCW) / echo (CW), neutral at noon
-// with the authentic <=3-cent pull always on. Voiced two octaves below the
+// and macro is a pitch droop on each note (CCW) / echo (CW), neutral at noon
+// with the authentic <=3-cent pull always on. Voiced an octave below the
 // panel pitch: pin trains carry weak fundamentals, so the register is chosen
-// by ear (hardware pass, 2026-08-14).
+// by ear (two octaves below until a listening review in 2026-12).
 
 #ifndef PLAITS_DSP_ENGINE2_ZXPULSE48K_ENGINE_H_
 #define PLAITS_DSP_ENGINE2_ZXPULSE48K_ENGINE_H_

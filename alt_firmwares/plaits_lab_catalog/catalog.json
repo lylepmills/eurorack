@@ -5008,7 +5008,7 @@
         "harmonics": "Selects a chord from the firmware chord bank, including the current Palette chord tables.",
         "timbre": "Sets speaker on-time per click, from whisper-thin pins to full-bodied pulses. In this synthesis method, width acts as the level control.",
         "morph": "The lower half stacks chord voices one at a time. The upper half arpeggiates the chord, with rate increasing toward tick speed.",
-        "macro": "Clockwise deepens the Follin echo to about 220 ms; noon keeps the authentic three-cent pull; counter-clockwise exaggerates dying-speaker sag."
+        "macro": "Clockwise deepens the Follin echo to about 220 ms; noon keeps the authentic three-cent pull; counter-clockwise each note droops, by up to a semitone."
       },
       "trigger": "Restarts all pin phases, the frame tick, and the arpeggio."
     },

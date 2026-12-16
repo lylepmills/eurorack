@@ -78,13 +78,14 @@ const int kStackPositions[kSupersawUnison + 1][kSupersawUnison] = {
 // reciprocal of the drive holds the level flat. These nine points are the
 // gains that returned the model's RMS to its undriven value, read off a sweep
 // with makeup disabled, and they are interpolated per block. The calibration
-// was taken at one chord with the full stack, so the level holds to about a
+// averages three chords and two detunes with the full stack, so the level holds to about a
 // decibel elsewhere rather than exactly.
-const float kSupersawMaxDrive = 5.0f;
+// The drive rises geometrically, by this many semitones of gain (x16).
+const float kSupersawDriveSemitones = 48.0f;
 const int kSupersawMakeupPoints = 9;
 const float kSupersawMakeup[kSupersawMakeupPoints] = {
-  1.0000f, 0.7026f, 0.5539f, 0.4746f, 0.4264f,
-  0.3944f, 0.3718f, 0.3552f, 0.3425f
+  1.0000f, 0.7608f, 0.5712f, 0.4449f, 0.3627f,
+  0.3103f, 0.2772f, 0.2564f, 0.2430f
 };
 
 
@@ -296,15 +297,16 @@ void ChordsSupersawEngine::Render(
   // above its knee, so the stack thickens and the detune starts beating
   // against itself instead of just sitting side by side.
   if (timbre_lp_ > 0.0f) {
-    const float drive = 1.0f + timbre_lp_ * kSupersawMaxDrive;
+    const float drive = SemitonesToRatio(
+        timbre_lp_ * kSupersawDriveSemitones);
     float position = timbre_lp_ * (kSupersawMakeupPoints - 1.001f);
     MAKE_INTEGRAL_FRACTIONAL(position);
     const float a = kSupersawMakeup[position_integral];
     const float b = kSupersawMakeup[position_integral + 1];
     const float makeup = a + (b - a) * position_fractional;
     for (size_t i = 0; i < size; ++i) {
-      out[i] = SoftLimit(out[i] * drive) * makeup;
-      aux[i] = SoftLimit(aux[i] * drive) * makeup;
+      out[i] = SoftClip(out[i] * drive) * makeup;
+      aux[i] = SoftClip(aux[i] * drive) * makeup;
     }
   }
 
