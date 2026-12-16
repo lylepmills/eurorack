@@ -78,13 +78,15 @@ inline float Waveform(float phase, float dt, float waveform) {
 // NoteToFrequency and are always positive). Same arithmetic, same order, so
 // the output is bit-identical; the loop used to spend ~30 float compares per
 // voice per sample on these choices (on-module overrun sweep, 2026-09-24).
-inline float PolyBlepPositive(float t, float dt) {
+// The one difference is 1 / dt, taken once per voice and block: a high chord
+// tone lands on an edge nearly every sample, and each edge used to divide.
+inline float PolyBlepPositive(float t, float dt, float inverse_dt) {
   if (t < dt) {
-    const float x = t / dt;
+    const float x = t * inverse_dt;
     return x + x - x * x - 1.0f;
   }
   if (t > 1.0f - dt) {
-    const float x = (t - 1.0f) / dt;
+    const float x = (t - 1.0f) * inverse_dt;
     return x * x + x + x + 1.0f;
   }
   return 0.0f;
@@ -97,24 +99,28 @@ enum WaveRegion {
 };
 
 template <WaveRegion region>
-inline float RegionWaveform(float phase, float dt, float blend) {
+inline float RegionWaveform(
+    float phase, float dt, float inverse_dt, float blend) {
   if (region == WAVE_REGION_SINE_TRIANGLE) {
     // phase is already in [0, 1): the same table read without the wrap.
     const float sine = SineNoWrap(phase);
     return sine + (Triangle(phase) - sine) * blend;
   } else if (region == WAVE_REGION_TRIANGLE_SAW) {
     const float triangle = Triangle(phase);
-    const float saw = 2.0f * phase - 1.0f - PolyBlepPositive(phase, dt);
+    const float saw =
+        2.0f * phase - 1.0f - PolyBlepPositive(phase, dt, inverse_dt);
     return triangle + (saw - triangle) * blend;
   } else {
-    const float saw = 2.0f * phase - 1.0f - PolyBlepPositive(phase, dt);
+    // The saw and the square's rising edge share one correction.
+    const float blep = PolyBlepPositive(phase, dt, inverse_dt);
+    const float saw = 2.0f * phase - 1.0f - blep;
     float other = phase + 0.5f;
     if (other >= 1.0f) {
       other -= 1.0f;
     }
     const float naive = phase < 0.5f ? 1.0f : -1.0f;
     const float square =
-        naive + PolyBlepPositive(phase, dt) - PolyBlepPositive(other, dt);
+        naive + blep - PolyBlepPositive(other, dt, inverse_dt);
     return saw + (square - saw) * blend;
   }
 }
@@ -165,6 +171,8 @@ void RenderScaleVoices(
   for (int n = 0; n < num_audible; ++n) {
     const int v = voices[n];
     const float f = frequency[v];
+    const float inverse_f =
+        region == WAVE_REGION_SINE_TRIANGLE ? 0.0f : 1.0f / f;
     float p = phase[v];
     const bool is_root = root_audible && n == 0;
     for (size_t i = 0; i < size; ++i) {
@@ -172,7 +180,7 @@ void RenderScaleVoices(
       if (p >= 1.0f) {
         p -= 1.0f;
       }
-      float sample = RegionWaveform<region>(p, f, blend);
+      float sample = RegionWaveform<region>(p, f, inverse_f, blend);
       if (folding) {
         // See Render(): the +1.0f keeps Sine()'s argument non-negative.
         const float folded = Sine(1.0f + sample * fold_drive * 0.25f);

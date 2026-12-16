@@ -82,12 +82,13 @@ inline float ReadShaper(float x) {
   // Saturate in the integer domain, as Interpolate88's int16 argument already
   // does -- one SSAT rather than a pair of float compares that stall the core.
   // Same change as fold_engine.cc's ReadShaper, for the same reason.
+  // The interpolation is exact in integers (and was in floats: the result
+  // fits 24 bits), and costs one conversion to float instead of three.
   const int32_t u = Clip16(static_cast<int32_t>(x * 32768.0f)) + 32768;
-  const int integral = u >> 8;
-  const float fractional = static_cast<float>(u & 0xff) * (1.0f / 256.0f);
-  const float a = static_cast<float>(kViolentOverdrive[integral]);
-  const float b = static_cast<float>(kViolentOverdrive[integral + 1]);
-  return (a + (b - a) * fractional) * (1.0f / 32768.0f);
+  const int32_t a = kViolentOverdrive[u >> 8];
+  const int32_t b = kViolentOverdrive[(u >> 8) + 1];
+  return static_cast<float>((a << 8) + (b - a) * (u & 0xff)) *
+      (1.0f / 8388608.0f);
 }
 
 // Braids' triangle: a phase ramp folded about its midpoint, full scale, -1 at
@@ -112,30 +113,78 @@ inline float CutoffCoefficient(float cutoff_note) {
   return 2.0f * Sine(f * 0.5f);
 }
 
-}  // namespace
+// One channel's filter and fuzz over a block of 2x sub-samples. A pass of its
+// own, called once per channel: interleaved with the oscillator and both
+// decimators, the states and coefficients did not fit the FPU's registers and
+// were reloaded every sub-sample. `source` may be `destination`.
+__attribute__((noinline)) void RenderFuzz(
+    const float* source,
+    float* destination,
+    float lp_a,
+    float* lp_state,
+    float* fuzz,
+    float target_fuzz,
+    float step,
+    size_t size) {
+  ParameterInterpolator fuzz_modulation(fuzz, target_fuzz, step);
+  float lp = *lp_state;
+  while (size--) {
+    const float amount = fuzz_modulation.Next();
+    for (int j = 0; j < kMorphOversampling; ++j) {
+      const float sample = *source++;
+      // :117-118 -- the one-pole, with Braids' own clip on the state. The
+      // coefficient is the 96 kHz one and the loop runs at 96 kHz.
+      lp += (sample - lp) * lp_a;
+      CONSTRAIN(lp, -1.0f, 1.0f);
+      // :121-122 -- the shaper reads the filter state, and the result is
+      // crossfaded against the DRY pre-filter sample, not against the filtered
+      // one. (TWIST's sub-octave is already in `sample`.)
+      const float fuzzed = ReadShaper(lp);
+      *destination++ = sample + (fuzzed - sample) * amount;
+    }
+  }
+  *lp_state = lp;
+}
 
-// The 31-tap halfband, read out of a 32-entry ring of sub-samples. The caller
-// has written both sub-samples of the frame and advanced the position, so the
-// newest sub-sample sits at (p - 1) and the centre tap fifteen further back at
-// (p - 16) -- an EVEN sub-sample, which is what keeps the decimation phase
+// One channel's 31-tap halfband and DC blocker. `history` holds the last
+// kMorphHistorySize sub-samples of the previous block, then this block's. The
+// newest sub-sample of a frame is p[-1] and the centre tap fifteen further
+// back, p[-16] -- an EVEN sub-sample, which is what keeps the decimation phase
 // right. Every even tap of a halfband is zero, so only the odd offsets and the
 // centre are summed.
-inline float MorphEngine::Decimate(
-    const float* history, int position) const {
-  // Each logical entry is mirrored 32 floats later. Reading from the second
-  // copy makes the whole 31-tap window contiguous and removes the wrap mask
-  // from all seventeen history positions.
-  const int p = position + 32;
-  return kMorphHalfbandCentre * history[p - 16]
-      + kMorphHalfband1 * (history[p - 15] + history[p - 17])
-      + kMorphHalfband3 * (history[p - 13] + history[p - 19])
-      + kMorphHalfband5 * (history[p - 11] + history[p - 21])
-      + kMorphHalfband7 * (history[p - 9] + history[p - 23])
-      + kMorphHalfband9 * (history[p - 7] + history[p - 25])
-      + kMorphHalfband11 * (history[p - 5] + history[p - 27])
-      + kMorphHalfband13 * (history[p - 3] + history[p - 29])
-      + kMorphHalfband15 * (history[p - 1] + history[p - 31]);
+__attribute__((noinline)) void Decimate(
+    float* history,
+    float* dc_input,
+    float* out,
+    size_t size) {
+  const float* p = history + kMorphHistorySize;
+  float dc = *dc_input;
+  for (size_t i = 0; i < size; ++i) {
+    p += kMorphOversampling;
+    const float raw = kMorphHalfbandCentre * p[-16]
+        + kMorphHalfband1 * (p[-15] + p[-17])
+        + kMorphHalfband3 * (p[-13] + p[-19])
+        + kMorphHalfband5 * (p[-11] + p[-21])
+        + kMorphHalfband7 * (p[-9] + p[-23])
+        + kMorphHalfband9 * (p[-7] + p[-25])
+        + kMorphHalfband11 * (p[-5] + p[-27])
+        + kMorphHalfband13 * (p[-3] + p[-29])
+        + kMorphHalfband15 * (p[-1] + p[-31]);
+    // Braids has no DC blocker, and at the top of TIMBRE its pulse carries up
+    // to +0.98 of DC into whatever follows. R1 then applies: an engine with a
+    // blocker cannot pin its post-blocker peak, so this one registers negative
+    // gains and takes the limiter path.
+    ONE_POLE(dc, raw, 0.001f);
+    out[i] = raw - dc;
+  }
+  *dc_input = dc;
+  p -= kMorphHistorySize;
+  for (int i = 0; i < kMorphHistorySize; ++i) {
+    history[i] = p[i];
+  }
 }
+
+}  // namespace
 
 void MorphEngine::Init(BufferAllocator* allocator) {
   (void) allocator;
@@ -158,11 +207,8 @@ void MorphEngine::Reset() {
   lp_state_aux_ = 0.0f;
   dc_input_ = 0.0f;
   dc_input_aux_ = 0.0f;
-  for (int i = 0; i < 64; ++i) {
-    history_[i] = 0.0f;
-    history_aux_[i] = 0.0f;
-  }
-  history_position_ = 0;
+  fill(&history_[0], &history_[kMorphHistorySize], 0.0f);
+  fill(&history_aux_[0], &history_aux_[kMorphHistorySize], 0.0f);
 }
 
 void MorphEngine::Render(
@@ -284,22 +330,21 @@ void MorphEngine::Render(
   ParameterInterpolator saw_modulation(&saw_, target_saw, step);
   ParameterInterpolator square_modulation(&square_, target_square, step);
   ParameterInterpolator pwm(&pw_, target_pw, step);
-  ParameterInterpolator fuzz_modulation(&fuzz_, target_fuzz, step);
-  ParameterInterpolator fuzz_modulation_aux(&fuzz_aux_, target_fuzz_aux, step);
 
   float next_sample = next_sample_;
-  // The oscillator, filter and DC states run in locals, written back after
-  // the block: as members, every store into history_/history_aux_ could
-  // alias them, so each was reloaded after every sub-sample's writes.
+  // The oscillator's states run in locals, written back after the block: as
+  // members, every store into the sub-sample buffer could alias them, so each
+  // was reloaded after every write.
   float phase = phase_;
   bool high = high_;
   bool sub_high = sub_high_;
   float previous_pw = previous_pw_;
-  float lp_state = lp_state_;
-  float lp_state_aux = lp_state_aux_;
-  float dc_input = dc_input_;
-  float dc_input_aux = dc_input_aux_;
-  int history_position = history_position_;
+
+  // The band-limited oscillator goes to AUX's sub-sample buffer. In mono that
+  // IS AUX: the analog waveform the model is built on, with neither the filter
+  // nor the fuzz on it.
+  float* const oscillator = history_aux_ + kMorphHistorySize;
+  float* destination = oscillator;
 
   for (size_t i = 0; i < size; ++i) {
     float f = fm.Next();
@@ -316,8 +361,6 @@ void MorphEngine::Render(
     const float w_square = square_modulation.Next();
     const float w_triangle = 1.0f - w_saw - w_square;
     const float pw = pwm.Next();
-    const float fuzz = fuzz_modulation.Next();
-    const float fuzz_aux = fuzz_modulation_aux.Next();
 
     for (int j = 0; j < kMorphOversampling; ++j) {
       float this_sample = next_sample;
@@ -399,61 +442,25 @@ void MorphEngine::Render(
       previous_pw = pw;
 
       // The morph oscillator, band-limited. Braids filters and fuzzes THIS.
-      const float sample = this_sample * sub_norm;
-
-      // :117-118 -- the one-pole, with Braids' own clip on the state. The
-      // coefficient is the 96 kHz one and the loop runs at 96 kHz.
-      lp_state += (sample - lp_state) * lp_a;
-      CONSTRAIN(lp_state, -1.0f, 1.0f);
-      // :121-122 -- the shaper reads the filter state, and the result is
-      // crossfaded against the DRY pre-filter sample, not against the filtered
-      // one. (TWIST's sub-octave is already in `sample`.)
-      const float fuzzed = ReadShaper(lp_state);
-      const float processed = sample + (fuzzed - sample) * fuzz;
-      history_[history_position] = processed;
-      history_[history_position + 32] = history_[history_position];
-
-      if (stereo) {
-        lp_state_aux += (sample - lp_state_aux) * lp_a_aux;
-        CONSTRAIN(lp_state_aux, -1.0f, 1.0f);
-        const float fuzzed_aux = ReadShaper(lp_state_aux);
-        const float processed_aux =
-            sample + (fuzzed_aux - sample) * fuzz_aux;
-        history_aux_[history_position] = processed_aux;
-      } else {
-        // Mono AUX is the morph oscillator dry: the analog waveform the model
-        // is built on, with neither the filter nor the fuzz on it.
-        history_aux_[history_position] = sample;
-      }
-      history_aux_[history_position + 32] =
-          history_aux_[history_position];
-
-      history_position = (history_position + 1) & 31;
+      *destination++ = this_sample * sub_norm;
     }
-
-    const float raw = Decimate(history_, history_position);
-    const float raw_aux = Decimate(history_aux_, history_position);
-
-    // Braids has no DC blocker, and at the top of TIMBRE its pulse carries up
-    // to +0.98 of DC into whatever follows. R1 then applies: an engine with a
-    // blocker cannot pin its post-blocker peak, so this one registers negative
-    // gains and takes the limiter path.
-    ONE_POLE(dc_input, raw, 0.001f);
-    ONE_POLE(dc_input_aux, raw_aux, 0.001f);
-
-    out[i] = raw - dc_input;
-    aux[i] = raw_aux - dc_input_aux;
   }
+
+  RenderFuzz(oscillator, history_ + kMorphHistorySize, lp_a, &lp_state_,
+      &fuzz_, target_fuzz, step, size);
+  if (stereo) {
+    RenderFuzz(oscillator, oscillator, lp_a_aux, &lp_state_aux_,
+        &fuzz_aux_, target_fuzz_aux, step, size);
+  } else {
+    fuzz_aux_ = target_fuzz_aux;
+  }
+  Decimate(history_, &dc_input_, out, size);
+  Decimate(history_aux_, &dc_input_aux_, aux, size);
 
   phase_ = phase;
   high_ = high;
   sub_high_ = sub_high;
   previous_pw_ = previous_pw;
-  lp_state_ = lp_state;
-  lp_state_aux_ = lp_state_aux;
-  dc_input_ = dc_input;
-  dc_input_aux_ = dc_input_aux;
-  history_position_ = history_position;
   next_sample_ = next_sample;
 }
 

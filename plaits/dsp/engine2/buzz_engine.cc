@@ -584,6 +584,15 @@ const int16_t kBuzzZones[kBuzzNumZones][257] = {
   },
 };
 
+// True unless 0 <= x < limit (limit > 0; -0.0 reads as outside). Floats of one
+// sign order as their bits do and a set sign bit is the largest of all, so one
+// integer compare covers both ends where two float compares each stall on the
+// FPU's flags. Only a filter for the common case: callers sort out the rest.
+inline bool OutsideRange(float x, float limit) {
+  union { float f; uint32_t i; } value = { x }, bound = { limit };
+  return value.i >= bound.i;
+}
+
 // Braids' Interpolate824 read of a 257-entry table (256 points per cycle,
 // entry 256 duplicating entry 0), continuous: `index` is 8 bits of integer
 // position and a fraction, exactly as analog_oscillator.cc:585's Crossfade
@@ -592,18 +601,25 @@ const int16_t kBuzzZones[kBuzzNumZones][257] = {
 // numbers, so this bound is derived, not assumed) -- close enough to 32768
 // that the +/-1 LSB gap is inaudible and the table stays safely inside
 // +/-1.0.
-inline float ReadZoneTable(const int16_t* table, float phase) {
-  float index = phase * 256.0f;
+//
+// Both zones are read at the same phase, so they share one index and fraction.
+inline float ReadZonePair(
+    const int16_t* table_a, const int16_t* table_b, float blend, float phase) {
+  const float index = phase * 256.0f;
   int integral = static_cast<int>(index);
-  if (integral < 0) {
-    integral = 0;
-  } else if (integral > 255) {
+  if (integral > 255) {
     integral = 255;
   }
   const float fractional = index - static_cast<float>(integral);
-  const float a = static_cast<float>(table[integral]);
-  const float b = static_cast<float>(table[integral + 1]);
-  return (a + (b - a) * fractional) * (1.0f / 32768.0f);
+  table_a += integral;
+  table_b += integral;
+  const float a0 = static_cast<float>(table_a[0]);
+  const float a1 = static_cast<float>(table_a[1]);
+  const float b0 = static_cast<float>(table_b[0]);
+  const float b1 = static_cast<float>(table_b[1]);
+  const float a = (a0 + (a1 - a0) * fractional) * (1.0f / 32768.0f);
+  const float b = (b0 + (b1 - b0) * fractional) * (1.0f / 32768.0f);
+  return a + (b - a) * blend;
 }
 
 // analog_oscillator.cc:568-586, continuous: `zone_position` is shifted_pitch
@@ -616,15 +632,18 @@ inline float ReadZoneTable(const int16_t* table, float phase) {
 // Braids, since shifted_pitch can't go negative, but reachable here through
 // MORPH's new zone-spread axis) it saturates the same way at zone 0.
 inline float ReadZoneCrossfade(float zone_position, float phase) {
-  CONSTRAIN(zone_position, 0.0f, static_cast<float>(kBuzzNumZones - 1));
-  int zone = static_cast<int>(zone_position);
-  if (zone > kBuzzNumZones - 2) {
-    zone = kBuzzNumZones - 2;
+  int zone;
+  if (OutsideRange(zone_position, static_cast<float>(kBuzzNumZones - 1))) {
+    CONSTRAIN(zone_position, 0.0f, static_cast<float>(kBuzzNumZones - 1));
+    zone = static_cast<int>(zone_position);
+    if (zone > kBuzzNumZones - 2) {
+      zone = kBuzzNumZones - 2;
+    }
+  } else {
+    zone = static_cast<int>(zone_position);
   }
   const float blend = zone_position - static_cast<float>(zone);
-  const float a = ReadZoneTable(kBuzzZones[zone], phase);
-  const float b = ReadZoneTable(kBuzzZones[zone + 1], phase);
-  return a + (b - a) * blend;
+  return ReadZonePair(kBuzzZones[zone], kBuzzZones[zone + 1], blend, phase);
 }
 
 // TWIST's sync ratio k (1 to 4) as the faster read's zone offset, log2(k)
@@ -665,27 +684,81 @@ inline float RenderSyncedVoice(
   float this_sample = *next;
   *next = 0.0f;
   *phase += frequency;
-  float direction = 0.0f;
-  if (*phase >= 1.0f) {
-    *phase -= 1.0f;
-    direction = 1.0f;
-  } else if (*phase < 0.0f) {
-    *phase += 1.0f;
-    direction = -1.0f;
-  }
-  if (direction != 0.0f && ratio > 1.0001f &&
-      direction * frequency > 1.0e-9f) {
-    float end = ratio;
-    end -= static_cast<float>(static_cast<int>(end));
-    const float t = (direction > 0.0f ? *phase : *phase - 1.0f) / frequency;
-    const float step = direction * gain * SyncRestartStep(zone_position, end);
-    this_sample += step * ThisBlepSample(t);
-    *next += step * NextBlepSample(t);
+  if (OutsideRange(*phase, 1.0f)) {
+    float direction = 0.0f;
+    if (*phase >= 1.0f) {
+      *phase -= 1.0f;
+      direction = 1.0f;
+    } else if (*phase < 0.0f) {
+      *phase += 1.0f;
+      direction = -1.0f;
+    }
+    if (ratio > 1.0001f && direction * frequency > 1.0e-9f) {
+      float end = ratio;
+      end -= static_cast<float>(static_cast<int>(end));
+      const float t = (direction > 0.0f ? *phase : *phase - 1.0f) / frequency;
+      const float step = direction * gain * SyncRestartStep(zone_position, end);
+      this_sample += step * ThisBlepSample(t);
+      *next += step * NextBlepSample(t);
+    }
   }
   float read = ratio * *phase;
   read -= static_cast<float>(static_cast<int>(read));
   *next += ReadZoneCrossfade(zone_position, read) * gain;
   return this_sample;
+}
+
+// One voice over the whole block, decimated to the output rate. One voice at a
+// time, through one shared copy of the code, its state and interpolators stay
+// in the FPU's registers; the two interleaved did not fit and were reloaded
+// every sub-sample.
+__attribute__((noinline)) void RenderVoice(
+    BuzzVoice* voice,
+    const BuzzVoiceTarget& target,
+    const float* frequency_offset,
+    float offset_ratio,
+    float* out,
+    size_t size) {
+  ParameterInterpolator fm(&voice->frequency, target.frequency, size * 2);
+  ParameterInterpolator zone_modulation(
+      &voice->zone_position, target.zone_position, size * 2);
+  ParameterInterpolator ratio_modulation(
+      &voice->sync_ratio, target.sync_ratio, size * 2);
+  ParameterInterpolator gain_modulation(
+      &voice->sync_gain, target.sync_gain, size * 2);
+  float phase = voice->phase;
+  float next = voice->next;
+  float decimator = voice->decimator;
+  for (size_t i = 0; i < size; ++i) {
+    float sub[2];
+#if PLAITS_BUILD_FREQUENCY_OFFSET_FM
+    const float offset = frequency_offset
+        ? frequency_offset[i] * 0.5f * offset_ratio
+        : 0.0f;
+#endif
+    for (int s = 0; s < 2; ++s) {
+      float f = fm.Next();
+#if PLAITS_BUILD_FREQUENCY_OFFSET_FM
+      // Only FM can leave this range: NoteToFrequency tops out at about 0.22 of
+      // a cycle per sub-sample.
+      f += offset;
+      CONSTRAIN(f, -0.25f, 0.249999f);
+#endif
+      const float zone_position = zone_modulation.Next();
+      const float ratio = ratio_modulation.Next();
+      sub[s] = RenderSyncedVoice(
+          zone_position, f, ratio, gain_modulation.Next(), &phase, &next);
+    }
+    // [0.25, 0.5, 0.25] decimation to the output rate: a null at 48 kHz for
+    // the cost of -1.4 dB at 12 kHz and -6.0 dB at 24 kHz (SPEC R7), the same
+    // tradeoff z-filter accepted for the same no-internal-oversampling
+    // situation.
+    out[i] = 0.25f * decimator + 0.5f * sub[0] + 0.25f * sub[1];
+    decimator = sub[1];
+  }
+  voice->phase = phase;
+  voice->next = next;
+  voice->decimator = decimator;
 }
 
 }  // namespace
@@ -699,20 +772,16 @@ void BuzzEngine::Init(BufferAllocator* allocator) {
 }
 
 void BuzzEngine::Reset() {
-  phase0_ = 0.0f;
-  phase1_ = 0.0f;
-  frequency0_ = 0.01f;
-  frequency1_ = 0.01f;
-  zone_position0_ = 0.0f;
-  zone_position1_ = 0.0f;
-  osc0_decimator_ = 0.0f;
-  osc1_decimator_ = 0.0f;
-  sync_ratio0_ = 1.0f;
-  sync_ratio1_ = 1.0f;
-  sync_gain0_ = 1.0f;
-  sync_gain1_ = 1.0f;
-  next0_ = 0.0f;
-  next1_ = 0.0f;
+  for (int i = 0; i < 2; ++i) {
+    BuzzVoice* voice = &voice_[i];
+    voice->phase = 0.0f;
+    voice->frequency = 0.01f;
+    voice->zone_position = 0.0f;
+    voice->sync_ratio = 1.0f;
+    voice->sync_gain = 1.0f;
+    voice->next = 0.0f;
+    voice->decimator = 0.0f;
+  }
 }
 
 void BuzzEngine::Render(
@@ -729,8 +798,8 @@ void BuzzEngine::Render(
     // oscillator bank, not the analog one BUZZ uses) -- this is a Plaits
     // convention for predictable note onsets, harmless to fidelity since the
     // A/B reference never triggers.
-    phase0_ = 0.0f;
-    phase1_ = 0.0f;
+    voice_[0].phase = 0.0f;
+    voice_[1].phase = 0.0f;
   }
 
   const bool stereo = PLAITS_STEREO_BUZZ && parameters.stereo;
@@ -765,14 +834,11 @@ void BuzzEngine::Render(
   // level of one, and a near-sine none, so the fourth root keeps the sweep
   // even across TIMBRE.
   const float sync = (parameters.twist - 0.5f) * 2.0f;
-  const float target_sync_ratio0 =
+  BuzzVoiceTarget target[2];
+  target[0].sync_ratio =
       1.0f + kBuzzMaxSyncRatioOffset * std::max(sync, 0.0f);
-  const float target_sync_ratio1 =
+  target[1].sync_ratio =
       1.0f + kBuzzMaxSyncRatioOffset * std::fabs(sync);
-  const float target_zone_offset0 = SyncZoneOffset(target_sync_ratio0);
-  const float target_zone_offset1 = SyncZoneOffset(target_sync_ratio1);
-  const float target_sync_gain0 = SyncGain(target_sync_ratio0);
-  const float target_sync_gain1 = SyncGain(target_sync_ratio1);
 
   // MORPH: the independent per-voice harmonic-content axis Braids' single
   // TIMBRE knob cannot reach. Zero at noon reproduces Braids (both voices
@@ -783,83 +849,43 @@ void BuzzEngine::Render(
   float zone_note1 = parameters.note + detune;
   CONSTRAIN(zone_note1, 0.0f, kBuzzZoneSelectMaxNote);
 
-  const float target_zone_position0 =
-      (zone_note0 + harmonic_shift) / kBuzzZoneSemitones +
-      target_zone_offset0;
-  const float target_zone_position1 =
-      (zone_note1 + harmonic_shift) / kBuzzZoneSemitones + spread +
-      target_zone_offset1;
+  target[0].zone_position =
+      (zone_note0 + harmonic_shift) / kBuzzZoneSemitones;
+  target[1].zone_position =
+      (zone_note1 + harmonic_shift) / kBuzzZoneSemitones + spread;
+  for (int i = 0; i < 2; ++i) {
+    target[i].zone_position += SyncZoneOffset(target[i].sync_ratio);
+    target[i].sync_gain = SyncGain(target[i].sync_ratio);
+  }
 
   // RATE (SPEC R5): RenderBuzz has no internal oversampling of its own, but
   // its wavetable was generated at 96 kHz (see header). The port runs both
   // oscillators' zone lookup and phase accumulation at 2x and decimates
   // through the same [0.25, 0.5, 0.25] halfband `z-filter` uses for the
   // identical situation.
-  const float target_frequency0 = NoteToFrequency(parameters.note) * 0.5f;
-  const float target_frequency1 =
-      NoteToFrequency(parameters.note + detune) * 0.5f;
+  target[0].frequency = NoteToFrequency(parameters.note) * 0.5f;
+  target[1].frequency = NoteToFrequency(parameters.note + detune) * 0.5f;
 
-  ParameterInterpolator fm0(&frequency0_, target_frequency0, size * 2);
-  ParameterInterpolator fm1(&frequency1_, target_frequency1, size * 2);
-  ParameterInterpolator zone0_modulation(
-      &zone_position0_, target_zone_position0, size * 2);
-  ParameterInterpolator zone1_modulation(
-      &zone_position1_, target_zone_position1, size * 2);
-  ParameterInterpolator ratio0_modulation(
-      &sync_ratio0_, target_sync_ratio0, size * 2);
-  ParameterInterpolator ratio1_modulation(
-      &sync_ratio1_, target_sync_ratio1, size * 2);
-  ParameterInterpolator gain0_modulation(
-      &sync_gain0_, target_sync_gain0, size * 2);
-  ParameterInterpolator gain1_modulation(
-      &sync_gain1_, target_sync_gain1, size * 2);
-  const float voice_ratio = target_frequency1 /
-      (target_frequency0 > 1.0e-9f ? target_frequency0 : 1.0e-9f);
-
-  for (size_t i = 0; i < size; ++i) {
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM
-    const float root_offset = parameters.frequency_offset
-        ? parameters.frequency_offset[i] * 0.5f
-        : 0.0f;
+  const float* frequency_offset = parameters.frequency_offset;
 #else
-    const float root_offset = 0.0f;
+  const float* frequency_offset = NULL;
 #endif
-    float osc0_sub[2];
-    float osc1_sub[2];
-    for (int s = 0; s < 2; ++s) {
-      float f0 = fm0.Next() + root_offset;
-      float f1 = fm1.Next() + root_offset * voice_ratio;
-      CONSTRAIN(f0, -0.25f, 0.249999f);
-      CONSTRAIN(f1, -0.25f, 0.249999f);
-      const float zp0 = zone0_modulation.Next();
-      const float zp1 = zone1_modulation.Next();
+  const float voice_ratio =
+      target[1].frequency / std::max(target[0].frequency, 1.0e-9f);
+  RenderVoice(&voice_[0], target[0], frequency_offset, 1.0f, out, size);
+  RenderVoice(
+      &voice_[1], target[1], frequency_offset, voice_ratio, aux, size);
 
-      osc0_sub[s] = RenderSyncedVoice(zp0, f0, ratio0_modulation.Next(),
-          gain0_modulation.Next(), &phase0_, &next0_);
-      osc1_sub[s] = RenderSyncedVoice(zp1, f1, ratio1_modulation.Next(),
-          gain1_modulation.Next(), &phase1_, &next1_);
-    }
-
-    // [0.25, 0.5, 0.25] decimation to the output rate: a null at 48 kHz for
-    // the cost of -1.4 dB at 12 kHz and -6.0 dB at 24 kHz (SPEC R7), the same
-    // tradeoff z-filter accepted for the same no-internal-oversampling
-    // situation.
-    const float osc0 =
-        0.25f * osc0_decimator_ + 0.5f * osc0_sub[0] + 0.25f * osc0_sub[1];
-    const float osc1 =
-        0.25f * osc1_decimator_ + 0.5f * osc1_sub[0] + 0.25f * osc1_sub[1];
-    osc0_decimator_ = osc0_sub[1];
-    osc1_decimator_ = osc1_sub[1];
-
-    if (stereo) {
-      // Each ear gets one full voice of the detuned pair instead of the
-      // mono sum's partial cancellation.
-      out[i] = osc0;
-      aux[i] = osc1;
-    } else {
-      // Braids' exact `*buffer >>= 1; *buffer += *temp_buffer >> 1;`
-      // (macro_oscillator.cc:345-346). AUX is the complementary difference,
-      // silent whenever the two voices are in unison.
+  // Stereo: each ear keeps one full voice of the detuned pair instead of the
+  // mono sum's partial cancellation.
+  if (!stereo) {
+    // Braids' exact `*buffer >>= 1; *buffer += *temp_buffer >> 1;`
+    // (macro_oscillator.cc:345-346). AUX is the complementary difference,
+    // silent whenever the two voices are in unison.
+    for (size_t i = 0; i < size; ++i) {
+      const float osc0 = out[i];
+      const float osc1 = aux[i];
       out[i] = 0.5f * (osc0 + osc1);
       aux[i] = 0.5f * (osc0 - osc1);
     }

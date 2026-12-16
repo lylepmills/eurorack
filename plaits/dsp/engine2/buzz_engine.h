@@ -231,6 +231,26 @@ const float kBuzzMaxSyncRatioOffset = 3.0f;
 // oscillator 1's, in zones (8 semitones of reference pitch each).
 const float kBuzzMaxSpreadZones = 4.0f;
 
+struct BuzzVoice {
+  float phase;
+  float frequency;
+  float zone_position;
+  float sync_ratio;
+  float sync_gain;
+  float next;  // PolyBLEP's share of the coming sub-sample.
+  // [0.25, 0.5, 0.25] decimator history: the last sub-sample of the previous
+  // output period.
+  float decimator;
+};
+
+// Where a voice's interpolated parameters arrive at the end of the block.
+struct BuzzVoiceTarget {
+  float frequency;
+  float zone_position;
+  float sync_ratio;
+  float sync_gain;
+};
+
 class BuzzEngine : public Engine {
  public:
   BuzzEngine() { }
@@ -249,26 +269,7 @@ class BuzzEngine : public Engine {
   virtual bool stereo_capable() const { return PLAITS_STEREO_BUZZ; }
 
  private:
-  float phase0_;
-  float phase1_;
-  float frequency0_;
-  float frequency1_;
-  float zone_position0_;
-  float zone_position1_;
-
-  // [0.25, 0.5, 0.25] decimator history: the last sub-sample of the previous
-  // output period, per oscillator.
-  float osc0_decimator_;
-  float osc1_decimator_;
-
-  // TWIST's sync, per oscillator: the ratio k and its level, interpolated
-  // across each block, and the PolyBLEP's pending next sub-sample.
-  float sync_ratio0_;
-  float sync_ratio1_;
-  float sync_gain0_;
-  float sync_gain1_;
-  float next0_;
-  float next1_;
+  BuzzVoice voice_[2];
 
   DISALLOW_COPY_AND_ASSIGN(BuzzEngine);
 };

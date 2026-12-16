@@ -280,6 +280,9 @@ const float kMorphHalfband11 = -0.003211545f;
 const float kMorphHalfband13 = 0.000826695f;
 const float kMorphHalfband15 = -0.000079130f;
 
+// The decimator's window less the two sub-samples each frame adds.
+const int kMorphHistorySize = 29;
+
 // Braids caps its pitch at kHighestNote = 128 * 128 in ComputePhaseIncrement
 // (analog_oscillator.cc:47-49), which is 13.29 kHz. That is Braids' own
 // ceiling and it is tighter than plaits::kMaxFrequency, so R4 takes it.
@@ -306,8 +309,6 @@ class MorphEngine : public Engine {
 #endif
 
  private:
-  inline float Decimate(const float* history, int position) const;
-
   float phase_;
   float frequency_;
 
@@ -333,11 +334,10 @@ class MorphEngine : public Engine {
   float dc_input_;
   float dc_input_aux_;
 
-  // Two mirrored copies turn each 31-tap decimator window into one contiguous
-  // span, avoiding a wrap mask at every tap without changing sample order.
-  float history_[64];
-  float history_aux_[64];
-  int history_position_;
+  // Each channel's sub-samples: the decimator's memory of the last block, then
+  // the block being rendered.
+  float history_[kMorphHistorySize + kMorphOversampling * kMaxBlockSize];
+  float history_aux_[kMorphHistorySize + kMorphOversampling * kMaxBlockSize];
 
   DISALLOW_COPY_AND_ASSIGN(MorphEngine);
 };
