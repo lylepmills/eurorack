@@ -1052,6 +1052,63 @@ target.
 | October 18, 2026 (unpatched-attenuverter Drift/Step: both sides share one reach and Near is cubed, so it stays close and occasionally reaches far; per-model spans retired, speeds kept; jack detection debounced over 8 probe windows; manual contract 25; Speech encoder rotated to v30) | `90b238cc09c3` | `rev-90b238cc09c3` |
 | December 8, 2026 (the loops screen-review batch across 19 engines; Helix's band-limited wavetables; four-voice Phase Flock; Scanned's deadline work; Attractor retired to GENDY) | `d2493bc4de33` | `rev-d2493bc4de33` |
 | December 9, 2026 (the same firmware; the Experimental preset trades Phase Flock and Glisson for Lockstep and Loopback so it fits flash) | `849a359df9f8` | `rev-849a359df9f8` |
+| December 15, 2026 (the Palette engine-screen sound review: new TWIST on Buzz, Morph, Triple, CSaw, Raw FM, VA + VCF and Sub Oscillator, Spread on the chord engines; macro renamed twist; Braids ports without libm; Morph, Buzz and the chord voices made faster) | `ddaa99c6d94c` | `rev-ddaa99c6d94c` |
+
+The mid-December release shipped at `rev-ddaa99c6d94c`, from `master`, which
+production had not matched since October: the swept Buzz rewrite is in it.
+Firmware changes against `849a359df9f8`, 19 engines' code in all:
+
+- The sound review (already on master): Buzz's TWIST is per-voice hard sync,
+  Morph's a sub-octave square, VA + VCF's one Drive sweep; Triple, CSaw, Raw FM,
+  Sub Oscillator, Sideband Bank, Harmonics and Bowed retuned; TIMBRE opens the
+  voicing on Diatonic Chord and Wavetable Chord.
+- The fourth engine control is `twist` in the source (`7df0563a`). The catalog
+  and the manual still key it `macro`.
+- Eight Braids ports no longer link libm or soft-float doubles (`23dc8c17`):
+  Cymbal, Noise Bank, Kick and Snare about 4 KB smaller each, Struck Drum
+  2.9 KB, Saw Comb 0.7 KB.
+- VA + VCF without its duplicated drive, clip and oscillator code (`b0869303`),
+  bit-identical. The Drive sweep had overflowed the all-stereo experimental
+  layout by 32 B, and this image's own warm build by 160 B after a first trim:
+  `docker build` then exits non-zero, so read the log, not the wrapper's status.
+- Morph, Buzz and the chord voices made faster (`60faf7fd`), below.
+
+Checks before production:
+- The on-module overrun sweep of all 19 changed engines at `d6998201a285`
+  FAILED: Morph in stereo peaked at 0.966 and Buzz at 0.941, both late;
+  Diatonic Chord touched 0.902 with no late block; the other 16 passed. After
+  `60faf7fd` (Morph and Buzz bit-identical, the chord voices within -121 dB) a
+  second sweep of Buzz, Morph, Diatonic Chord and Scale Stack (with CSaw)
+  passed with no late block: peaks 0.850, 0.858, 0.882 and 0.779. The sweep covers normal use,
+  not the Experimental FM options; Buzz under linear FM was only estimated
+  (QEMU, 77%).
+- Every editor preset built in the release image before staging: stock-24
+  227,524 B, Braids 217,956 B, Experimental 228,020 B, Stereo Dreams 225,396 B,
+  FM Heaven 213,988 B, Ocean Drive '83 177,764 B.
+- Host tests, both firmware layouts through `validate_local_build.py`, 77 node,
+  `tsc`, `catalog:check`, `contract:check`. 287 builder Python with one error on
+  this Mac (`reportlab` is not installed). SDK: the two failures noted for the
+  December 9 release, plus four that need a newer Python than Xcode's.
+- `smoke:staging` passed, compiler-stamped. Its WAV is again byte-identical to
+  October 18's (SHA-256 `400a721e...`), so it was not flashed.
+
+Production Worker `ef17e682`; canary build
+`311089f54e88e02cde6b378a80e950322319f93624f300a7c25a828daccc9acd` succeeded,
+compiler-stamped. `rev-849a359df9f8` is the immediate rollback image.
+The website pin, flash re-anchor, previews and scale-engine WASM are rubato-audio
+`b952d3b8f`. Its re-measured FM rows found the four scale-voice engines
+under-charged by about 2 KB each with an experimental FM option on.
+
+This rollout broke the rule above about never polling `/v1/health`: a deploy
+script called it every few seconds for eight minutes while the containers
+rolled. Each probe destroys its own container afterwards, but one, started at
+00:44 UTC, was never reaped. It was still running at 02:37, long past
+`sleepAfter`, holding one of production's two slots. While the Speech encoder
+held the other (about 01:05 to 01:27 UTC) the pool answered `ping returned 500`
+and a new build would have had to wait, though the new image had already rolled.
+Watch `wrangler containers instances <application-id>`, which starts nothing,
+then run the canary; after a rollout, check that no `health-probe-*` row is left
+running.
 
 The December release shipped at `rev-849a359df9f8`, from the
 `helix-wavetables` branch, NOT master: master has since gained a Buzz rewrite

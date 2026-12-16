@@ -89,8 +89,8 @@ NEW = ARGV or [
 # KEEP THESE IN SYNC with website/src/components/plaits-palette/flash-budget.ts.
 # They are a snapshot of someone else's table, so they rot on every flash-meter
 # re-calibration; a control that silently drifts is worse than no control. These
-# are the values flash-budget.ts carries after the rev-bcb8f2b07d1e re-anchor
-# (2026-10-08); the d554b7f46dc0 snapshot they replaced had rotted by 144 B and
+# are the values flash-budget.ts carries after the rev-849a359df9f8 re-anchor
+# (2026-12-09); the d554b7f46dc0 snapshot they replaced had rotted by 144 B and
 # raised a false drift warning on that release. If a run reports a large control
 # gap, re-read that file before believing the engine you actually came to
 # measure.
@@ -110,7 +110,7 @@ STEREO_CONTROLS = {'harmonic': 2_368, 'glisson': 480}
 # Schema 27 moved the shared articulation/navigation base and re-anchored
 # Speech's full-context marginal at 23,120 B. Keep this diagnostic snapshot in
 # sync with website/src/components/plaits-palette/flash-budget.ts.
-CONTROLS = {'speech': 23_120, 'reed-pipe': 1_920, 'spectral-spiral': 2_000}
+CONTROLS = {'speech': 23_120, 'reed-pipe': 1_920, 'spectral-spiral': 2_384}
 
 
 def build_size(tag, recipe):
