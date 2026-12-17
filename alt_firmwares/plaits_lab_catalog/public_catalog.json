@@ -254,14 +254,14 @@
         "tone": "green"
       },
       "version": "1.0.0",
-      "digest": "sha256:5ce6c2d4820bd5b682e83c618f430a781e25d924fe739b7548b31c5d19681324",
-      "documentationDigest": "sha256:29ff46962c624c5d756f01114b76b1a89bb1405b0cf4396e271ccbb16957a5c1",
+      "digest": "sha256:94c40da3b65b2e22843ae3060dbc04a7b0cec759ee2d647d76dd9eb18059154c",
+      "documentationDigest": "sha256:6349554fe9bffa47288913cee1639e7d6a1adbd217383e27f04964cfd8193d8a",
       "manual": {
         "controls": {
           "harmonics": "Sets the frequency ratio between the two formant components.",
           "timbre": "Sets the formant frequency independently of the played fundamental.",
           "morph": "Changes formant width and the shape of each windowed grain.",
-          "macro": "Brings the carrier through the stock suppressed-carrier texture."
+          "macro": "Mixes the bare carrier in: more of it to the right, and inverted to the left when HARMONICS is above center."
         },
         "trigger": "Restarts the internal envelope and grain articulation when TRIG is patched."
       },
@@ -558,7 +558,7 @@
         "Pitch randomization",
         "Grain density",
         "Grain duration and overlap",
-        "Size dispersion"
+        "Chord"
       ],
       "outputs": [
         "Mono: sawtooth swarm. Stereo: left channel, with the eight saw voices panned by detune rank.",
@@ -569,15 +569,18 @@
         "kind": "official",
         "tone": "red"
       },
+      "sharedModules": [
+        "chord-bank"
+      ],
       "version": "1.0.0",
-      "digest": "sha256:9a332479866db230d60c6b87a978118f447b59828e6ca69facd293a9766b76f5",
-      "documentationDigest": "sha256:66c6745a611123f9309fd6dbe5bc0ddc5437ebaf237012a9fa3b1d33c188d505",
+      "digest": "sha256:b40b9e01098173bfc3b3d2e87bcbab39abcdfe39fb2548eeef567deeef3caecb",
+      "documentationDigest": "sha256:7bb109c87a3d67e9cb1e98128a307f1c25a96ac0304afcd5e29a3424339b677f",
       "manual": {
         "controls": {
           "harmonics": "Changes the amount of random pitch spread across the eight swarm voices.",
           "timbre": "Changes grain density from sparse particles to a continuous swarm.",
           "morph": "Changes grain duration and overlap, merging into continuous oscillators at maximum.",
-          "macro": "Widens the distribution of grain sizes around the stock midpoint."
+          "macro": "Snaps the eight random pitches to a chord from the chord table. Fully counter-clockwise they are free, the original swarm."
         },
         "trigger": "Restarts the internal envelope and rearticulates the swarm when TRIG is patched."
       },
@@ -646,7 +649,7 @@
         "Frequency randomization",
         "Density",
         "Filter type",
-        "Diffusion"
+        "Chord"
       ],
       "outputs": [
         "Mono: resonant particles. Stereo: left channel, with the six particles spread across fixed pan positions.",
@@ -657,15 +660,18 @@
         "kind": "official",
         "tone": "red"
       },
+      "sharedModules": [
+        "chord-bank"
+      ],
       "version": "1.0.0",
-      "digest": "sha256:f0e13c5f1d7afa9bdbe3ad853ca0b553f041bef14e134d99fc24dc3d536ed4f1",
-      "documentationDigest": "sha256:777124f848a99a33d6208874e634ad4fd1e02bb256d9b7e6d6bbe54dfddddac8",
+      "digest": "sha256:d5bfad578089d7e976fc999336a64b530f7371ff51d1f424cf3db9a54a96414a",
+      "documentationDigest": "sha256:b24c830001ff4f24bd3a5c2efaa814f99156bc96449f4703f406c0dee28d3dfc",
       "manual": {
         "controls": {
           "harmonics": "Randomizes particle frequencies around the played note.",
           "timbre": "Changes particle density from isolated ticks to a continuous cloud.",
           "morph": "Changes filter type: diffused all-pass textures below noon, then increasingly resonant band-pass filters.",
-          "macro": "Adds diffusion from a dry particle stream to a dense cloud."
+          "macro": "Snaps each particle's random pitch to a chord from the chord table. Fully counter-clockwise they are free, the original sound."
         },
         "trigger": "Restarts the internal envelope and particle articulation when TRIG is patched."
       },
@@ -1341,12 +1347,12 @@
         "Mono: counter-moving chirps. Stereo: selected chirps moving through the right channel."
       ],
       "version": "1.0.0",
-      "digest": "sha256:ea91429dc547fd695ac46104d7cde80401ee07446b94bda2331c795d9c35bf9d",
-      "documentationDigest": "sha256:eff93fc32651914a7167ddf03a8dfb2efdf505f22df38d51e06974bc0f88ff96",
+      "digest": "sha256:ad593fbc6424c5ce15d16884ab4aed6330ea945f570f1f9f95f3ea862c52d510",
+      "documentationDigest": "sha256:b0425bca0a050457e7b45de8954e035718bad130450fa1b9736576a3bf17d49b",
       "manual": {
         "controls": {
           "harmonics": "Spreads grain starting pitches around the played note.",
-          "timbre": "Changes the number of overlapping grains in the cloud.",
+          "timbre": "Adds overlapping grains to the cloud, each one fading in.",
           "morph": "Moves grain motion from downward chirps through static grains to upward chirps.",
           "macro": "Changes grain duration and bends each pitch trajectory."
         },
@@ -1542,13 +1548,13 @@
         "Mono: acquisition charge-pump and phase error. Stereo: right blend of the follower and reference oscillators."
       ],
       "version": "1.0.0",
-      "digest": "sha256:0092179d9ea2a39de261a20933f683f631f45a1d905c244aba9bb95d0e2ab831",
-      "documentationDigest": "sha256:ce3e52eb585b9e4a8b040e08d41c137829dbe46d9714ef3448a50204a3236795",
+      "digest": "sha256:19b77ceeda1e8ae2cb060bfd578dba88747e98116069004b7b791725a03df5bc",
+      "documentationDigest": "sha256:fb16b41056110602b3dec6f8b4be2f9d8e52d1fdc6735b2af50ef28f2d9c486e",
       "manual": {
         "controls": {
           "harmonics": "Selects the stepped ratio pursued by the internal phase-locked loop.",
           "timbre": "How hard the loop can pull the follower onto the ratio: a loose hold and lazy slips at the left, a firm hold that buzzes once it lets go at the right.",
-          "morph": "Moves the phase detector from sinusoidal to increasingly wrapped behavior.",
+          "morph": "Moves the follower from a sine to a soft square, with extra grit while the loop is hunting.",
           "macro": "Detunes the follower from the ratio either way: near noon it holds, leaning in phase; further out it slips cycles, lurching, then faster until it buzzes."
         },
         "trigger": "Knocks the follower's phase, so the loop must settle back into lock (or slip on, if detuned past its pull)."
@@ -1582,12 +1588,12 @@
         "Mono: raw carry stream. Stereo: reversed-order decode of the shared register."
       ],
       "version": "1.0.0",
-      "digest": "sha256:7a661901068d9e372868665679b717f9ed81885b37704b38edd6f510001c7934",
-      "documentationDigest": "sha256:e05ea69bb317a4661f97412390374d7b55d6c77c584a0ff3da362fe9d0d2efe7",
+      "digest": "sha256:6eadc54e52118aba00c7354aa9aab1d01cb823fbfffdabfb785688eaea7a3467",
+      "documentationDigest": "sha256:83127ad3169f48d53fbe54171586b4392d5707670c51046dbf96c3a10003fd6c",
       "manual": {
         "controls": {
           "harmonics": "Selects a pitch-clocked feedback-register topology from 9 to 24 bits.",
-          "timbre": "Moves between equal, binary-weighted, and Gray-decoded bit fields.",
+          "timbre": "Moves from equally weighted bits to binary-weighted, Gray-decoded ones.",
           "morph": "Introduces deterministic corruption into the evolving register.",
           "macro": "Smooths the decoded field from hard bit steps toward a slewed waveform."
         },
@@ -1702,7 +1708,7 @@
         "Mono: hollow alternating lattice without the anchor. Stereo: right spread of the registered mixture."
       ],
       "version": "1.0.0",
-      "digest": "sha256:84ed6658ae582125f69904a6e39cd6c9e746cf2d2b11080ae5406127dac867d7",
+      "digest": "sha256:5c12da75dca3f62194d0d0665021843151bc5a77a22760724a0ee84b11f057ee",
       "documentationDigest": "sha256:ab7c1e2d07ec6db1be9428197603ed5bd255904a5cda9ee0facabaad29f3c6ad",
       "manual": {
         "controls": {
@@ -1742,13 +1748,13 @@
         "Mono: reed flow. Stereo: right bore pickup a fixed third of the bore away."
       ],
       "version": "1.0.0",
-      "digest": "sha256:2ce911f3a02d40a30bf3aa41579f80102c3cd1abf8e86411a2882e2d83063fc8",
-      "documentationDigest": "sha256:b2e3ce4c3236bb6cc001d9e4ad3db55327bf4342d6cc05946eda1e384e4fdd2e",
+      "digest": "sha256:56d15d85c0f3edd44327fa26652d42e11430801efaa051fb5e9d7073917a39ad",
+      "documentationDigest": "sha256:6bb73cb2ec2f144b7007f79963c667739036fcc646d5c9575957aa68d11aca70",
       "manual": {
         "controls": {
           "harmonics": "Moves the pressure pickup through the bore and changes its contribution.",
           "timbre": "Raises breath pressure from soft excitation into nonlinear reed motion.",
-          "morph": "Changes reed stiffness and introduces breath noise.",
+          "morph": "Stiffens the reed, from loose and beating like a switch to one that barely moves, while the pipe stays in tune. Looser is also breathier.",
           "macro": "Changes bore reflection loss and high-frequency brightness."
         },
         "trigger": "Adds a brief pressure tongue to articulate the modeled pipe."
@@ -1862,7 +1868,7 @@
         "Quadrature counter-shift projection; the stereo toggle does not change this fixed MAIN/AUX pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:855da6200b4f0a501c39afad9c2d54dc54c4c717c0dcf11bac0d27f6ccbcbcf7",
+      "digest": "sha256:169d5ef4ab9bba50c240e51f5bfb30815c256d54f7f1b004d9d7581c0518bf96",
       "documentationDigest": "sha256:1bf6c2320b278d8b3fcbf7d85210e4fb0e9a7079a2bc12099e56121a6e3ef06f",
       "manual": {
         "controls": {
@@ -1902,14 +1908,14 @@
         "Its complement, so LP pairs with HP and PK with BP. The stereo toggle does not change this fixed model pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:bfe13af4408092886f244122ad0cabb26184e3964ec6c484dfc4e4489047119a",
-      "documentationDigest": "sha256:a6fe44d473317600014aa58912d4523b21935f5e6b65a8f520b0f291bab7c8bd",
+      "digest": "sha256:a204e087cc92d0c9e1b965c117bf5bca1bae33b4149d750f238adb1998b33d48",
+      "documentationDigest": "sha256:3fd6885c3073e58cc0d9ec267e5c4590b02f89e0cc6c7fe7457a5797bdb6a5b3",
       "manual": {
         "controls": {
           "harmonics": "Selects the lowpass, peaking, bandpass, and highpass filter models.",
           "timbre": "Sweeps the filter cutoff from below the note to ten octaves above it.",
           "morph": "Morphs the filter excitation from saw through square at noon to triangle.",
-          "macro": "Bends the burst envelope from the flat stock ramp toward a sharp percussive attack."
+          "macro": "Bends the burst envelope away from the flat ramp at noon: fuller to the left, sharper and percussive to the right."
         },
         "trigger": "Restarts the excitation phases and integral without clearing the resonator state."
       },
@@ -1942,14 +1948,14 @@
         "Mono: the unfiltered aliased stream. Stereo: a filtered right stream whose hold clock runs slightly fast."
       ],
       "version": "1.0.0",
-      "digest": "sha256:92edfe14ac84a2909421d9e0d1946ba294dea5834ab217e5be0759f6e49a641b",
-      "documentationDigest": "sha256:6f2c21233167f527c21ab54c6e5ff083e0628c2691a616d691f11940662d10f8",
+      "digest": "sha256:0d04aaa931af36ad384c1e9281921f0732e910540c9edbcbafa125b92ad15781",
+      "documentationDigest": "sha256:75b2ba9db2f2c8bdda7173661cdb3553658c87d5962de9539bac00efc7cf3c2e",
       "manual": {
         "controls": {
           "harmonics": "Sweeps the bit-mangling operand from clean tone to shattered noise.",
           "timbre": "Raises the sample-and-hold rate from a coarse stutter to smooth.",
           "morph": "Moves the sample-hold clock from free-running to locked to the played note.",
-          "macro": "Biases the fold operand, shifting which harmonics the mangler keeps."
+          "macro": "Folds the mangled wave: clean at noon, hollow grit to the left, buzzier grit to the right."
         },
         "trigger": "Restarts the phase ramp and both sample-and-hold clocks without replacing the held samples."
       },
@@ -2185,13 +2191,13 @@
         "Mono: the cloud's amplitude on one steady tone at the played pitch. Stereo: the right side of the four-grain pan spread."
       ],
       "version": "1.0.0",
-      "digest": "sha256:32bfd819cb63ffc2a0bdee3308e3c6be9d48054163d165428b0a71734ddb106c",
-      "documentationDigest": "sha256:8fdc9e172a6428d072d3598d2f9d22913abce10e8faa1b25c7fb228a785b4b0d",
+      "digest": "sha256:aa043c2335f52e5970608245747048b2b351647ffda6109fa7fee3486e8f371d",
+      "documentationDigest": "sha256:d21f56e2240affe12adc5cba15d45cd6bbf06dad094d5fac76c5222b2ba39e45",
       "manual": {
         "controls": {
           "harmonics": "Widens the random pitch each grain takes when it respawns, from unison to a cloud with no pitch left.",
           "timbre": "Sets grain length, from long overlapping windows down to short ones that respawn far more often.",
-          "morph": "Slides where the grain window peaks, from a reversed swell through the module's symmetric window to a struck grain.",
+          "morph": "The grain window: a pointed puff, the module's rounded window at noon, then a flat top with clicking edges.",
           "macro": "Sets how readily a finished grain respawns, from a sputtering cloud full of gaps up to four voices that never leave one."
         },
         "trigger": "The engine itself ignores TRIG and its grains keep running; Plaits' shared envelope still shapes a patched note."
@@ -2225,13 +2231,13 @@
         "Mono: the dry morph oscillator. Stereo: the processed voice at the higher Fuzz offset on the right."
       ],
       "version": "1.0.0",
-      "digest": "sha256:2b11e44adc341632a5636c4ef555ef5e054f8cbff56565584ca06ce81935617d",
-      "documentationDigest": "sha256:dcecd011ca0777984e28d5aa88f452ff5f761be06d153d75ffebc07faea3ed95",
+      "digest": "sha256:cf6fe0555961179198fdd0f081780dc35495b93983d08a87469484497dde55ad",
+      "documentationDigest": "sha256:f705e0a554c3e6a56dbaded5ff203603d0894fb7999eb41c78e267b813e2b107",
       "manual": {
         "controls": {
           "harmonics": "Closes the low-pass onto the note while raising the fuzz from dry to wet, welded as the module welds them.",
           "timbre": "Walks one oscillator from triangle through saw to square, then narrows the square into a pulse.",
-          "morph": "Offsets the low-pass five octaves either side of where Fuzz put it \u2014 the coupling the module cannot undo.",
+          "morph": "Offsets the low-pass five octaves either side of where Fuzz put it; right of noon a high-pass also thins the tone.",
           "macro": "A square one octave down, mixed in before the filter and fuzz: none at zero, a heavy sub-octave at the top."
         },
         "trigger": "Restarts the morph oscillator phase so each triggered note begins alike."
@@ -2265,12 +2271,12 @@
         "Its fixed complement: the notch, the peak difference, or a second sequence. The stereo toggle does not change this pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:238a596372d4f352808574f13c288d89d8c6474a93acb3365c5e7b6b371c404d",
-      "documentationDigest": "sha256:7c592297073303b12f5aa9b8a8e2dfd4952489ad97fabe6d6264bd056a23d509",
+      "digest": "sha256:d7917d073e533b4525d212619ce1acf7090e96dc8de44943c48638432e0ed5e5",
+      "documentationDigest": "sha256:49cf78a663ad203ec5bd889798882a29d446eeec5b543295cac7986e18da6e31",
       "manual": {
         "controls": {
           "harmonics": "Selects filtered noise, twin peaks, or clocked noise.",
-          "timbre": "Resonance for the two filtered models; loop length of the random sequence for the clocked one.",
+          "timbre": "Resonance for the filtered models; for the clocked one, how short its loop is, from slow pattern to pitched buzz.",
           "morph": "Lowpass to bandpass to highpass, the second peak's interval, or the number of sample-and-hold levels.",
           "macro": "Pushes the output through the module's overdrive shaper, or backs it out into the clean part of the curve."
         },
@@ -2306,13 +2312,13 @@
         "Mono: the raw decaying-noise burst before filtering. Stereo: a second, fully independent filter bank and RNG stream, for genuinely decorrelated left and right bursts."
       ],
       "version": "1.0.0",
-      "digest": "sha256:3bf0b588f527d2a0a4625e50b8d3341fe07395dce61b5c1dd71a3cc2d967f79f",
-      "documentationDigest": "sha256:8b0df5915c3dec9bd3a2674d4cee950d57823983ce328c26700c2d8adff64303",
+      "digest": "sha256:2cac034e4780d4ff5b48143e80b001dced5124703fbcd3f92358ace06e939cfc",
+      "documentationDigest": "sha256:a8eb4a211227e5b6fb4656eb96743705cf6f2c1f5920d93e9d1357c22cafca4b",
       "manual": {
         "controls": {
           "harmonics": "Jitters each filter around its own fixed interval; the lowest one jitters about three quarters as far as the other two.",
           "timbre": "Sets how often a burst fires, from a few sparse ticks a second to a dense rattle.",
-          "morph": "Scales the three filters' fixed intervals from unison, through the module's own voicing, to double the spread.",
+          "morph": "Opens the chord over a fixed lowest filter, from unison through the module's triad at noon to a wide voicing.",
           "macro": "Reshapes the burst envelope from a short tick, through the module's fixed length, to a long bloom."
         },
         "trigger": "The engine itself ignores TRIG and its random bursts keep running; Plaits' shared envelope still shapes a patched note."
@@ -2387,7 +2393,7 @@
         "Mono: the mirrored filter position. Stereo: a magnitude-matched phase-rotated copy of the filtered swarm."
       ],
       "version": "1.0.0",
-      "digest": "sha256:e1f14dfaa921b8df53cc1e6fd49bfb931aad1e396a4d96002d2b7a2e47d5284d",
+      "digest": "sha256:f17ca62f33692d5a52d9ef3f63582a5de4c624a8b3ce52b740f0a2fbf4658beb",
       "documentationDigest": "sha256:67858991bbcbaadbf6f17cb67d3dc817e5003cb9d64b279b91ef7675f356a2d1",
       "manual": {
         "controls": {
@@ -2427,7 +2433,7 @@
         "Mono: the clean stack ahead of the overdrive. Stereo: the shaped stack with a small upward formant shift on the right."
       ],
       "version": "1.0.0",
-      "digest": "sha256:dfac3570ec552a722ae220a141a42fc7fb8f5d432aab5ac1554764fadd42580e",
+      "digest": "sha256:97012dab2a95739f53c19d1d8760a344d994c812e8ecba262c7a563e656fded4",
       "documentationDigest": "sha256:3c9e4a5a3ca9b5228d5a6393770d3b1bc452a478b47c819c07e5f797db2d1146",
       "manual": {
         "controls": {
@@ -2467,7 +2473,7 @@
         "Mono: the stack with Peak reflected. Stereo: the same stack with a small rightward Peak offset."
       ],
       "version": "1.0.0",
-      "digest": "sha256:150ec6d29237870d4978def30177d985b7d3eddef34f33df6745ca588b2a36a0",
+      "digest": "sha256:10ba0e18ceec4cf2698b7eb5bd09183b8f6aa17f800244df8e60fd2a56947965",
       "documentationDigest": "sha256:2998c718d3458b6a0cf5c361bc9e8c1cb8b0eaf96b9a66f52a70e92e6da35069",
       "manual": {
         "controls": {
@@ -2529,7 +2535,7 @@
       "author": "Emilie Gillet",
       "origin": "Mutable Instruments",
       "family": "Physical",
-      "description": "Braids' PLUK: three round-robin Karplus-Strong voices, a noise burst dropped into a resonant loop per strike. Inharmonic String is the same round robin with a far more elaborate model; this keeps PLUK's own stochastic damping instead.",
+      "description": "Braids' PLUK: Karplus-Strong strings plucked in turn, four where the module has three, each a noise burst in a resonant loop. Inharmonic String is a far more elaborate model; this keeps PLUK's own stochastic damping.",
       "tags": [
         "braids",
         "karplus-strong",
@@ -2541,26 +2547,26 @@
         "Pluck",
         "Damping",
         "Chord",
-        "Stretch"
+        "Tone"
       ],
       "outputs": [
-        "All three round-robin voices, summed.",
+        "All four round-robin voices, summed.",
         "Mono: the raw noise excitation only, silent between strikes. Stereo: dropped in favor of panning each voice to a fixed round-robin position."
       ],
       "sharedModules": [
         "chord-bank"
       ],
       "version": "1.0.0",
-      "digest": "sha256:71c671de2d283a6d353a4e66e81f6006f29518212a2941e77474f3abdda3c4dd",
-      "documentationDigest": "sha256:a575e95afe9aa24f3b429b4e47a2da3e82f45defb6a812cacbbd8e50b971bc93",
+      "digest": "sha256:b93b0376a8b30c3d655d1454b1d30c392a448bbf0ac29d7cf66398dd76a1a2c6",
+      "documentationDigest": "sha256:33b713db1af7d96fd31a4551e80bd87c6a76039646c9d853ac7a1b6e3c412149",
       "manual": {
         "controls": {
           "harmonics": "How much of one string period gets struck with noise, from a narrow flick to most of the cycle.",
           "timbre": "Below noon, extra muting under the decay. Above noon, random skipped filter passes stretch and detune it toward metal.",
-          "morph": "Picks a chord from the chord table; each strike plays its next tone. Unison, the module, fully counter-clockwise.",
-          "macro": "How far Damping's random detuning reaches: off at the bottom, the module's ceiling at noon, past it above."
+          "morph": "Picks a chord; each strike plays its next tone on its own string. Unison, the module, fully counter-clockwise.",
+          "macro": "Colour of the noise burst that plucks the string: white at noon, as the module's, duller below, brighter above."
         },
-        "trigger": "Plucks the next voice in the three-string round robin."
+        "trigger": "Plucks the next string: the next chord tone, or in unison the next of four."
       },
       "implementation": {
         "className": "PluckedEngine"
@@ -2675,11 +2681,11 @@
         "Mono: the two noise-ring-modulated partials alone, without the direct tone or the harmonics sum. Stereo: a second, independently-filtered noise realization for the right channel, sharing the same tonal partials as the left."
       ],
       "version": "1.0.0",
-      "digest": "sha256:f7d17840f700803ac79f605c2ac1fc69059665f1f2b92d1d478b25227a1396d5",
-      "documentationDigest": "sha256:d3bfd0e3cec4f071f0d290ee8ff30717f42fb79442ef333176565c6973bb9678",
+      "digest": "sha256:f2390f39cf3f6d97a735232d4c55bf9ac6adc83c9321f620935f146113225e3d",
+      "documentationDigest": "sha256:dc5de217f0df2c85557863c9468b4dfb4156664a6dd7682e5201348c861ae2d8",
       "manual": {
         "controls": {
-          "harmonics": "The noise's cutoff, the six-partial harmonics level, and a two-voice noise crossfade, coupled as the module does.",
+          "harmonics": "Opens the noise and raises the harmonics together; past 40% the fundamental gives way to the upper partials.",
           "timbre": "Blends between the module's two decay tables; past about 98% the drum drones and never loses energy.",
           "morph": "Scales the six fixed partial ratios together, from unison at 0 through the module's own voicing at noon to double at 1.",
           "macro": "How much faster high partials decay: all as long as the longest at 0, the module's spread at noon, far faster at 1."
@@ -2715,7 +2721,7 @@
         "Mono: the raw excitation pulses before the resonator. Stereo: the kick body minus that side signal on the right."
       ],
       "version": "1.0.0",
-      "digest": "sha256:d1e763861f0e10309f7c7fdfa6fc2f6fae15eb97059871d8099bcee71cc466d6",
+      "digest": "sha256:0f85e3b9c855a5a29bfe717c94790ad783f842634f9057bfae437fcdbb7f76cf",
       "documentationDigest": "sha256:ace5968a9542a074c511b21477c604c963c0e7a9454db235b739b50122c73655",
       "manual": {
         "controls": {
@@ -2756,7 +2762,7 @@
         "Mono: the snap resonator alone. Stereo: the snare minus that side signal on the right."
       ],
       "version": "1.0.0",
-      "digest": "sha256:0d1b08a19f438b07aaa860c72d4e76742c6e9d3b6e215ff87098a1bc76c54b6d",
+      "digest": "sha256:8432fe013d1769e9f059cb8950241eb8d6fa7462535448cbbf1ff8862aa7c7e3",
       "documentationDigest": "sha256:d9188bdd5b0d4501a76e471b2956329b097828fec745507b5f4864f98a6e9898",
       "manual": {
         "controls": {
@@ -2922,13 +2928,13 @@
         "A second tap halfway along the same bore, level-matched but decorrelated. The stereo toggle does not change this fixed two-pickup pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:45e5ec6ea20b0874dcb7be19a112d723d8d97e733b1ebd00b7407de0a118ba34",
-      "documentationDigest": "sha256:f764e28ec71485acb65367c8cd79d51b758405589060d50b5b3fbabfd2444dbc",
+      "digest": "sha256:ec52a69cb10a6a9c4e537379d23811eba52a68e71ed73449411aee889e79732f",
+      "documentationDigest": "sha256:5cd15a0a7b8d99d20dd7e55eef301001a19a0fd2ed7529085d4dad8d138dabed",
       "manual": {
         "controls": {
           "harmonics": "Braids' COLOR: splits one fixed loop length between jet and bore. Moves the embouchure without moving the pitch.",
           "timbre": "Braids' TIMBRE: breath turbulence, 51% depth down to 1%. Backwards, as the module's is: low airy, high steady.",
-          "morph": "Breath pressure, welded at twice the envelope in Braids. Under- or over-blow the pipe until it changes register.",
+          "morph": "Breath pressure. Blow harder and the jet speeds up until the note jumps a register; ease off and it drops back.",
           "macro": "The bore's damping, which Braids ties rigidly to the note and gives no knob. Down for a dark pipe, up for a bright one."
         },
         "trigger": "Restarts the excitation envelope, flushes both delay lines, and clears the reflection filter."
@@ -3541,7 +3547,7 @@
         "Bare collision train before resonance; the stereo toggle does not change this fixed MAIN/AUX pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:bec039ee7f8ec0fcd0074295c1dd82846b1500894a63c5327d45be0319d7eddc",
+      "digest": "sha256:d9594ad163abc7b08b5296c52b911bd697b9b6454e264ff77e18ea1c9ed0efb2",
       "documentationDigest": "sha256:ce3b48597c83da4e77356d3ed78bf3c9f60601dc00dcc10b825c675804c0430a",
       "manual": {
         "controls": {
@@ -3651,7 +3657,7 @@
       "author": "Lyle Mills",
       "origin": "Rubato Lab",
       "family": "Percussion",
-      "description": "Struck membrane modes move from a round open head to a tighter loaded skin, with center, rim, damping, and pitch-dive control.",
+      "description": "Struck membrane modes with overtone ring, center-to-rim strike, damping, and pitch-dive control.",
       "tags": [
         "drum",
         "hand drum",
@@ -3671,11 +3677,11 @@
         "Mono: rim-weighted upper modes and dry slap. Stereo: the right membrane pickup."
       ],
       "version": "1.0.0",
-      "digest": "sha256:df82d09efe02ec438be3aebf6f0facdc554a691ca9c8d6874f54dc1c268dcdb6",
-      "documentationDigest": "sha256:224c5930a754f115cf5c938681fe56fbf44b5df394822a87cc502830e959ed76",
+      "digest": "sha256:01d275b8b27d68282fc0bfd383826417a333a3ea4defe470c8f8f51aff055b6d",
+      "documentationDigest": "sha256:8a603e22bd941b291cc4f33eadbcc7f42e1a6e336d4ebb10e6c16cf3e07613ea",
       "manual": {
         "controls": {
-          "harmonics": "Retensions the mode ratios from a round open head toward a tighter loaded skin.",
+          "harmonics": "Sets how long the overtones ring against the note, from a round thud to a ringing head. The pitch stays put.",
           "timbre": "Moves the strike from the center's low body toward a bright rim slap.",
           "morph": "Opens the head from a short muted knock to a long resonant ring.",
           "macro": "Adds hand pressure: stronger pitch dive and faster loss of the upper modes."
@@ -4026,14 +4032,14 @@
         "chord-bank"
       ],
       "version": "1.0.0",
-      "digest": "sha256:0d2e5258a2bfb001206318b12d31aa43041403fd14d1f096cf7ddd10ee5bfd24",
-      "documentationDigest": "sha256:30a4a96dc394e68957730d47c0131727dc1b5d3ae4b56ec287b7b2faea2a8058",
+      "digest": "sha256:8be8a4908ce978ad9e5b6dad630651c14c790386842edd776d10bc841c8c667d",
+      "documentationDigest": "sha256:9529e05d80144eee84004393b2396389dd3c6d66eb41d796a18cbe1195702502",
       "manual": {
         "controls": {
           "harmonics": "Selects a chord from the firmware chord bank, including the current Palette chord tables.",
           "timbre": "Sets speaker on-time per click, from whisper-thin pins to full-bodied pulses. In this synthesis method, width acts as the level control.",
           "morph": "The lower half stacks chord voices one at a time. The upper half arpeggiates the chord, with rate increasing toward tick speed.",
-          "macro": "Clockwise deepens the Follin echo to about 220 ms; noon keeps the authentic three-cent pull; counter-clockwise exaggerates dying-speaker sag."
+          "macro": "Clockwise deepens the Follin echo to about 220 ms; noon keeps the authentic three-cent pull; counter-clockwise each note droops, by up to a semitone."
         },
         "trigger": "Restarts all pin phases, the frame tick, and the arpeggio."
       },
@@ -4119,7 +4125,7 @@
         "chord-bank"
       ],
       "version": "1.0.0",
-      "digest": "sha256:b072ae54df948575024a878ad34fd9cfe34662c6116ee28971078a62eeb74d16",
+      "digest": "sha256:b1c73b85b9fb57e05b55cff17708035e02ec1b4f2771d41839b27a0172431b11",
       "documentationDigest": "sha256:71145855f2ee0ff96064ed9043ca35738a86ef340863a11d230cac435520a5f0",
       "manual": {
         "controls": {
