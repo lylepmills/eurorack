@@ -19,14 +19,11 @@ using namespace stmlib;
 
 namespace {
 
-// The first axis begins with the measured modes of a circular membrane. The
-// second pulls them toward a loaded, tensioned head: less regular than a
-// harmonic oscillator, but more focused than the open membrane.
-const float kOpenRatios[kSkinsNumModes] = {
-  1.000f, 1.594f, 2.136f, 2.296f, 2.653f, 2.918f, 3.155f, 3.501f
-};
-const float kLoadedRatios[kSkinsNumModes] = {
-  1.000f, 1.420f, 1.865f, 2.235f, 2.570f, 2.885f, 3.270f, 3.630f
+// Modes of a circular membrane, partly loaded toward a tensioned head. They
+// stay fixed: the low modes set the pitch the ear hears, so moving them would
+// make HARMONICS fight FREQUENCY.
+const float kModeRatios[kSkinsNumModes] = {
+  1.0000f, 1.5070f, 2.0005f, 2.2655f, 2.6115f, 2.9015f, 3.2125f, 3.5655f
 };
 
 inline float Noise() {
@@ -84,7 +81,9 @@ void SkinsEngine::Render(
     strike_envelope_ = accent;
   }
 
-  const float shape = parameters.harmonics;
+  // HARMONICS sets how long the overtones ring against the fundamental, from
+  // an eighth as long (a round thud) to eight times (a ringing head).
+  const float ring = 72.0f * parameters.harmonics - 36.0f;
   const float base_frequency = min(0.075f, NoteToFrequency(parameters.note));
   const float open_time = 0.09f + 1.75f * parameters.morph *
       parameters.morph;
@@ -97,8 +96,7 @@ void SkinsEngine::Render(
 #endif
   float mode_decay[kSkinsNumModes];
   for (int i = 0; i < kSkinsNumModes; ++i) {
-    const float ratio = kOpenRatios[i] +
-        (kLoadedRatios[i] - kOpenRatios[i]) * shape;
+    const float ratio = kModeRatios[i];
     mode_frequency[i] = min(0.235f, base_frequency * ratio);
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM && !PLAITS_BUILD_EXTENDED_TZFM
     mode_ratio[i] = ratio;
@@ -106,8 +104,9 @@ void SkinsEngine::Render(
     const float mode = static_cast<float>(i) /
         static_cast<float>(kSkinsNumModes - 1);
     const float pressure_loss = 1.0f + pressure * (2.0f + 12.0f * mode);
+    const float ring_ratio = SemitonesToRatio(ring * min(1.0f, 2.5f * mode));
     mode_decay[i] = DecayCoefficient(
-        open_time / ((1.0f + 1.8f * mode) * pressure_loss));
+        open_time * ring_ratio / ((1.0f + 1.8f * mode) * pressure_loss));
   }
 
   for (size_t i = 0; i < size; ++i) {
