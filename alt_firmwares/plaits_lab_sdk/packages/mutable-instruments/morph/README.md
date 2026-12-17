@@ -34,7 +34,9 @@ low-pass cutoff down from 128 semitones above the note to the note itself
 Tone and Sub are the two this port adds. Tone, stock at noon, offsets the
 cutoff five octaves either side of where Fuzz put it, which is that coupling
 taken apart — at the top of Fuzz the module's filter sits on the fundamental
-and there is no way back out to a bright fuzz. Sub, stock at 0, mixes a square
+and there is no way back out to a bright fuzz. Right of noon, where the
+low-pass is often fully open already, Tone also raises a gentle high-pass on
+the oscillator, from far below the note to an octave and a half above it. Sub, stock at 0, mixes a square
 one octave down into the oscillator before the filter and fuzz, so it is heard
 at any Fuzz and thickens the fuzz above it. (Until 2026-12 TWIST was Drive,
 gain into the overdrive; the shaper is already a hard clip at unity, so it was

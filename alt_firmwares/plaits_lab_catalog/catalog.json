@@ -4207,7 +4207,7 @@
         "harmonics": "Sets the frequency ratio between the two formant components.",
         "timbre": "Sets the formant frequency independently of the played fundamental.",
         "morph": "Changes formant width and the shape of each windowed grain.",
-        "macro": "Brings the carrier through the stock suppressed-carrier texture."
+        "macro": "Mixes the bare carrier in: more of it to the right, and inverted to the left when HARMONICS is above center."
       },
       "trigger": "Restarts the internal envelope and grain articulation when TRIG is patched."
     },
@@ -4412,7 +4412,7 @@
     "glisson": {
       "controls": {
         "harmonics": "Spreads grain starting pitches around the played note.",
-        "timbre": "Changes the number of overlapping grains in the cloud.",
+        "timbre": "Adds overlapping grains to the cloud, each one fading in.",
         "morph": "Moves grain motion from downward chirps through static grains to upward chirps.",
         "macro": "Changes grain duration and bends each pitch trajectory."
       },
@@ -4458,7 +4458,7 @@
       "controls": {
         "harmonics": "Selects the stepped ratio pursued by the internal phase-locked loop.",
         "timbre": "How hard the loop can pull the follower onto the ratio: a loose hold and lazy slips at the left, a firm hold that buzzes once it lets go at the right.",
-        "morph": "Moves the phase detector from sinusoidal to increasingly wrapped behavior.",
+        "morph": "Moves the follower from a sine to a soft square, with extra grit while the loop is hunting.",
         "macro": "Detunes the follower from the ratio either way: near noon it holds, leaning in phase; further out it slips cycles, lurching, then faster until it buzzes."
       },
       "trigger": "Knocks the follower's phase, so the loop must settle back into lock (or slip on, if detuned past its pull)."
@@ -4466,7 +4466,7 @@
     "tapfield": {
       "controls": {
         "harmonics": "Selects a pitch-clocked feedback-register topology from 9 to 24 bits.",
-        "timbre": "Moves between equal, binary-weighted, and Gray-decoded bit fields.",
+        "timbre": "Moves from equally weighted bits to binary-weighted, Gray-decoded ones.",
         "morph": "Introduces deterministic corruption into the evolving register.",
         "macro": "Smooths the decoded field from hard bit steps toward a slewed waveform."
       },
@@ -4540,7 +4540,7 @@
         "harmonics": "Selects the lowpass, peaking, bandpass, and highpass filter models.",
         "timbre": "Sweeps the filter cutoff from below the note to ten octaves above it.",
         "morph": "Morphs the filter excitation from saw through square at noon to triangle.",
-        "macro": "Bends the burst envelope from the flat stock ramp toward a sharp percussive attack."
+        "macro": "Bends the burst envelope away from the flat ramp at noon: fuller to the left, sharper and percussive to the right."
       },
       "trigger": "Restarts the excitation phases and integral without clearing the resonator state."
     },
@@ -4549,7 +4549,7 @@
         "harmonics": "Sweeps the bit-mangling operand from clean tone to shattered noise.",
         "timbre": "Raises the sample-and-hold rate from a coarse stutter to smooth.",
         "morph": "Moves the sample-hold clock from free-running to locked to the played note.",
-        "macro": "Biases the fold operand, shifting which harmonics the mangler keeps."
+        "macro": "Folds the mangled wave: clean at noon, hollow grit to the left, buzzier grit to the right."
       },
       "trigger": "Restarts the phase ramp and both sample-and-hold clocks without replacing the held samples."
     },
@@ -4611,7 +4611,7 @@
       "controls": {
         "harmonics": "Closes the low-pass onto the note while raising the fuzz from dry to wet, welded as the module welds them.",
         "timbre": "Walks one oscillator from triangle through saw to square, then narrows the square into a pulse.",
-        "morph": "Offsets the low-pass five octaves either side of where Fuzz put it — the coupling the module cannot undo.",
+        "morph": "Offsets the low-pass five octaves either side of where Fuzz put it; right of noon a high-pass also thins the tone.",
         "macro": "A square one octave down, mixed in before the filter and fuzz: none at zero, a heavy sub-octave at the top."
       },
       "trigger": "Restarts the morph oscillator phase so each triggered note begins alike."
@@ -4619,7 +4619,7 @@
     "noise-bank": {
       "controls": {
         "harmonics": "Selects filtered noise, twin peaks, or clocked noise.",
-        "timbre": "Resonance for the two filtered models; loop length of the random sequence for the clocked one.",
+        "timbre": "Resonance for the filtered models; for the clocked one, how short its loop is, from slow pattern to pitched buzz.",
         "morph": "Lowpass to bandpass to highpass, the second peak's interval, or the number of sample-and-hold levels.",
         "macro": "Pushes the output through the module's overdrive shaper, or backs it out into the clean part of the curve."
       },
@@ -4708,7 +4708,7 @@
     },
     "struck-drum": {
       "controls": {
-        "harmonics": "The noise's cutoff, the six-partial harmonics level, and a two-voice noise crossfade, coupled as the module does.",
+        "harmonics": "Opens the noise and raises the harmonics together; past 40% the fundamental gives way to the upper partials.",
         "timbre": "Blends between the module's two decay tables; past about 98% the drum drones and never loses energy.",
         "morph": "Scales the six fixed partial ratios together, from unison at 0 through the module's own voicing at noon to double at 1.",
         "macro": "How much faster high partials decay: all as long as the longest at 0, the module's spread at noon, far faster at 1."

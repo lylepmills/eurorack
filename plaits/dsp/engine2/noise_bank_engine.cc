@@ -539,8 +539,15 @@ void NoiseBankEngine::Render(
     // parameter_[0] -> the LOOP LENGTH of the random sequence, in clock ticks
     // (:1978). ComputePhaseIncrement(p0 - 16384) << 1 is, in normalized
     // terms, the note (p0 - 16384) / 128 read as a frequency against 48 kHz.
+    // Braids' lower half is all loops of five seconds and up at middle
+    // notes, heard as plain noise, so its upper half takes the whole knob.
+#ifdef PLAITS_LAB_BRAIDS_REFERENCE
     const float cycle_note = static_cast<float>(
         Parameter(parameters.timbre) - 16384) * (1.0f / 128.0f);
+#else
+    const float cycle_note = static_cast<float>(
+        Parameter(parameters.timbre)) * (1.0f / 256.0f);
+#endif  // PLAITS_LAB_BRAIDS_REFERENCE
     float cycle = NoteToFrequency(cycle_note);
     CONSTRAIN(cycle, 0.0f, 0.4999f);
     const uint32_t cycle_phase_increment = static_cast<uint32_t>(

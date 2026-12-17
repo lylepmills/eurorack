@@ -113,7 +113,8 @@ void TapfieldEngine::Clock(float corruption) {
 float TapfieldEngine::Decode(float timbre, bool reversed) const {
   const uint32_t gray = state_ ^ (state_ >> 1);
   const float gray_amount = timbre;
-  const float weight_amount = timbre * timbre;
+  const float weight_step = SemitonesToRatio(12.0f * timbre);
+  float weight = 1.0f;
   float value = 0.0f;
   float weight_sum = 0.0f;
   for (int i = 0; i < 8; ++i) {
@@ -126,11 +127,9 @@ float TapfieldEngine::Decode(float timbre, bool reversed) const {
     const float gray_value = (gray & (1u << bit)) ? 1.0f : -1.0f;
     const float bit_value = direct_value + \
         (gray_value - direct_value) * gray_amount;
-    const float binary_weight = static_cast<float>(1u << i);
-    const float weight = 1.0f + \
-        (binary_weight - 1.0f) * weight_amount;
     value += bit_value * weight;
     weight_sum += weight;
+    weight *= weight_step;
   }
   return value / weight_sum;
 }

@@ -16,7 +16,7 @@
     { "id": "harmonics", "label": "Mangle", "description": "Sweeps the bit-mangling operand from clean tone to shattered noise." },
     { "id": "timbre", "label": "Crush", "description": "Raises the sample-and-hold rate from a coarse stutter to smooth." },
     { "id": "morph", "label": "Clock", "description": "Moves the sample-hold clock from free-running to locked to the played note." },
-    { "id": "macro", "label": "Fold", "description": "Biases the fold operand, shifting which harmonics the mangler keeps." }
+    { "id": "macro", "label": "Fold", "description": "Folds the mangled wave: clean at noon, hollow grit to the left, buzzier grit to the right." }
   ],
   "outputs": {
     "main": "Mono: the reconstruction-filtered mangled stream. Stereo: the filtered left stream.",

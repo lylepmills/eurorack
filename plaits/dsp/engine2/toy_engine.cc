@@ -24,11 +24,20 @@ namespace {
 
 // Braids' mangler, kept in uint8 arithmetic because the wrap is the sound:
 //   held = (((phase >> 24) ^ (x << 1)) & (~x)) + (x >> 1)
-// `~x` masks off every bit the operand sets, and the trailing bias term is
-// what TWIST reparameterises -- Braids hardcodes it to x/2.
-inline uint8_t MangleRamp(uint8_t ramp, uint8_t x, int bias) {
+// `~x` masks off every bit the operand sets.
+// TWIST then folds the mangled byte: `gain` (8.8) stretches it about `centre`
+// and whatever leaves the byte reflects back in. Unity is Braids, bit for bit.
+inline uint8_t MangleRamp(uint8_t ramp, uint8_t x, int gain, int centre) {
   const int masked = (ramp ^ (x << 1)) & (~static_cast<int>(x));
-  return static_cast<uint8_t>(masked + bias);
+  const int value = static_cast<uint8_t>(masked + (x >> 1));
+  if (gain == 256) {
+    return static_cast<uint8_t>(value);
+  }
+  int driven = (((value - centre) * gain >> 8) + centre) & 511;
+  if (driven > 255) {
+    driven = 511 - driven;
+  }
+  return static_cast<uint8_t>(driven);
 }
 
 }  // namespace
@@ -73,10 +82,12 @@ void ToyEngine::Render(
   // HARMONICS is Braids' `x = parameter_[1] >> 8`, the mangle operand.
   const uint8_t x = static_cast<uint8_t>(parameters.harmonics * 127.0f);
 
-  // TWIST scales the mangler's trailing bias. Braids welds it to x >> 1, so
-  // the detent value of 0.5 reproduces it exactly.
-  const float fold = ApplyTwist(0.5f, 0.0f, 1.5f, parameters.twist);
-  const int bias = static_cast<int>(static_cast<float>(x) * fold);
+  // TWIST drives the folder harder away from noon: about the middle of the
+  // byte counter-clockwise, about its lower quarter clockwise.
+  const float drive = fabsf(2.0f * parameters.twist - 1.0f);
+  const bool even = parameters.twist < 0.5f;
+  const int centre = even ? 128 : 64;
+  const int gain = 256 + static_cast<int>((even ? 480.0f : 360.0f) * drive);
 
   // TIMBRE sets the free-running hold count, Braids' pitch-independent clock.
   float free_count = kToyMaxDecimation - \
@@ -121,7 +132,7 @@ void ToyEngine::Render(
 
       decimation_counter_ += 1.0f;
       if (decimation_counter_ >= count) {
-        held_sample_ = MangleRamp(ramp, x, bias);
+        held_sample_ = MangleRamp(ramp, x, gain, centre);
         decimation_counter_ = 0.0f;
       }
       const float sample = \
@@ -132,7 +143,7 @@ void ToyEngine::Render(
       if (PLAITS_STEREO_TOY && parameters.stereo) {
         decimation_counter_r_ += 1.0f;
         if (decimation_counter_r_ >= count_r) {
-          held_sample_r_ = MangleRamp(ramp, x, bias);
+          held_sample_r_ = MangleRamp(ramp, x, gain, centre);
           decimation_counter_r_ = 0.0f;
         }
         downsampler_r.Accumulate(t, \

@@ -70,6 +70,7 @@ class GlissonEngine : public Engine {
       float direction,
       float duration,
       float gain,
+      float last_gain,
       float* out,
       float* aux,
       size_t size);

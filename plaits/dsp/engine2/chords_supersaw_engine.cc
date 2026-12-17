@@ -237,7 +237,8 @@ void ChordsSupersawEngine::Render(
 
     for (int rank = 0; rank < rendered_ranks; ++rank) {
       const float offset =
-          kDetuneSpread[note][kStackPositions[unison][rank]];
+          kDetuneSpread[note][unison == 1 && rank == 0 && note > 0
+              ? ((note & 1) ? 0 : 2) : kStackPositions[unison][rank]];
       const float frequency =
           note_f0 * SemitonesToRatio(offset * detune_semitones);
       const float distance = offset < 0.0f ? -offset : offset;

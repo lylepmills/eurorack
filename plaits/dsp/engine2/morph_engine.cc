@@ -207,6 +207,7 @@ void MorphEngine::Reset() {
   lp_state_aux_ = 0.0f;
   dc_input_ = 0.0f;
   dc_input_aux_ = 0.0f;
+  hp_state_ = 0.0f;
   fill(&history_[0], &history_[kMorphHistorySize], 0.0f);
   fill(&history_aux_[0], &history_aux_[kMorphHistorySize], 0.0f);
 }
@@ -317,6 +318,15 @@ void MorphEngine::Render(
   CONSTRAIN(cutoff_note_aux, 0.0f, kMorphCutoffMax);
   const float lp_a = CutoffCoefficient(cutoff_note);
   const float lp_a_aux = stereo ? CutoffCoefficient(cutoff_note_aux) : 0.0f;
+
+  // Above noon the filter is usually open already, so MORPH also thins the
+  // tone: a high-pass climbs from four octaves under the note to an octave and
+  // a half over.
+  const float thin = max(0.0f, 2.0f * parameters.morph - 1.0f);
+  float hp_g = thin > 0.0f
+      ? 6.2832f * frequency * SemitonesToRatio(66.0f * thin - 48.0f) : 0.0f;
+  CONSTRAIN(hp_g, 0.0f, 0.6f);
+  const float hp_amount = min(1.0f, 8.0f * thin);
 
   // TWIST: the sub-octave square's level (see kMorphSubLevel).
   const float sub_level = parameters.twist * kMorphSubLevel;
@@ -442,7 +452,9 @@ void MorphEngine::Render(
       previous_pw = pw;
 
       // The morph oscillator, band-limited. Braids filters and fuzzes THIS.
-      *destination++ = this_sample * sub_norm;
+      const float mixed = this_sample * sub_norm;
+      hp_state_ += hp_g * (mixed - hp_state_);
+      *destination++ = mixed - hp_amount * hp_state_;
     }
   }
 

@@ -103,7 +103,7 @@ void SpectralSpiralEngine::Render(
   const float shift_frequency = shift_magnitude * \
       (parameters.twist * 2.0f - 1.0f);
   // Keeping feedback strictly below unity makes the complex delay loop stable.
-  const float feedback = 0.94f * parameters.morph * parameters.morph;
+  const float feedback = 0.94f * parameters.morph;
   const float injection = 0.76f * (1.0f - feedback);
 
   const int harmonic[4] = { 1, 2, 3, 5 };

@@ -393,8 +393,12 @@ void ShakersEngine::Render(
   // sparse instruments like sleigh bells or a coke can it is the useful voice.
   const bool shaking = parameters.trigger & \
       (TRIGGER_HIGH | TRIGGER_UNPATCHED);
+  // Instruments that hold their energy long reach the ceiling well before the
+  // top of the knob; for them full scale is the rate that just reaches it.
+  const float full_rate = min(0.02f, 10.0f * (1.0f - system_decay_) /
+      max(inject_scale * system_decay_, 1.0e-6f));
   const float shake_rate = shaking
-      ? parameters.timbre * parameters.timbre * 0.02f
+      ? parameters.timbre * parameters.timbre * full_rate
       : 0.0f;
   if (parameters.trigger & TRIGGER_RISING_EDGE) {
     if (p.mechanism == SHAKER_MECHANISM_RATCHET) {

@@ -23,7 +23,7 @@
     {
       "id": "harmonics",
       "label": "Color",
-      "description": "The noise's cutoff, the six-partial harmonics level, and a two-voice noise crossfade, coupled as the module does."
+      "description": "Opens the noise and raises the harmonics together; past 40% the fundamental gives way to the upper partials."
     },
     {
       "id": "timbre",

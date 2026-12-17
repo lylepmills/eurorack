@@ -102,6 +102,7 @@
 // 0 mismatches in 192000 samples at each of three settings.
 //   - the burst envelopes are raised to a TWIST-controlled power; at the
 //     TWIST detent the exponent is exactly 1 and the window is Braids' ramp.
+//     Counter-clockwise, the same curve is applied to the mirrored window.
 //   - AUX reads the complementary model off the SELECTED model's resonator
 //     phases rather than seeding its own from kPhaseReset. The four models
 //     differ in two ways -- their output combination and their reset phases --

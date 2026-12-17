@@ -5,8 +5,11 @@ mangler, held by a sample-and-hold clock, oversampled 4x and decimated.
 
 The DSP is Emilie Gillet's `DigitalOscillator::RenderToy`. Note that Braids'
 TIMBRE knob sets the DECIMATION COUNT, not a bit depth — the held sample is a
-uint8 at every setting. The fourth macro reparameterises the mangler's
-trailing bias term, which Braids welds to `x >> 1`.
+uint8 at every setting. The fourth macro folds the mangled
+byte: unity gain at noon is Braids bit for bit, and it drives harder either
+way, about the middle of the byte to the left and its lower quarter to the
+right. (Until 2026-12 it biased the mangler's trailing term, which only
+jumped once or twice over the whole knob.)
 
 MORPH is new: it crossfades the hold clock from Braids' free-running rate to
 one that tracks the played note, so the crush artefacts lock to the pitch

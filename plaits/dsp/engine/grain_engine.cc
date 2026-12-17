@@ -76,8 +76,11 @@ void GrainEngine::Render(
       ? 1.0f - 2.0f * parameters.harmonics
       : 0.0f;
   const float carrier_bleed = ApplyTwist(
-      stock_carrier_bleed, 0.0f, 1.0f, parameters.twist);
-  const float carrier_bleed_fixed = carrier_bleed * (2.0f - carrier_bleed);
+      stock_carrier_bleed,
+      -max(0.0f, 1.0f - 2.0f * stock_carrier_bleed),
+      1.0f,
+      parameters.twist);
+  const float carrier_bleed_fixed = carrier_bleed * (2.0f - fabsf(carrier_bleed));
   const float carrier_shape = 0.33f + (parameters.morph - 0.33f) * \
       max(1.0f - f0 * 24.0f, 0.0f);
   

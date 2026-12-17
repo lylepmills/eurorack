@@ -112,7 +112,7 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
     "virtual-analog-variant": "sha256:1c59ef8f340956acc6af7c76c35708c16b9a5460bef555b837fc28730d0fbfad",
     "formant-speech": "sha256:5d8a76de71896ce2e58927317e2f65015a10c03f7f7d55637e0b57cdc24ced21",
     "lpc-speech": "sha256:f671ab3b21119cbaa99103a5ba2d15b363891149be21917dbbc4156fe62fe862",
-    "glisson": "sha256:939633e80e2942e22599767bfdeef3b1b422fb06df32224fa2072198be5ee6c3",
+    "glisson": "sha256:b44a5955b3073dd16bd570b913942bb072c82781b571ae33892909384294234d",
     # Natural Speech: WORLD-analysed word banks through an order-18 vocal
     # tract. Metadata audited against the engine 2026-08-29.
     "natural-speech": "sha256:728890057d1922e7f5a64394a062db81eae1dbc0081e0c998f8218b072385899",
@@ -120,8 +120,8 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
     "scanned": "sha256:1a5502bb909e427b1cdd05154f413c6fee384d82e60465bcf30044b7a0eb516e",
     "pulsar": "sha256:a0315377a7a47b4baaf0d39f6364dcc16a03ee17c515652f1ed298b62db00821",
     "loopback": "sha256:8a911176af0bfe0e293039804e3ca05e2bb1631616edb0fa454c481aeeecbaa0",
-    "lockstep": "sha256:0fad68ecfd1ea03acc609dc32f58aa36fb47b0182ba1c4644bbdce79c2aeaafd",
-    "tapfield": "sha256:6578f7d5917bb2ec47614f15bb6e9eb2cffb4134e1a7762079cc10f794cc66c3",
+    "lockstep": "sha256:344d5a0300edb2e9697b966946f50b638282bae80d674a0d7789a839ea47a098",
+    "tapfield": "sha256:ad3230c77eb281e8904a41b6b7bbd867e25aa316ce9f6610c22a3b22c5a2d797",
     "phase-weave": "sha256:248c802cb61734cf6e0b9dcc188e7a986398392f703f920658b963e6255f4a9c",
     "sideband-bank": "sha256:9796a1f1feb1afc79ae7170cda7bc8d2e5aea07e3b5b3a0f6b3809e2f072ccb5",
     "undertow": "sha256:355e1efde585a8822ff8c8aaa1f53b25798e32b4878d24233d872f425f3a80a6",

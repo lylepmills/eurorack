@@ -164,10 +164,11 @@ void ZFilterEngine::Render(
   const float balance = 1.0f - fabsf(2.0f * parameters.morph - 1.0f);
   const bool use_triangle = parameters.morph >= 0.5f;
 
-  // TWIST bends both burst envelopes from Braids' flat ramp toward w^4. Below
-  // noon it is inert by construction (minimum == stock), so the whole bend is
-  // skipped there.
-  const float bend = ApplyTwist(1.0f, 1.0f, 4.0f, parameters.twist);
+  // TWIST bends both burst envelopes away from Braids' flat ramp: toward w^4
+  // clockwise, toward its mirror image, 1 - (1 - w)^4, counter-clockwise.
+  const float mirror = parameters.twist < 0.5f ? 1.0f : 0.0f;
+  const float mirror_sign = 1.0f - 2.0f * mirror;
+  const float bend = 1.0f + 3.0f * fabsf(2.0f * parameters.twist - 1.0f);
   const bool bend_active = bend > 1.0001f;
   float bend_weights[4] = { 1.0f, 0.0f, 0.0f, 0.0f };
   if (bend_active) {
@@ -256,8 +257,10 @@ void ZFilterEngine::Render(
       float window = use_triangle ? triangle : saw;
       float double_saw = double_ramp;
       if (bend_active) {
-        window = BendWindow(window, bend_weights);
-        double_saw = BendWindow(double_saw, bend_weights);
+        window = mirror + mirror_sign * BendWindow(
+            mirror + mirror_sign * window, bend_weights);
+        double_saw = mirror + mirror_sign * BendWindow(
+            mirror + mirror_sign * double_saw, bend_weights);
       }
 
       // The windowed resonator carries wav_sine's gain and offset too. It is

@@ -27,7 +27,7 @@
   },
   {
     "id": "fold",
-    "name": "Fold bias across the macro",
+    "name": "Fold across the macro",
     "durationSeconds": 3,
     "note": 36,
     "triggerHz": 3,

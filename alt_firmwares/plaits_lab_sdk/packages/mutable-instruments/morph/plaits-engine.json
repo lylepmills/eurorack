@@ -31,7 +31,7 @@
     {
       "id": "morph",
       "label": "Tone",
-      "description": "Offsets the low-pass five octaves either side of where Fuzz put it — the coupling the module cannot undo."
+      "description": "Offsets the low-pass five octaves either side of where Fuzz put it; right of noon a high-pass also thins the tone."
     },
     {
       "id": "macro",

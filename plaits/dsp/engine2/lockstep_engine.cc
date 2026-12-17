@@ -139,6 +139,7 @@ void LockstepEngine::Render(
   const float detune = 1.0f + (twist < 0.0f ? -gap : gap) * pull_range * \
       detector_peak;
   const float kLoopCoefficient = 0.004f;
+  const float shape = parameters.morph * (0.3f + 0.7f * parameters.morph);
 
   const float feedthrough_index = kLockstepFeedthrough * 0.25f;
   const float capture_octaves = 1.0f;
@@ -221,8 +222,8 @@ void LockstepEngine::Render(
         (0.22f + 0.78f * fabsf(carrier));
     // MORPH sweeps the held tone from sine to soft square directly; loop error
     // still adds transient grit on top during acquisition.
-    const float error_shape = min(
-        1.0f, parameters.morph + 4.0f * fabsf(phase_error));
+    const float error_shape = shape + (1.0f - shape) * shape * min(
+        1.0f, 4.0f * fabsf(phase_error));
     const float out_signal = \
         (carrier + (soft_square - carrier) * error_shape) * 0.78f;
 

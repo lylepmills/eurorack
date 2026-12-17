@@ -330,6 +330,7 @@ class MorphEngine : public Engine {
 
   float lp_state_;
   float lp_state_aux_;
+  float hp_state_;
 
   float dc_input_;
   float dc_input_aux_;

@@ -285,7 +285,7 @@ class GrainletOscillator {
       }
       if (new_bleed != bleed) {
         bleed = new_bleed;
-        bleed_normalization = 1.0f / (1.0f + new_bleed);
+        bleed_normalization = 1.0f / (1.0f + (new_bleed < 0.0f ? -new_bleed : new_bleed));
       }
     }
   };
@@ -359,7 +359,8 @@ class GrainletOscillator {
     float carrier = Carrier(carrier_phase, shape);
     float formant = Sine(PLAITS_BUILD_EXTENDED_TZFM && formant_phase < 0.0f
         ? TzfmWrap(formant_phase) : formant_phase);
-    return carrier * (formant + bleed) / (1.0f + bleed);
+    return carrier * (formant + bleed) /
+        (1.0f + (bleed < 0.0f ? -bleed : bleed));
   }
 
   // Oscillator state.

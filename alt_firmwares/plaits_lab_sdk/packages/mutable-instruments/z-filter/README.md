@@ -3,7 +3,8 @@
 A port of Braids' four "digital filter" models — ZLPF, ZPKF, ZBPF and ZHPF —
 into a single Plaits engine, where HARMONICS selects the model, MORPH preserves
 Braids' COLOR gesture from saw through square at noon to triangle, and the
-fourth macro bends the burst envelope Braids welded to a straight ramp.
+fourth macro bends the burst envelope Braids welded to a straight ramp, which
+is noon: sharper to the right, fuller to the left.
 
 The DSP is Emilie Gillet's `DigitalOscillator::RenderDigitalFilter`. That
 function carries no `size -= 2`, so it is a native 96 kHz algorithm; this port

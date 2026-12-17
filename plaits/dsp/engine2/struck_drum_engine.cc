@@ -264,6 +264,15 @@ void StruckDrumEngine::Render(
       ? (color16 + kStruckDrumHarmonicsGainFloor)
       : 16384.0f) / 16384.0f;
 
+  // Braids' harmonics gain stops rising 39% up the knob. From there the extra
+  // helping of the fundamental gives way, so the drum keeps getting brighter.
+#ifdef PLAITS_LAB_BRAIDS_REFERENCE
+  const float tilt = 0.0f;
+#else
+  const float tilt = max(0.0f, (color16 - kStruckDrumHarmonicsGainThreshold) /
+      (32767.0f - kStruckDrumHarmonicsGainThreshold));
+#endif  // PLAITS_LAB_BRAIDS_REFERENCE
+
   // digital_oscillator.cc:1034-1035. Computed in int32, as Braids does: the
   // intermediate product (up to ~2.1e8) exceeds float's exact-integer range,
   // and this feeds a truncation -- see the header's TABLE VERIFICATION note
@@ -379,7 +388,10 @@ void StruckDrumEngine::Render(
     const float noise_mode_2 = partial[3] * lp2_left * 64.0f;
     const float noise_term_l = noise_mode_1 * mix1[0] + noise_mode_2 * mix2[0];
 
-    float out_sample = partial[0] + noise_term_l + harmonics_sum * harmonics_gain;
+    const float body = partial[0] * (1.0f - tilt) +
+        harmonics_sum * harmonics_gain +
+        (partial[3] + partial[4] + partial[5]) * 1.5f * tilt;
+    float out_sample = body + noise_term_l;
     // digital_oscillator.cc:1071, Braids' CLIP to +-32767 -- CONSTRAIN to
     // +-1.0f is the same bound to within 1/32768 (SPEC R2: a hard clip, not
     // a soft one, matches what Braids actually does here).
@@ -392,8 +404,7 @@ void StruckDrumEngine::Render(
       const float noise_mode_2_r = partial[3] * lp2_right * 64.0f;
       const float noise_term_r =
           noise_mode_1_r * mix1[1] + noise_mode_2_r * mix2[1];
-      float aux_sample =
-          partial[0] + noise_term_r + harmonics_sum * harmonics_gain;
+      float aux_sample = body + noise_term_r;
       CONSTRAIN(aux_sample, -1.0f, 1.0f);
       *aux++ = aux_sample;
     } else {

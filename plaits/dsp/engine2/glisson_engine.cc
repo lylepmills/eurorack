@@ -48,6 +48,10 @@ void GlissonEngine::Reset() {
   reset_pending_ = true;
 }
 
+// Once a grain, so it is built for size.
+#if defined(__GNUC__) && !defined(__clang__)
+__attribute__((noinline, optimize("Os")))
+#endif
 void GlissonEngine::StartGrain(
     Grain* grain,
     float scatter,
@@ -95,11 +99,15 @@ void GlissonEngine::RenderMono(
     float direction,
     float duration,
     float gain,
+    float last_gain,
     float* out,
     float* aux,
     size_t size) {
   const float twist = parameters.twist;
   for (int i = 0; i < num_grains; ++i) {
+    if (i == num_grains - 1) {
+      gain = last_gain;
+    }
     Grain grain = grain_[i];
     Grain* g = &grain;
     for (size_t j = 0; j < size; ++j) {
@@ -168,8 +176,10 @@ void GlissonEngine::Render(
   const float duration_seconds = 0.012f * SemitonesToRatio(
       parameters.twist * 60.0f);
   const float duration = duration_seconds * kCorrectedSampleRate;
-  const int num_grains = 1 + static_cast<int>(
-      parameters.timbre * static_cast<float>(kNumGlissonGrains - 1) + 0.5f);
+  // The last grain fades in with the knob instead of switching on.
+  const float density = 1.0f + \
+      parameters.timbre * static_cast<float>(kNumGlissonGrains - 1);
+  const int num_grains = static_cast<int>(density + 0.999f);
 
   if (reset_pending_ || (parameters.trigger & TRIGGER_RISING_EDGE)) {
     for (int i = 0; i < kNumGlissonGrains; ++i) {
@@ -190,10 +200,13 @@ void GlissonEngine::Render(
   }
   num_grains_ = num_grains;
 
-  const float gain = 0.72f / static_cast<float>(num_grains);
+  const float gain = 0.72f / density;
+  const float last_gain = \
+      gain * (density - static_cast<float>(num_grains - 1));
   if ((PLAITS_STEREO_GLISSON && parameters.stereo)) {
     for (int i = 0; i < num_grains; ++i) {
       Grain* g = &grain_[i];
+      const float grain_gain = i == num_grains - 1 ? last_gain : gain;
       for (size_t j = 0; j < size; ++j) {
         g->envelope_phase += g->envelope_increment;
         if (g->envelope_phase >= 1.0f) {
@@ -222,7 +235,7 @@ void GlissonEngine::Render(
 
         const float envelope = 4.0f * g->envelope_phase * \
             (1.0f - g->envelope_phase);
-        const float sample = SineNoWrap(g->phase) * envelope * gain;
+        const float sample = SineNoWrap(g->phase) * envelope * grain_gain;
         // Only the forward chirp is rendered, panned along its trajectory
         // with the same bent t as the pitch glide.
         out[j] += sample * (g->start_gain_left + \
@@ -233,10 +246,10 @@ void GlissonEngine::Render(
     }
   } else if (parameters.aux_discarded) {
     RenderMono<false>(parameters, num_grains, f0, scatter, direction,
-        duration, gain, out, aux, size);
+        duration, gain, last_gain, out, aux, size);
   } else {
     RenderMono<true>(parameters, num_grains, f0, scatter, direction,
-        duration, gain, out, aux, size);
+        duration, gain, last_gain, out, aux, size);
   }
 }
 

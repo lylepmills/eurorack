@@ -24,7 +24,10 @@ TIMBRE sets the decay (identical in structure to struck-bell's own TIMBRE:
 a quadratic blend between two fixed decay tables, drone above ~98%). COLOR
 drives three things Braids couples on one knob: the noise's lowpass cutoff,
 the six-partial harmonics level, and the crossfade between two differently
-ring-modulated noise voices. Unlike bell, COLOR never touches pitch here —
+ring-modulated noise voices. Braids' harmonics level stops rising 39% of the
+way up, so from there this port also trades the fundamental for the upper
+three partials, and the knob keeps getting brighter; `tests/ab.json` is
+compared with that off (`PLAITS_LAB_BRAIDS_REFERENCE`). Unlike bell, COLOR never touches pitch here —
 DRUM's six partial ratios are completely fixed, which is what MORPH's Spread
 spends its axis on instead: scaling all six together, unison at 0, the
 module's own voicing at noon, double at 1. TWIST's Decay spread is the same
