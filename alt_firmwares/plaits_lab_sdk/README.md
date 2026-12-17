@@ -379,13 +379,10 @@ explicit sequence: `draft → in-review → checks-passed → hardware-beta →
 published`. Maintainers can reject at any review gate. Package IDs and semantic
 versions are unique, and published versions are immutable.
 
-**We may adjust your model.** Before we publish a model, or in a later update, we
-may make small changes to it: a control that does little over part of its range,
-a level, a tuning, or CPU and flash use. Many models will not need any. When we
-do change one, we aim to keep it small and true to your original design. Your
-model keeps your name, and an adjustment changes the copy in the firmware, not
-the package you submitted. If you leave a contact address, we will try to reach
-you before making a significant change.
+**We may adjust your model.** We may make small changes before publishing it or
+in a later update, such as improving a control's range or reducing CPU use. We
+aim to stay true to your design, and you keep the credit. If you leave a contact
+address, we'll try to reach you before any significant change.
 
 ## Local hardware beta
 
