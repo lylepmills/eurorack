@@ -48,6 +48,10 @@ namespace plaits {
 using namespace std;
 using namespace stmlib;
 
+// Init and Reset run on a model change, not per block: built for size.
+#if !defined(__clang__)
+__attribute__((optimize("Os")))
+#endif
 void ParticleEngine::Init(BufferAllocator* allocator) {
   for (int i = 0; i < kNumParticles; ++i) {
     particle_[i].Init();
@@ -59,6 +63,9 @@ void ParticleEngine::Init(BufferAllocator* allocator) {
   right_post_filter_.Init();
 }
 
+#if !defined(__clang__)
+__attribute__((optimize("Os")))
+#endif
 void ParticleEngine::Reset() {
   diffuser_.Reset();
   chord_snap_.Reset();

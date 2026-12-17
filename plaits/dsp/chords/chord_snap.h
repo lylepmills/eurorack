@@ -17,12 +17,16 @@
 #include "plaits/dsp/engine/engine.h"
 
 // One compact copy of each method, shared by every caller: inlined and
-// unrolled they cost the module more than a kilobyte an engine.
+// unrolled they cost the module more than a kilobyte an engine. Select runs
+// once a block and is built for size; the pitch snap runs for every new grain
+// and stays fast, only not unrolled.
 #if defined(__GNUC__) && !defined(__clang__)
 #define PLAITS_CHORD_SNAP_SMALL \
     __attribute__((noinline, optimize("no-unroll-loops")))
+#define PLAITS_CHORD_SNAP_COLD __attribute__((noinline, optimize("Os")))
 #else
 #define PLAITS_CHORD_SNAP_SMALL __attribute__((noinline))
+#define PLAITS_CHORD_SNAP_COLD __attribute__((noinline))
 #endif
 
 namespace plaits {
@@ -45,7 +49,7 @@ class ChordSnap {
 
   // Call once per block. Returns NULL while the control is in its free slot,
   // else this object, ready for Process.
-  PLAITS_CHORD_SNAP_SMALL const ChordSnap* Select(
+  PLAITS_CHORD_SNAP_COLD const ChordSnap* Select(
       float parameter, uint8_t chord_set_option) {
     const int slot_count = ChordBank::table_size(chord_set_option) + 1;
     if (slot_count != slot_count_) {

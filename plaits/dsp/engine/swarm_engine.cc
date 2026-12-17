@@ -48,12 +48,19 @@ namespace plaits {
 using namespace std;
 using namespace stmlib;
 
+// Init and Reset run on a model change, not per block: built for size.
+#if !defined(__clang__)
+__attribute__((optimize("Os")))
+#endif
 void SwarmEngine::Init(BufferAllocator* allocator) {
   swarm_voice_ = allocator->Allocate<SwarmVoice>(kNumSwarmVoices);
   chord_snap_.Init(allocator);
   post_processing_settings.resting_twist = 0.0f;
 }
 
+#if !defined(__clang__)
+__attribute__((optimize("Os")))
+#endif
 void SwarmEngine::Reset() {
   const float n = (kNumSwarmVoices - 1) / 2;
   for (int i = 0; i < kNumSwarmVoices; ++i) {

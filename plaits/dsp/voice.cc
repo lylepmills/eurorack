@@ -102,6 +102,10 @@ static inline float ApplyVelocityAccent(
 }
 #endif
 
+// Runs once at startup: built for size, not speed.
+#if !defined(__clang__)
+__attribute__((optimize("Os")))
+#endif
 void Voice::Init(BufferAllocator* allocator) {
   engines_.Init();
   PLAITS_REGISTER_ENGINES(engines_);
