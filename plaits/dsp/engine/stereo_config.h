@@ -221,9 +221,8 @@
 #endif
 
 // Engines whose stereo used to be their fixed MAIN/AUX pair, now rendering a
-// stereo image of MAIN and keeping the pair's second signal for mono_aux. Not
-// yet in the hosted builder's STEREO_MACROS, so it never passes =0 for them and
-// they stay stereo in every hosted build, as they were.
+// stereo image of MAIN and keeping the pair's second signal for mono_aux.
+// Built with the macro at 0, each renders its old fixed pair in stereo too.
 #ifndef PLAITS_STEREO_DIATONIC_CHORD
 #define PLAITS_STEREO_DIATONIC_CHORD 1
 #endif
@@ -253,6 +252,15 @@
 #endif
 #ifndef PLAITS_STEREO_BRASS
 #define PLAITS_STEREO_BRASS 1
+#endif
+#ifndef PLAITS_STEREO_PHASE_DISTORTION
+#define PLAITS_STEREO_PHASE_DISTORTION 1
+#endif
+#ifndef PLAITS_STEREO_SAW_COMB
+#define PLAITS_STEREO_SAW_COMB 1
+#endif
+#ifndef PLAITS_STEREO_BYTEBEAT
+#define PLAITS_STEREO_BYTEBEAT 1
 #endif
 
 #endif  // PLAITS_DSP_ENGINE_STEREO_CONFIG_H_

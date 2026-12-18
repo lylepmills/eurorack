@@ -854,7 +854,9 @@ def classify_link_failure(log: str) -> tuple[str, str] | None:
 # code (see plaits/dsp/engine/stereo_config.h and the makefile). The three DX7
 # banks share the six-op engine, so they map to one macro. The remaining
 # declare-only engines — the Braids ports whose out/aux is already a stereo pair
-# at ~0 cost — are absent, and are never gated. Keep this in sync with
+# at ~0 cost — are absent, and are never gated. The fourteen at the end used to
+# be such pairs; they now render a stereo image of their own, so a recipe that
+# leaves one in mono compiles that code out and keeps the old fixed pair. Keep this in sync with
 # PLAITS_STEREO_MODELS in plaits/makefile; test_container_server.py pins the two
 # lists against each other.
 STEREO_MACROS = {
@@ -912,6 +914,20 @@ STEREO_MACROS = {
     "zxpulse48k": "ZXPULSE48K",
     "acid": "ACID",
     "chords-supersaw": "CHORDS_SUPERSAW",
+    "diatonic-chord": "DIATONIC_CHORD",
+    "scale-stack": "SCALE_STACK",
+    "wavetable-chord": "WAVETABLE_CHORD",
+    "wavetable-scale-stack": "WAVETABLE_SCALE_STACK",
+    "triple": "TRIPLE",
+    "sub-oscillator": "SUB_OSCILLATOR",
+    "raw-fm": "RAW_FM",
+    "z-filter": "Z_FILTER",
+    "noise-bank": "NOISE_BANK",
+    "shakers": "SHAKERS",
+    "brass": "BRASS",
+    "phase-distortion": "PHASE_DISTORTION",
+    "saw-comb": "SAW_COMB",
+    "bytebeat": "BYTEBEAT",
 }
 ALL_STEREO_MACROS = frozenset(STEREO_MACROS.values())
 

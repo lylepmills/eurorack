@@ -129,6 +129,27 @@ void PhaseDistortionEngine::Render(
     }
     return;
   }
+  if (PLAITS_STEREO_PHASE_DISTORTION && parameters.stereo) {
+    // Stereo: mid/side. The synced voice is the centre and the free-running
+    // voice the side, so as the two slip out of phase the image swings
+    // across rather than one channel simply drifting against the other. The
+    // free-running voice moves to mono_aux, where a mono render's AUX has it.
+    float* mono_aux = parameters.mono_aux;
+    for (size_t i = 0; i < size; ++i) {
+      float mid = 0.5f * Sine(*synced++ + 0.25f);
+      mid += 0.5f * Sine(*synced++ + 0.25f);
+      float side = 0.5f * Sine(*free_running++ + 0.25f);
+      side += 0.5f * Sine(*free_running++ + 0.25f);
+      if (mono_aux) {
+        mono_aux[i] = side;
+      }
+      out[i] = (mid + kPhaseDistortionStereoSide * side) *
+          kPhaseDistortionStereoGain;
+      aux[i] = (mid - kPhaseDistortionStereoSide * side) *
+          kPhaseDistortionStereoGain;
+    }
+    return;
+  }
   for (size_t i = 0; i < size; ++i) {
     // Naive 0.5x downsampling.
     out[i] = 0.5f * Sine(*synced++ + 0.25f);

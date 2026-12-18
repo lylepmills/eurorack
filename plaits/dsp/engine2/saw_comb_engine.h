@@ -169,11 +169,14 @@ class SawCombEngine : public Engine {
       float* aux,
       size_t size,
       bool* already_enveloped);
-  // Pattern A: two comb taps a fifth apart on one line.
+  // Mono: two comb taps a fifth apart on one line. Stereo: two readings of
+  // the comb a quarter of the note's period apart; the fifth-below tap moves to
+  // mono_aux.
 #if PLAITS_BUILD_EXTENDED_TZFM
   virtual bool linear_tzfm_capable() const { return true; }
 #endif
-  virtual bool stereo_capable() const { return true; }
+  virtual bool stereo_capable() const { return PLAITS_STEREO_SAW_COMB; }
+  virtual bool mono_aux_capable() const { return PLAITS_STEREO_SAW_COMB; }
   virtual bool fast_fm_capable() const { return true; }
 #if PLAITS_BUILD_ENABLE_SYNC_INPUT
   virtual void HardSync() { exciter_.Init(); }
@@ -189,6 +192,7 @@ class SawCombEngine : public Engine {
   float loop_lp_;
   float tone_lp_main_;
   float tone_lp_aux_;
+  float tone_lp_right_;
 
   DISALLOW_COPY_AND_ASSIGN(SawCombEngine);
 };

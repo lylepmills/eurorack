@@ -28,11 +28,9 @@
 // modulator.
 //
 // OUT: the hard-synced phase-distortion oscillator. AUX: a free-running
-// oscillator with the same settings. The free oscillator drifts against the
-// synced one, so the two are a matched-gain decorrelated pair whose width
-// grows as they slip out of phase. Stereo mode just relabels OUT/AUX as a
-// left/right pair; the audio path is unchanged and Render() ignores
-// EngineParameters::stereo.
+// oscillator with the same settings, which drifts against the synced one.
+// Stereo is mid/side: the synced voice in the centre and the free-running
+// voice as the side, which then moves to mono_aux.
 
 #ifndef PLAITS_DSP_ENGINE_PHASE_DISTORTION_ENGINE_H_
 #define PLAITS_DSP_ENGINE_PHASE_DISTORTION_ENGINE_H_
@@ -41,7 +39,12 @@
 #include "plaits/dsp/oscillator/variable_shape_oscillator.h"
 
 namespace plaits {
-  
+
+// Stereo side level, and the gain that holds each channel's power at the mono
+// OUT's when the two voices are uncorrelated: 1 / sqrt(1 + side^2).
+const float kPhaseDistortionStereoSide = 0.6f;
+const float kPhaseDistortionStereoGain = 0.857493f;
+
 class PhaseDistortionEngine : public Engine {
  public:
   PhaseDistortionEngine() { }
@@ -55,9 +58,10 @@ class PhaseDistortionEngine : public Engine {
       float* aux,
       size_t size,
       bool* already_enveloped);
-  // The synced and free-running oscillators are inherently decorrelated (see
-  // header comment): stereo mode just relabels the OUT/AUX pair as left/right.
-  virtual bool stereo_capable() const { return true; }
+  virtual bool stereo_capable() const { return PLAITS_STEREO_PHASE_DISTORTION; }
+  virtual bool mono_aux_capable() const {
+    return PLAITS_STEREO_PHASE_DISTORTION;
+  }
   virtual bool linear_tzfm_capable() const { return true; }
 #if PLAITS_BUILD_ENABLE_SYNC_INPUT
   virtual void HardSync() {

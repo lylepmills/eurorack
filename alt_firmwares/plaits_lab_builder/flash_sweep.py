@@ -77,7 +77,10 @@ NEW = ARGV or [
 # ring-mod and vowel-fof joined it in c84a06a, which gave each a distinct mono
 # AUX voice. Clap and Freshets Formant joined as community engines in 2026-08.
 # The other Braids ports are Pattern A -- always a stereo pair at ~0 extra --
-# and so want no entry. Keep this list matching STEREO_MACROS below in
+# and so want no entry. The fourteen engines added to STEREO_MACROS in 2026-12
+# (chord voices, Triple, Sub Oscillator, Raw FM, Z-Filter, Noise Bank, Shakers,
+# Brass, Phase Distortion, Saw Comb, Bytebeat) left Pattern A for a stereo
+# image of their own and have not been measured here yet. Keep this list matching STEREO_MACROS below in
 # container_server.py.
 #
 # harmonic and glisson are CONTROLS: both sit in the base palette and both are
