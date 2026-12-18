@@ -61,8 +61,10 @@ class ScaleStackEngine : public Engine {
       bool* already_enveloped);
   // Stereo spreads the voicing around a centred root; AUX's root-alone signal
   // moves to mono_aux.
-  virtual bool stereo_capable() const { return PLAITS_STEREO_SCALE_STACK; }
+  virtual bool stereo_capable() const { return true; }
+#if PLAITS_BUILD_MONO_AUX
   virtual bool mono_aux_capable() const { return PLAITS_STEREO_SCALE_STACK; }
+#endif  // PLAITS_BUILD_MONO_AUX
 
 #if PLAITS_BUILD_EXTENDED_TZFM
   // Qualified separately from the stock Plaits catalog's CPU policy.

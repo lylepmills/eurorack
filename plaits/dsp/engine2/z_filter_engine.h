@@ -205,8 +205,10 @@ class ZFilterEngine : public Engine {
   // Mono: OUT and AUX are two different filter models sharing one resonator.
   // Stereo: the selected model in the middle with its complement as the side
   // signal; the bare complement moves to mono_aux.
-  virtual bool stereo_capable() const { return PLAITS_STEREO_Z_FILTER; }
+  virtual bool stereo_capable() const { return true; }
+#if PLAITS_BUILD_MONO_AUX
   virtual bool mono_aux_capable() const { return PLAITS_STEREO_Z_FILTER; }
+#endif  // PLAITS_BUILD_MONO_AUX
 
 #if PLAITS_BUILD_EXTENDED_TZFM
   // Qualified separately from the stock Plaits catalog's CPU policy.

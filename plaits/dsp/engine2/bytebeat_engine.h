@@ -108,8 +108,10 @@ class BytebeatEngine : public Engine {
 #if PLAITS_BUILD_EXTENDED_TZFM
   virtual bool linear_tzfm_capable() const { return true; }
 #endif
-  virtual bool stereo_capable() const { return PLAITS_STEREO_BYTEBEAT; }
+  virtual bool stereo_capable() const { return true; }
+#if PLAITS_BUILD_MONO_AUX
   virtual bool mono_aux_capable() const { return PLAITS_STEREO_BYTEBEAT; }
+#endif  // PLAITS_BUILD_MONO_AUX
 
  private:
   float tick_phase_;

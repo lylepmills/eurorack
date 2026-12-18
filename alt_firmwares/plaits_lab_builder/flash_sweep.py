@@ -80,8 +80,14 @@ NEW = ARGV or [
 # and so want no entry. The fourteen engines added to STEREO_MACROS in 2026-12
 # (chord voices, Triple, Sub Oscillator, Raw FM, Z-Filter, Noise Bank, Shakers,
 # Brass, Phase Distortion, Saw Comb, Bytebeat) left Pattern A for a stereo
-# image of their own and have not been measured here yet. Keep this list matching STEREO_MACROS below in
-# container_server.py.
+# image of their own. Measured 2026-12-18 with this script's stereo mode
+# (controls: harmonic 2,368, glisson 496): diatonic-chord 1,216, scale-stack
+# 1,232, wavetable-chord 784, wavetable-scale-stack 784, triple -160 (0),
+# sub-oscillator 704, raw-fm 496, z-filter 48, noise-bank 464, shakers 1,184,
+# brass 496, phase-distortion 368, saw-comb 448, bytebeat 160. The chord
+# engines' cost is their shared voice bank, so it is charged once per palette
+# whichever of the four has stereo on. Keep this list matching STEREO_MACROS
+# below in container_server.py.
 #
 # harmonic and glisson are CONTROLS: both sit in the base palette and both are
 # already in the website's engineStereoBytes, so reproducing them validates the

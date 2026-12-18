@@ -150,6 +150,8 @@ void ScaleVoiceBank::RenderWavetable(
     size_t size,
     bool stereo,
     float* mono_aux) {
+  // Compiled out when no engine sharing this bank has its stereo on.
+  stereo = PLAITS_STEREO_SCALE_VOICES && stereo;
 #if PLAITS_SHARED_WAVE_SCALE_AUTOSWEEP
   const size_t block_size = size;
   const uint32_t cycle_position =
@@ -302,6 +304,8 @@ void ScaleVoiceBank::RenderWavetableFrequencyOffset(
     size_t size,
     bool stereo,
     float* mono_aux) {
+  // Compiled out when no engine sharing this bank has its stereo on.
+  stereo = PLAITS_STEREO_SCALE_VOICES && stereo;
   CONSTRAIN(num_voices, 1, kScaleVoicesMaxVoices);
 
   const float root_frequency = NoteToFrequency(notes[0]);

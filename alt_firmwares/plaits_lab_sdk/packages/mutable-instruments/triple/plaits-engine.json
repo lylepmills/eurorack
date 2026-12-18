@@ -40,8 +40,8 @@
     }
   ],
   "outputs": {
-    "main": "Three-voice mix.",
-    "aux": "Undetuned root voice. The stereo toggle does not change this fixed mix/root pair."
+    "main": "Mono: three-voice mix. Stereo: left side, with the undetuned root centred and one detuned voice either side.",
+    "aux": "Mono: undetuned root voice. Stereo: right side of the same spread."
   },
   "trigger": "Realigns all three oscillator phases so each triggered note starts alike.",
   "source": {

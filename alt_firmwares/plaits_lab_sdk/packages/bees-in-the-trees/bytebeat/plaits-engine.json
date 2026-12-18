@@ -41,8 +41,8 @@
     }
   ],
   "outputs": {
-    "main": "Bytebeat stream; the stereo toggle does not change this fixed MAIN/AUX pair.",
-    "aux": "Same expression at half the tick rate; the stereo toggle does not change this fixed MAIN/AUX pair."
+    "main": "Mono: bytebeat stream. Stereo: the stream, on the left.",
+    "aux": "Mono: same expression at half the tick rate. Stereo: the same expression a quarter cycle ahead."
   },
   "trigger": "Restarts the stream past the silent opening of the expressions.",
   "source": {

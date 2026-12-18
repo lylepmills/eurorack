@@ -19,8 +19,8 @@
     { "id": "macro", "label": "Bend", "description": "Bends the burst envelope away from the flat ramp at noon: fuller to the left, sharper and percussive to the right." }
   ],
   "outputs": {
-    "main": "The filter model HARMONICS selects.",
-    "aux": "Its complement, so LP pairs with HP and PK with BP. The stereo toggle does not change this fixed model pair."
+    "main": "Mono: the filter model HARMONICS selects. Stereo: left side, the filter plus half its complement.",
+    "aux": "Mono: its complement, so LP pairs with HP and PK with BP. Stereo: right side, the filter minus half its complement."
   },
   "trigger": "Restarts the excitation phases and integral without clearing the resonator state.",
   "source": {

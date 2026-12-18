@@ -42,8 +42,8 @@
     }
   ],
   "outputs": {
-    "main": "Diatonic chord; the stereo toggle does not change this fixed MAIN/AUX pair.",
-    "aux": "Root voice; the stereo toggle does not change this fixed MAIN/AUX pair."
+    "main": "Mono: diatonic chord. Stereo: left side, with the root centred and the other chord tones alternating left and right.",
+    "aux": "Mono: root voice. Stereo: right side of the same spread."
   },
   "trigger": "Realigns every voice so a struck chord starts the same way each time.",
   "source": {

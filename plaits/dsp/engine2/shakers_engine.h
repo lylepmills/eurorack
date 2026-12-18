@@ -127,8 +127,10 @@ class ShakersEngine : public Engine {
   // Mono: the resonated instrument against the bare collisions. Stereo: two
   // resonator banks with each collision placed at its own position; the bare
   // collisions move to mono_aux.
-  virtual bool stereo_capable() const { return PLAITS_STEREO_SHAKERS; }
+  virtual bool stereo_capable() const { return true; }
+#if PLAITS_BUILD_MONO_AUX
   virtual bool mono_aux_capable() const { return PLAITS_STEREO_SHAKERS; }
+#endif  // PLAITS_BUILD_MONO_AUX
   virtual bool fast_fm_capable() const { return true; }
 
  private:

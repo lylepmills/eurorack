@@ -263,4 +263,12 @@
 #define PLAITS_STEREO_BYTEBEAT 1
 #endif
 
+// The voice bank Diatonic Chord, Scale Stack and their wavetable counterparts
+// share (scale_voices.o, scale_wavetable_voices.o). Its stereo placement is
+// compiled unless all four engines have their stereo off; the makefile passes
+// it to those two objects.
+#ifndef PLAITS_STEREO_SCALE_VOICES
+#define PLAITS_STEREO_SCALE_VOICES 1
+#endif
+
 #endif  // PLAITS_DSP_ENGINE_STEREO_CONFIG_H_

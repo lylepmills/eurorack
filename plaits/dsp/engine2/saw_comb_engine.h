@@ -175,8 +175,10 @@ class SawCombEngine : public Engine {
 #if PLAITS_BUILD_EXTENDED_TZFM
   virtual bool linear_tzfm_capable() const { return true; }
 #endif
-  virtual bool stereo_capable() const { return PLAITS_STEREO_SAW_COMB; }
+  virtual bool stereo_capable() const { return true; }
+#if PLAITS_BUILD_MONO_AUX
   virtual bool mono_aux_capable() const { return PLAITS_STEREO_SAW_COMB; }
+#endif  // PLAITS_BUILD_MONO_AUX
   virtual bool fast_fm_capable() const { return true; }
 #if PLAITS_BUILD_ENABLE_SYNC_INPUT
   virtual void HardSync() { exciter_.Init(); }

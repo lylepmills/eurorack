@@ -40,8 +40,8 @@
     }
   ],
   "outputs": {
-    "main": "Carrier.",
-    "aux": "Modulator. The stereo toggle does not change this fixed carrier/modulator pair."
+    "main": "Mono: carrier. Stereo: the carrier, on the left.",
+    "aux": "Mono: modulator. Stereo: a second carrier with 15% more index and its own feedback."
   },
   "trigger": "Realigns the carrier and modulator phases and clears the feedback memory.",
   "source": {

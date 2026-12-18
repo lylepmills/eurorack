@@ -42,8 +42,8 @@
     }
   ],
   "outputs": {
-    "main": "Pressure inside the mouthpiece; the stereo toggle does not change this fixed MAIN/AUX pair.",
-    "aux": "Valve flow that drives the bore; the stereo toggle does not change this fixed MAIN/AUX pair."
+    "main": "Mono: pressure inside the mouthpiece. Stereo: the mouthpiece pressure, on the left.",
+    "aux": "Mono: valve flow that drives the bore. Stereo: a second, polarity-flipped pressure pickup along the bore."
   },
   "trigger": "Empties the bore and resets the lips so each note starts the same way.",
   "source": {

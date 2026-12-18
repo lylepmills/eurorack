@@ -365,8 +365,10 @@ class SubOscillatorEngine : public Engine {
       bool* already_enveloped);
   // Stereo: the mix with a slightly sharp twin of the main oscillator on R and
   // the sub centred in both; AUX's bare sub moves to mono_aux.
-  virtual bool stereo_capable() const { return PLAITS_STEREO_SUB_OSCILLATOR; }
+  virtual bool stereo_capable() const { return true; }
+#if PLAITS_BUILD_MONO_AUX
   virtual bool mono_aux_capable() const { return PLAITS_STEREO_SUB_OSCILLATOR; }
+#endif  // PLAITS_BUILD_MONO_AUX
   virtual bool fast_fm_capable() const { return true; }
 #if PLAITS_BUILD_ENABLE_SYNC_INPUT
   virtual void HardSync() {

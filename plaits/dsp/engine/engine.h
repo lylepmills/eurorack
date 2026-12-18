@@ -43,7 +43,10 @@
 // engine's stereo code is dead-stripped and the voice never routes stereo to
 // it. Every flag defaults to 1 (host tests / local / stock builds carry all of
 // it); the hosted builder passes -DPLAITS_STEREO_<X>=0 per object for the
-// engines a recipe leaves in mono.
+// engines a recipe leaves in mono. The exception is the engines whose stereo
+// used to be their fixed MAIN/AUX pair (the last block of stereo_config.h):
+// they always report stereo_capable(), and with the flag at 0 they render that
+// old pair instead of their stereo image.
 #include "plaits/dsp/engine/stereo_config.h"
 
 #ifndef PLAITS_BUILD_LINEAR_TZFM
@@ -369,9 +372,11 @@ class Engine {
   // that the voice post-processes both channels symmetrically. Engines that
   // keep the default also keep their regular aux in stereo mode.
   virtual bool stereo_capable() const { return false; }
+#if PLAITS_BUILD_MONO_AUX
   // True when a stereo render honours EngineParameters::mono_aux. Only
   // meaningful when stereo_capable() is also true.
   virtual bool mono_aux_capable() const { return false; }
+#endif  // PLAITS_BUILD_MONO_AUX
 #if PLAITS_BUILD_ENABLE_SYNC_INPUT
   // Engines opt in only after their oscillator state has an explicit,
   // sample-accurate path for every edge in the mask. Other engines use the

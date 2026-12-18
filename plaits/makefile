@@ -275,6 +275,12 @@ define _plaits_stereo_rule
 $(BUILD_DIR)$(word 2,$(subst :, ,$(1))).o: CPPFLAGS += $$(if $$(filter 0,$$(PLAITS_STEREO_$(word 1,$(subst :, ,$(1)))) $$(PLAITS_STEREO_ALL)),-DPLAITS_STEREO_$(word 1,$(subst :, ,$(1)))=0)
 endef
 $(foreach _m,$(PLAITS_STEREO_MODELS),$(eval $(call _plaits_stereo_rule,$(_m))))
+# The voice bank the four chord engines share keeps its stereo placement while
+# any of them has stereo on, and drops it only when all four are off.
+PLAITS_SCALE_VOICES_STEREO_MODELS = DIATONIC_CHORD SCALE_STACK WAVETABLE_CHORD \
+  WAVETABLE_SCALE_STACK
+_plaits_scale_voices_stereo_on = $(foreach _m,$(PLAITS_SCALE_VOICES_STEREO_MODELS),$(if $(filter 0,$(PLAITS_STEREO_$(_m))),,on))
+$(BUILD_DIR)scale_voices.o $(BUILD_DIR)scale_wavetable_voices.o: CPPFLAGS += $(if $(or $(filter 0,$(PLAITS_STEREO_ALL)),$(if $(strip $(_plaits_scale_voices_stereo_on)),,off)),-DPLAITS_STEREO_SCALE_VOICES=0)
 
 # Rule for building the firmware update file
 wav:  $(TARGET_BIN)

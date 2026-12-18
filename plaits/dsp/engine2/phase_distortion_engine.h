@@ -58,10 +58,12 @@ class PhaseDistortionEngine : public Engine {
       float* aux,
       size_t size,
       bool* already_enveloped);
-  virtual bool stereo_capable() const { return PLAITS_STEREO_PHASE_DISTORTION; }
+  virtual bool stereo_capable() const { return true; }
+#if PLAITS_BUILD_MONO_AUX
   virtual bool mono_aux_capable() const {
     return PLAITS_STEREO_PHASE_DISTORTION;
   }
+#endif  // PLAITS_BUILD_MONO_AUX
   virtual bool linear_tzfm_capable() const { return true; }
 #if PLAITS_BUILD_ENABLE_SYNC_INPUT
   virtual void HardSync() {

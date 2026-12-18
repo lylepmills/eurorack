@@ -500,7 +500,9 @@ void Voice::Render(
   // The stereo aux mode requests a true stereo render (OUT = left, AUX = right)
   // from engines that support it; the others fall back to their regular aux
   // output. stereo_capable() is compile-time false for an engine built with its
-  // PLAITS_STEREO_<X> flag off, so stereo is never routed to it.
+  // PLAITS_STEREO_<X> flag off, so stereo is never routed to it -- except the
+  // engines whose stereo used to be their fixed MAIN/AUX pair (the last block of
+  // stereo_config.h), which stay stereo-capable and render that old pair.
   const bool stereo_render = patch.aux_is_stereo() && e->stereo_capable();
   p.stereo = stereo_render;
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM

@@ -146,8 +146,10 @@ class RawFmEngine : public Engine {
   virtual bool fast_fm_capable() const { return true; }
   // Mono: carrier on OUT, modulator on AUX. Stereo: two carriers, each with
   // its own feedback loop; the modulator moves to mono_aux.
-  virtual bool stereo_capable() const { return PLAITS_STEREO_RAW_FM; }
+  virtual bool stereo_capable() const { return true; }
+#if PLAITS_BUILD_MONO_AUX
   virtual bool mono_aux_capable() const { return PLAITS_STEREO_RAW_FM; }
+#endif  // PLAITS_BUILD_MONO_AUX
 
  private:
   float phase_;

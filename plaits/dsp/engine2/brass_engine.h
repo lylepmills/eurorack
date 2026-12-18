@@ -188,8 +188,10 @@ class BrassEngine : public Engine {
   // Mono: the pressure in the mouthpiece against the valve flow. Stereo: the
   // mouthpiece against a second pickup down the bore; the valve flow moves to
   // mono_aux.
-  virtual bool stereo_capable() const { return PLAITS_STEREO_BRASS; }
+  virtual bool stereo_capable() const { return true; }
+#if PLAITS_BUILD_MONO_AUX
   virtual bool mono_aux_capable() const { return PLAITS_STEREO_BRASS; }
+#endif  // PLAITS_BUILD_MONO_AUX
 
  private:
   // Linearly interpolated read, the given number of samples behind the write

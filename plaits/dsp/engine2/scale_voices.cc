@@ -318,6 +318,8 @@ void ScaleVoiceBank::Render(
     size_t size,
     bool stereo,
     float* mono_aux) {
+  // Compiled out when no engine sharing this bank has its stereo on.
+  stereo = PLAITS_STEREO_SCALE_VOICES && stereo;
   CONSTRAIN(num_voices, 1, kScaleVoicesMaxVoices);
 
   float frequency[kScaleVoicesMaxVoices];
@@ -399,6 +401,8 @@ void ScaleVoiceBank::RenderFrequencyOffset(
     size_t size,
     bool stereo,
     float* mono_aux) {
+  // Compiled out when no engine sharing this bank has its stereo on.
+  stereo = PLAITS_STEREO_SCALE_VOICES && stereo;
   CONSTRAIN(num_voices, 1, kScaleVoicesMaxVoices);
 
   const float root_frequency = NoteToFrequency(notes[0]);
