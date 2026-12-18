@@ -971,8 +971,8 @@
         "Modulator ratio"
       ],
       "outputs": [
-        "Hard-synced phase-distortion voice; the left channel in stereo, unchanged.",
-        "Free-running phase-modulation voice; the right channel in stereo, unchanged. The two oscillators are already decorrelated."
+        "Mono: hard-synced phase-distortion voice. Stereo: left side, the synced voice centred with the free-running voice added.",
+        "Mono: free-running phase-modulation voice. Stereo: right side, the synced voice with the free-running voice subtracted."
       ],
       "artwork": {
         "icon": "/model-icons/phase-distortion.png",
@@ -980,8 +980,8 @@
         "tone": "amber"
       },
       "version": "1.0.0",
-      "digest": "sha256:74c5bad29bd7c8dadcc98f6649340fd237641829b7a2a09c6c1477ecdce5adc7",
-      "documentationDigest": "sha256:318fb9bf07e2402c60a0ddbb164a98e1b96f57f8c5c09df04eba7b3504966fbd",
+      "digest": "sha256:b129f4246ebffb99d1fdc280edcccd0a427c1ea6a36d445b5b409ff59c0f795c",
+      "documentationDigest": "sha256:3fa3f4fa5f1045827f08b472463cd8c50429262640ad1cf74998c4879c185afd",
       "manual": {
         "controls": {
           "harmonics": "Selects the distortion or modulator frequency through quantized ratios.",
@@ -1904,12 +1904,12 @@
         "Bend"
       ],
       "outputs": [
-        "The filter model HARMONICS selects.",
-        "Its complement, so LP pairs with HP and PK with BP. The stereo toggle does not change this fixed model pair."
+        "Mono: the filter model HARMONICS selects. Stereo: left side, the filter plus half its complement.",
+        "Mono: its complement, so LP pairs with HP and PK with BP. Stereo: right side, the filter minus half its complement."
       ],
       "version": "1.0.0",
-      "digest": "sha256:a204e087cc92d0c9e1b965c117bf5bca1bae33b4149d750f238adb1998b33d48",
-      "documentationDigest": "sha256:3fd6885c3073e58cc0d9ec267e5c4590b02f89e0cc6c7fe7457a5797bdb6a5b3",
+      "digest": "sha256:3e6c93dc1b7c3f2afa566a57bed7cecd13eed05b6b1383460145aef4759f4a1e",
+      "documentationDigest": "sha256:1de6e4a545195424cd3da74dbcd59ba917ce46fc46a04c97b18614f98be8581e",
       "manual": {
         "controls": {
           "harmonics": "Selects the lowpass, peaking, bandpass, and highpass filter models.",
@@ -2267,12 +2267,12 @@
         "Drive"
       ],
       "outputs": [
-        "The selected model.",
-        "Its fixed complement: the notch, the peak difference, or a second sequence. The stereo toggle does not change this pair."
+        "Mono: the selected model. Stereo: left side of a field built from the model and its complement.",
+        "Mono: its fixed complement: the notch, the peak difference, or a second sequence. Stereo: right side; the clocked model keeps its pair."
       ],
       "version": "1.0.0",
-      "digest": "sha256:d7917d073e533b4525d212619ce1acf7090e96dc8de44943c48638432e0ed5e5",
-      "documentationDigest": "sha256:49cf78a663ad203ec5bd889798882a29d446eeec5b543295cac7986e18da6e31",
+      "digest": "sha256:55d5ac791f3ada2d61e1f684a4808aecbc37f0cfb78fbab030701d1edf7210dc",
+      "documentationDigest": "sha256:cd4858fac57fa89a54602a6c449a14acaccf3c7e8f6c8d0c42c726cc2d0fa3dd",
       "manual": {
         "controls": {
           "harmonics": "Selects filtered noise, twin peaks, or clocked noise.",
@@ -3090,12 +3090,12 @@
         "Sub width"
       ],
       "outputs": [
-        "The main oscillator blended with the sub.",
-        "The sub oscillator alone, at full level. The stereo toggle does not change this fixed main/sub pair."
+        "Mono: the main oscillator blended with the sub. Stereo: the same blend, on the left.",
+        "Mono: the sub oscillator alone, at full level. Stereo: the sub with a second main oscillator 7 cents sharp."
       ],
       "version": "1.0.0",
-      "digest": "sha256:7ba453e7e4027e1999bb57457c8702c1c1a8adb9b5ff802943caa8f115041d79",
-      "documentationDigest": "sha256:97ef9d208b93e7d21a911a90a595b51e94ec1d4f1a789c4c4756e4c97d4a095d",
+      "digest": "sha256:939a54b99fdd3fd774e4e8300684f56e4d647617f4c5f806248c13f41a375ac9",
+      "documentationDigest": "sha256:1d1addeedcbe7ee2d347e80f6fee7324727e5d6404735a92379bb3269ca9c673",
       "manual": {
         "controls": {
           "harmonics": "Crossfades the main oscillator between a square and a variable saw, off one shared phase.",
@@ -3170,12 +3170,12 @@
         "Tone"
       ],
       "outputs": [
-        "Comb output.",
-        "Second comb tap a fifth below the main one. The stereo toggle does not change this fixed two-tap pair."
+        "Mono: comb output. Stereo: the comb read an eighth of a period early, on the left.",
+        "Mono: second comb tap a fifth below the main one. Stereo: the comb read an eighth of a period late."
       ],
       "version": "1.0.0",
-      "digest": "sha256:f5c41d607cec3835d364d6ca4f991729761606f4a1b9a04b0d47fb8b084daf35",
-      "documentationDigest": "sha256:032fd48d0b2e52a4bbcfec0fa2ffec573fab38364834205388e087803b89fe88",
+      "digest": "sha256:f9bb10e5aa1101f0e0911fed9c6d2e60b4c6ae834949ee57180cf7dbaa5fe712",
+      "documentationDigest": "sha256:f6111b65db0f5e34ef63b7344cddd76d7fe08b8c40d25edd5b8979a330334e7b",
       "manual": {
         "controls": {
           "harmonics": "Sweeps comb feedback from inverted through a single echo to a ringing resonance that still decays.",
@@ -3250,12 +3250,12 @@
         "Depth"
       ],
       "outputs": [
-        "Carrier.",
-        "Modulator. The stereo toggle does not change this fixed carrier/modulator pair."
+        "Mono: carrier. Stereo: the carrier, on the left.",
+        "Mono: modulator. Stereo: a second carrier with 15% more index and its own feedback."
       ],
       "version": "1.0.0",
-      "digest": "sha256:d274b20d9658a8fa213cb9fe52a5ce290886ac81439d415793d3a2ad4c6087d9",
-      "documentationDigest": "sha256:2e38022582e77c465606ef597b171aedd5bf5645eaca55e90d2e878488cc8c1a",
+      "digest": "sha256:eb019cb2698c5956f24440b3d91b44f13d172a5e8302a9b0f77c6e7856cf355c",
+      "documentationDigest": "sha256:ba8e679e9b37fe6ca98271f7469c063ecab82bcef2a62398e8bc1638e0b0de74",
       "manual": {
         "controls": {
           "harmonics": "Steps the modulator ratio through the tuned intervals. The modulator saturates once note plus ratio hits 116.",
@@ -3290,12 +3290,12 @@
         "Shape"
       ],
       "outputs": [
-        "Three-voice mix.",
-        "Undetuned root voice. The stereo toggle does not change this fixed mix/root pair."
+        "Mono: three-voice mix. Stereo: left side, with the undetuned root centred and one detuned voice either side.",
+        "Mono: undetuned root voice. Stereo: right side of the same spread."
       ],
       "version": "1.0.0",
-      "digest": "sha256:9e8ae1608cc58630c385dcb76e93e555057b450430512756351c1acbd0298957",
-      "documentationDigest": "sha256:038699d8541757d709b117eec37c31912e6f2dee89e5513ffc91b3fcb43f69da",
+      "digest": "sha256:26068f78725f04811ff798e121a5abb4b10cedbdb10d349dbc10311d145bde40",
+      "documentationDigest": "sha256:2f3f30b7ea8707c3b8e3681e9b214f2a213196aed751e00f81b0793e89df0f18",
       "manual": {
         "controls": {
           "harmonics": "Spreads the second voice through closely spaced and musical intervals.",
@@ -3331,12 +3331,12 @@
         "Mask width"
       ],
       "outputs": [
-        "Bytebeat stream; the stereo toggle does not change this fixed MAIN/AUX pair.",
-        "Same expression at half the tick rate; the stereo toggle does not change this fixed MAIN/AUX pair."
+        "Mono: bytebeat stream. Stereo: the stream, on the left.",
+        "Mono: same expression at half the tick rate. Stereo: the same expression a quarter cycle ahead."
       ],
       "version": "1.0.0",
-      "digest": "sha256:4f4880895cf47a8e9057db3bb6e7c993653b3a4b020847c5922f18750b66cf7e",
-      "documentationDigest": "sha256:a49f15be7c6fe1c51a8d88d7288aaa4447e5108fdb6072dcb089112f3ed50a54",
+      "digest": "sha256:b1a1dc5ef6de96f435ae81c65485edbaf0b3643241dab92d119019c139e5b541",
+      "documentationDigest": "sha256:1d23fd3ed14f128983712bc39dea9378680ccd02e460bb23ec80abbd72c7d292",
       "manual": {
         "controls": {
           "harmonics": "Sets the first coefficient in the expression; on the twelve classics, noon holds the original constant.",
@@ -3373,12 +3373,12 @@
         "Scale"
       ],
       "outputs": [
-        "Diatonic chord; the stereo toggle does not change this fixed MAIN/AUX pair.",
-        "Root voice; the stereo toggle does not change this fixed MAIN/AUX pair."
+        "Mono: diatonic chord. Stereo: left side, with the root centred and the other chord tones alternating left and right.",
+        "Mono: root voice. Stereo: right side of the same spread."
       ],
       "version": "1.0.0",
-      "digest": "sha256:511dd62a0aefc88d04c3cb1554456eab44af2c1859835fd0152f087b76abe93a",
-      "documentationDigest": "sha256:cbf8257ff273bb8ef450bf3d0e5994f1d83be7fefe1f1ff954739ca3553406c8",
+      "digest": "sha256:1cfecacec8db70602cbbe3fd4519531408120dbeecec89a3fbbba0d454f76e8a",
+      "documentationDigest": "sha256:6691385acd9957de433d903d08fc1f56e27e493c6d04d3617d958a0b43d766f0",
       "manual": {
         "controls": {
           "harmonics": "Steps through sixteen chord shapes, from triads up through elevenths and the suspended set.",
@@ -3415,12 +3415,12 @@
         "Scale"
       ],
       "outputs": [
-        "Five-voice scale stack; the stereo toggle does not change this fixed MAIN/AUX pair.",
-        "Root voice; the stereo toggle does not change this fixed MAIN/AUX pair."
+        "Mono: five-voice scale stack. Stereo: left side, with the root centred and the stacked voices alternating outward.",
+        "Mono: root voice. Stereo: right side of the same spread."
       ],
       "version": "1.0.0",
-      "digest": "sha256:a20000aa8d400ed0c460d9529df3518ecf693f151e55c8716417d58064f40767",
-      "documentationDigest": "sha256:eb37d954a490fa032bdcf67f7e81a2576b503c6d000e1872561cdf9430cb9548",
+      "digest": "sha256:42a2e21abd5b587ff44deca1b353dbffadb2a55e5531fe4a2ba376e10171cfde",
+      "documentationDigest": "sha256:28bacd6d81c522e65378c4d2153d8ec5e471b3deb5f0376274a218839c75010d",
       "manual": {
         "controls": {
           "harmonics": "Sets the spacing between voices, from one scale degree up to sixteen.",
@@ -3458,12 +3458,12 @@
         "Scale"
       ],
       "outputs": [
-        "Wavetable chord; the stereo toggle does not change this fixed MAIN/AUX pair.",
-        "Root voice; the stereo toggle does not change this fixed MAIN/AUX pair."
+        "Mono: wavetable chord. Stereo: left side, with the root centred and the other chord tones alternating left and right.",
+        "Mono: root voice. Stereo: right side of the same spread."
       ],
       "version": "1.0.0",
-      "digest": "sha256:13490b069cc1bf5e24aa32ede529a47bb6b7ddcfce80fdb65a13784683d64c56",
-      "documentationDigest": "sha256:983746160b072d2478a5feb1be2c17c69143ba2ab2b98789147f8577a4f80847",
+      "digest": "sha256:5f51ed5cfa8515e7914bba18600cad7a49859a154b6918e05c0801cd8ddc6d2a",
+      "documentationDigest": "sha256:0f72d16a6aed0ee41563c06b5ec6122a33b741b7a07444655838dd14e622c2d9",
       "manual": {
         "controls": {
           "harmonics": "Steps through the same sixteen scale-degree chord shapes as Diatonic Chord.",
@@ -3501,12 +3501,12 @@
         "Scale"
       ],
       "outputs": [
-        "Five-voice wavetable stack; the stereo toggle does not change this fixed MAIN/AUX pair.",
-        "Root voice; the stereo toggle does not change this fixed MAIN/AUX pair."
+        "Mono: five-voice wavetable stack. Stereo: left side, with the root centred and the stacked voices alternating outward.",
+        "Mono: root voice. Stereo: right side of the same spread."
       ],
       "version": "1.0.0",
-      "digest": "sha256:3bf0934ee49226f12dca9439e9751caf544a2e0216d4c7efd03ee66368561aa9",
-      "documentationDigest": "sha256:d4be06fdc2414a0373f5fbb28a28628b23990f94a670088aa340685d4f66fae7",
+      "digest": "sha256:890b364b05419f2ddeb8d22f993dd61c8bdd2426a59cdd77542cb3f669404841",
+      "documentationDigest": "sha256:e8c677a8df0887caa0834e587ada0094a80979905c8a7040e49c2c4142591e6b",
       "manual": {
         "controls": {
           "harmonics": "Sets the spacing between voices, from one scale degree up to sixteen.",
@@ -3543,12 +3543,12 @@
         "Objects"
       ],
       "outputs": [
-        "Resonant instrument model; the stereo toggle does not change this fixed MAIN/AUX pair.",
-        "Bare collision train before resonance; the stereo toggle does not change this fixed MAIN/AUX pair."
+        "Mono: resonant instrument model. Stereo: left side, with each collision at its own random position across two resonator banks.",
+        "Mono: bare collision train before resonance. Stereo: right side of the same field."
       ],
       "version": "1.0.0",
-      "digest": "sha256:d9594ad163abc7b08b5296c52b911bd697b9b6454e264ff77e18ea1c9ed0efb2",
-      "documentationDigest": "sha256:ce3b48597c83da4e77356d3ed78bf3c9f60601dc00dcc10b825c675804c0430a",
+      "digest": "sha256:304b5f07801803f3f07d4d6ec4bde48a830ac2efc4ca20158c4b7d4dca81f0d3",
+      "documentationDigest": "sha256:ff3e8ffd9f8d40251e5736a14c203b071d1ce1d0a1e4e2754160592f922f5d9d",
       "manual": {
         "controls": {
           "harmonics": "Steps through sixteen instruments, from a maraca through bells and gravel to a guiro.",
@@ -3585,12 +3585,12 @@
         "Buzz"
       ],
       "outputs": [
-        "Pressure inside the mouthpiece; the stereo toggle does not change this fixed MAIN/AUX pair.",
-        "Valve flow that drives the bore; the stereo toggle does not change this fixed MAIN/AUX pair."
+        "Mono: pressure inside the mouthpiece. Stereo: the mouthpiece pressure, on the left.",
+        "Mono: valve flow that drives the bore. Stereo: a second, polarity-flipped pressure pickup along the bore."
       ],
       "version": "1.0.0",
-      "digest": "sha256:e5afbd92ea0f7e78b6e15a5b7dce4b25479a4ff4163183c900fbab31230641ea",
-      "documentationDigest": "sha256:c0fa3899d6930a09346e0f0b0608bc42dcbf261e3fa56066a59be95026dc9237",
+      "digest": "sha256:44d0e09ab60daf03b1b5083f4832b640c1f1135279664a276bb577803522739c",
+      "documentationDigest": "sha256:97ab3667816b293d5a06a52cc9c303c804373579598f7cf9caa03a67d26c7121",
       "manual": {
         "controls": {
           "harmonics": "Lip tension. Climbs the bore's partials \u2014 unison, fifth, octave, tenth, twelfth \u2014 and bends each one sharp as it rises.",
