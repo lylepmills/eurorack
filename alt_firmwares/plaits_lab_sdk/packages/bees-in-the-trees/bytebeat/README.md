@@ -89,9 +89,15 @@ different waveform, not a DC-shifted one.
 
 ## Outputs
 
-OUT is the stream. AUX is the same expression at half the tick rate — a
-sub-octave that stays locked to it. Pattern A: no separate stereo render path,
-no flash cost.
+In mono, OUT is the stream and AUX is the same expression at half the tick
+rate — a sub-octave that stays locked to it.
 
-DC-blocked at both outputs; a signed-byte bytebeat carries a large and
+In stereo, OUT is the left channel and AUX the right: the same expression
+running a quarter of a cycle (64 ticks) ahead, so the pattern's accents land at
+different moments on each side. The sub-octave moves to the engine's mono AUX
+stream (`EngineParameters::mono_aux`, in builds with `PLAITS_BUILD_MONO_AUX`).
+That stereo path is gated by `PLAITS_STEREO_BYTEBEAT` and costs 160 B of flash;
+with it off, a stereo build renders the mono stream / sub-octave pair.
+
+DC-blocked at every output; a signed-byte bytebeat carries a large and
 content-dependent DC term that the audio-health gate rejects.
