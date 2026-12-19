@@ -63,46 +63,113 @@ class ChordSnap {
     chords_.set_chord_index(slot - 1, chord_set_option);
     if (chords_.chord_index() != chord_index_) {
       chord_index_ = chords_.chord_index();
-      for (int i = 0; i < kChordNumNotes; ++i) {
-        tone_[i] = chords_.semitones(i);
-      }
+      UpdateBounds();
     }
     return this;
   }
 
-  // The chord tone nearest to `semitones` above the played note.
+  // The chord tone nearest to `semitones` above the played note. The tones
+  // are taken as pitch classes, sorted once per chord (UpdateBounds): the
+  // octave comes from one Floor, then the midpoints between neighbouring
+  // classes, ascending and ending in an infinite sentinel, pick the tone -
+  // the classes on either side of the octave included.
   PLAITS_CHORD_SNAP_SMALL float Process(float semitones) const {
-    float nearest = 0.0f;
-    float shortest = 12.0f;
-    for (int i = 0; i < kChordNumNotes; ++i) {
-      const float tone = tone_[i] + 12.0f * Floor(
-          (semitones - tone_[i]) * (1.0f / 12.0f) + 0.5f);
-      const float distance = tone > semitones
-          ? tone - semitones
-          : semitones - tone;
-      if (distance < shortest) {
-        shortest = distance;
-        nearest = tone;
-      }
-    }
-    return nearest;
+    return Snap(semitones);
   }
 
-  // The same, for a voice which also carries a detuning ratio: the ratio is
-  // folded into the snapped pitch, and cleared.
-  PLAITS_CHORD_SNAP_SMALL float Process(
-      float semitones, float* detune) const {
-    const float ratio = *detune;
-    *detune = 1.0f;
-    return Process(semitones + FrequencyRatioToSemitones(ratio));
+  // For n voices which also carry a detuning ratio, as Swarm snaps its eight
+  // voices each block: each voice's ratio is folded into its snapped pitch,
+  // and cleared. One tight loop, so that its constants stay in registers.
+  PLAITS_CHORD_SNAP_SMALL void Process(
+      float* semitones, float* detune, int n) const {
+    for (int i = 0; i < n; ++i) {
+      semitones[i] = Snap(semitones[i] + FrequencyRatioToSemitones(detune[i]));
+      detune[i] = 1.0f;
+    }
   }
 
  private:
+  inline float Snap(float semitones) const {
+    const float octave = 12.0f * Floor(semitones * (1.0f / 12.0f));
+    const float pitch_class = semitones - octave;
+    const float* entry = snap_;
+    while (pitch_class > entry[0]) {
+      entry += 2;
+    }
+    return octave + entry[1];
+  }
+
   ChordBank chords_;
   stmlib::HysteresisQuantizer2 slot_quantizer_;
   int slot_count_;
   int chord_index_;
-  float tone_[kChordNumNotes];
+  // The search table, one pair per interval of the octave: its upper bound,
+  // then the tone it snaps to, relative to the octave. The bounds are the
+  // midpoints between neighbouring pitch classes, ascending, then a sentinel
+  // no pitch class passes; the tones are the highest class an octave down,
+  // the four classes, then the lowest an octave up.
+  float snap_[2 * (kChordNumNotes + 2)];
+
+  PLAITS_CHORD_SNAP_COLD void UpdateBounds() {
+    // The pitch classes, insertion-sorted into candidate[1..4], with the
+    // index of the chord note each one came from. The sort is stable: a class
+    // repeated (a root and its octave) keeps its notes in chord order.
+    float candidate[kChordNumNotes + 2];
+    int note[kChordNumNotes + 2];
+    float* c = &candidate[1];
+    int* n = &note[1];
+    for (int i = 0; i < kChordNumNotes; ++i) {
+      const float tone = chords_.semitones(i);
+      const float pitch_class = tone - 12.0f * Floor(tone * (1.0f / 12.0f));
+      int j = i;
+      while (j > 0 && c[j - 1] > pitch_class) {
+        c[j] = c[j - 1];
+        n[j] = n[j - 1];
+        --j;
+      }
+      c[j] = pitch_class;
+      n[j] = i;
+    }
+    // A repeated class answers to its earliest note, which the stable sort
+    // put first.
+    for (int i = 1; i < kChordNumNotes; ++i) {
+      if (c[i] == c[i - 1]) {
+        n[i] = n[i - 1];
+      }
+    }
+    candidate[0] = c[kChordNumNotes - 1] - 12.0f;
+    note[0] = n[kChordNumNotes - 1];
+    candidate[kChordNumNotes + 1] = c[0] + 12.0f;
+    note[kChordNumNotes + 1] = n[0];
+    for (int i = 0; i <= kChordNumNotes; ++i) {
+      float bound = 0.5f * (candidate[i] + candidate[i + 1]);
+      // A pitch exactly halfway between two tones goes to the one earlier in
+      // the chord, as when each tone's distance was measured in turn. Snap
+      // moves up only past a bound, so where that is the upper tone the bound
+      // drops to the float just below the midpoint.
+      if (note[i + 1] < note[i]) {
+        bound = FloatBelow(bound);
+      }
+      snap_[2 * i] = bound;
+      snap_[2 * i + 1] = candidate[i];
+    }
+    // +inf: even an infinite or NaN pitch stops the search inside the table.
+    snap_[2 * (kChordNumNotes + 1)] = __builtin_inff();
+    snap_[2 * (kChordNumNotes + 1) + 1] = candidate[kChordNumNotes + 1];
+  }
+
+  static float FloatBelow(float x) {
+    union { float f; int32_t i; } value;
+    value.f = x;
+    if (x > 0.0f) {
+      --value.i;
+    } else if (x < 0.0f) {
+      ++value.i;
+    } else {
+      value.i = static_cast<int32_t>(0x80000001u);  // the negative subnormal
+    }
+    return value.f;
+  }
 
   DISALLOW_COPY_AND_ASSIGN(ChordSnap);
 };

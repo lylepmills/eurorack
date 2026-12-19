@@ -220,6 +220,51 @@ class FastSineOscillator {
     }
   }
 
+  // Render(frequency, amplitude, out, size), then the same for `other`, on
+  // a buffer holding `in`, in one pass: each sample of `out` is that of `in`,
+  // plus this oscillator's term, then the other's - the same sums, with one
+  // load and one store per sample instead of two. `in` may be `out`.
+  void RenderAdditivePair(
+      FastSineOscillator* other,
+      float frequency,
+      float amplitude,
+      float other_frequency,
+      float other_amplitude,
+      const float* in,
+      float* out,
+      size_t size) {
+    float x = x_;
+    float y = y_;
+    Prepare(&frequency, &amplitude, &x, &y);
+    float other_x = other->x_;
+    float other_y = other->y_;
+    Prepare(&other_frequency, &other_amplitude, &other_x, &other_y);
+
+    stmlib::ParameterInterpolator epsilon(&epsilon_, Fast2Sin(frequency), size);
+    stmlib::ParameterInterpolator am(&amplitude_, amplitude, size);
+    stmlib::ParameterInterpolator other_epsilon(
+        &other->epsilon_, Fast2Sin(other_frequency), size);
+    stmlib::ParameterInterpolator other_am(
+        &other->amplitude_, other_amplitude, size);
+
+    while (size--) {
+      const float e = epsilon.Next();
+      x += e * y;
+      y -= e * x;
+      const float other_e = other_epsilon.Next();
+      other_x += other_e * other_y;
+      other_y -= other_e * other_x;
+      float sum = *in++;
+      sum += am.Next() * x;
+      sum += other_am.Next() * other_x;
+      *out++ = sum;
+    }
+    x_ = x;
+    y_ = y;
+    other->x_ = other_x;
+    other->y_ = other_y;
+  }
+
   void RenderLinearFm(
       float frequency,
       float amplitude,
@@ -413,6 +458,24 @@ class FastSineOscillator {
     y_ = y;
   }
      
+  // RenderInternal's set-up: the frequency limited and the amplitude scaled
+  // to match, and the state (x, y) renormalized when it has drifted.
+  static inline void Prepare(
+      float* frequency, float* amplitude, float* x, float* y) {
+    if (*frequency >= 0.25f) {
+      *frequency = 0.25f;
+      *amplitude = 0.0f;
+    } else {
+      *amplitude *= 1.0f - *frequency * 4.0f;
+    }
+    const float norm = *x * *x + *y * *y;
+    if (norm <= 0.5f || norm >= 2.0f) {
+      const float scale = stmlib::fast_rsqrt_carmack(norm);
+      *x *= scale;
+      *y *= scale;
+    }
+  }
+
   // Oscillator state.
   float x_;
   float y_;

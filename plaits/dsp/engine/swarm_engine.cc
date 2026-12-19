@@ -70,6 +70,28 @@ void SwarmEngine::Reset() {
   chord_snap_.Reset();
 }
 
+// Read, never written: the first pair of voices adds onto it.
+static float swarm_silence[kMaxBlockSize];
+
+// The voices' frequencies: the played note's, transposed by each voice's pitch
+// and detuned. One compact loop: unrolled, its eight copies cost the module
+// more than half a kilobyte of flash, for a few cycles a block.
+#if defined(__GNUC__) && !defined(__clang__)
+__attribute__((noinline, optimize("no-unroll-loops")))
+#else
+__attribute__((noinline))
+#endif
+static void VoiceFrequencies(
+    float f0,
+    const float* semitones,
+    const float* detune,
+    float* voice_f0) {
+  for (int i = 0; i < kNumSwarmVoices; ++i) {
+    voice_f0[i] = f0 * SemitonesToRatio(semitones[i]);
+    voice_f0[i] *= detune[i];
+  }
+}
+
 // Voice i has rank (i - 3.5) / 3.5: detune grows from the middle indices
 // outwards, so detune-symmetric pairs mirror around the center.
 const float swarm_pan[kNumSwarmVoices] = {
@@ -101,49 +123,110 @@ void SwarmEngine::Render(
   const bool start_burst = parameters.trigger & TRIGGER_RISING_EDGE;
   const uint32_t hard_sync = PLAITS_HARD_SYNC_EVENTS(parameters);
 
-  fill(&out[0], &out[size], 0.0f);
-  fill(&aux[0], &aux[size], 0.0f);
+  // Every voice's grain step first, then all their pitches snapped to the
+  // chord in one call, then the oscillators. Each loop keeps its own values
+  // in registers - above all the snap's constants, which the voice loop
+  // reloaded from flash for every voice. The grain steps draw their random
+  // numbers in the same order as before: rendering draws none.
+  float voice_amplitude[kNumSwarmVoices];
+  float voice_semitones[kNumSwarmVoices];
+  float voice_detune[kNumSwarmVoices];
+  for (int i = 0; i < kNumSwarmVoices; ++i) {
+    voice_amplitude[i] = swarm_voice_[i].Step(
+        density,
+        burst_mode,
+        start_burst,
+        spread,
+        size_ratio,
+        &voice_semitones[i],
+        &voice_detune[i]);
+    size_ratio *= size_dispersion;
+  }
+  if (chord) {
+    chord->Process(voice_semitones, voice_detune, kNumSwarmVoices);
+  }
+  float voice_f0[kNumSwarmVoices];
+  VoiceFrequencies(f0, voice_semitones, voice_detune, voice_f0);
 
-  if ((PLAITS_STEREO_SWARM && parameters.stereo)) {
-    for (int i = 0; i < kNumSwarmVoices; ++i) {
-      float saw[kMaxBlockSize];
-      fill(&saw[0], &saw[size], 0.0f);
-      swarm_voice_[i].RenderSaw(
-          f0,
-          density,
-          burst_mode,
-          start_burst,
-          spread,
-          size_ratio,
-          saw,
-          size,
-          hard_sync,
-          parameters.frequency_offset,
-          chord);
-      float left_gain, right_gain;
-      StereoPanGains(swarm_pan[i], &left_gain, &right_gain);
-      for (size_t j = 0; j < size; ++j) {
-        out[j] += saw[j] * left_gain;
-        aux[j] += saw[j] * right_gain;
+  const float* frequency_offset = parameters.frequency_offset;
+  if (PLAITS_STEREO_SWARM && parameters.stereo) {
+    fill(&out[0], &out[size], 0.0f);
+    fill(&aux[0], &aux[size], 0.0f);
+    if (!frequency_offset) {
+      for (int i = 0; i < kNumSwarmVoices; ++i) {
+        float left_gain, right_gain;
+        StereoPanGains(swarm_pan[i], &left_gain, &right_gain);
+        swarm_voice_[i].RenderSawStereo(
+            voice_f0[i],
+            voice_amplitude[i],
+            left_gain,
+            right_gain,
+            out,
+            aux,
+            size,
+            hard_sync);
       }
-      size_ratio *= size_dispersion;
+    } else {
+      for (int i = 0; i < kNumSwarmVoices; ++i) {
+        float saw[kMaxBlockSize];
+        fill(&saw[0], &saw[size], 0.0f);
+        swarm_voice_[i].RenderSawLinearFm(
+            f0,
+            voice_f0[i],
+            voice_amplitude[i],
+            frequency_offset,
+            saw,
+            size,
+            hard_sync);
+        float left_gain, right_gain;
+        StereoPanGains(swarm_pan[i], &left_gain, &right_gain);
+        for (size_t j = 0; j < size; ++j) {
+          out[j] += saw[j] * left_gain;
+          aux[j] += saw[j] * right_gain;
+        }
+      }
     }
-  } else {
+  } else if (frequency_offset) {
+    fill(&out[0], &out[size], 0.0f);
+    fill(&aux[0], &aux[size], 0.0f);
     for (int i = 0; i < kNumSwarmVoices; ++i) {
-      swarm_voice_[i].Render(
+      swarm_voice_[i].RenderOscillatorsLinearFm(
           f0,
-          density,
-          burst_mode,
-          start_burst,
-          spread,
-          size_ratio,
+          voice_f0[i],
+          voice_amplitude[i],
+          frequency_offset,
           out,
           aux,
           size,
-          hard_sync,
-          parameters.frequency_offset,
-          chord);
-      size_ratio *= size_dispersion;
+          hard_sync);
+    }
+  } else if (hard_sync) {
+    fill(&out[0], &out[size], 0.0f);
+    fill(&aux[0], &aux[size], 0.0f);
+    for (int i = 0; i < kNumSwarmVoices; ++i) {
+      swarm_voice_[i].RenderOscillators(
+          voice_f0[i], voice_amplitude[i], out, aux, size, hard_sync);
+    }
+  } else {
+    // Two voices a pass: each buffer still adds the voices in order. The
+    // first pass reads silence instead of a cleared buffer - the same sums,
+    // without clearing the buffers first.
+    const float* saw_in = swarm_silence;
+    const float* sine_in = swarm_silence;
+    for (int i = 0; i < kNumSwarmVoices; i += 2) {
+      swarm_voice_[i].RenderOscillatorsPair(
+          &swarm_voice_[i + 1],
+          voice_f0[i],
+          voice_amplitude[i],
+          voice_f0[i + 1],
+          voice_amplitude[i + 1],
+          saw_in,
+          sine_in,
+          out,
+          aux,
+          size);
+      saw_in = out;
+      sine_in = aux;
     }
   }
 }
