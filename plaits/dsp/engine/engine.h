@@ -462,6 +462,8 @@ inline void RenderEngineWithHardSync(
   segment.trigger = TRIGGER_RISING_EDGE;
   segment.frequency_offset = parameters.frequency_offset
       ? static_cast<const float*>(parameters.frequency_offset) + edge : NULL;
+  segment.mono_aux = parameters.mono_aux
+      ? static_cast<float*>(parameters.mono_aux) + edge : NULL;
   engine->Render(
       segment,
       out + edge,

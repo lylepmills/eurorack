@@ -60,9 +60,11 @@ class DispatchProbeEngine : public plaits::Engine {
     sizes_[render_count_] = size;
     triggers_[render_count_] = parameters.trigger;
     masks_[render_count_] = parameters.hard_sync;
+    float* mono_aux = parameters.mono_aux;
     for (size_t i = 0; i < size; ++i) {
       out[i] = static_cast<float>(render_count_ + 1);
       aux[i] = -out[i];
+      if (mono_aux) mono_aux[i] = 10.0f * out[i];
     }
     ++render_count_;
     *already_enveloped = false;
@@ -98,6 +100,24 @@ bool TestHardSyncDispatch() {
     fprintf(stderr, "fallback sync dispatch did not split at first edge\n");
     return false;
   }
+
+#if PLAITS_BUILD_MONO_AUX
+  // The second segment's mono AUX lands after the edge, like OUT and AUX.
+  float mono_aux[kBlockSize];
+  for (size_t i = 0; i < kBlockSize; ++i) mono_aux[i] = 0.0f;
+  parameters.stereo = true;
+  parameters.mono_aux = mono_aux;
+  DispatchProbeEngine stereo_fallback(false);
+  plaits::RenderEngineWithHardSync(
+      &stereo_fallback, parameters, out, aux, kBlockSize, &already_enveloped);
+  if (mono_aux[0] != 10.0f || mono_aux[4] != 10.0f ||
+      mono_aux[5] != 20.0f || mono_aux[kBlockSize - 1] != 20.0f) {
+    fprintf(stderr, "fallback sync dispatch did not offset mono AUX\n");
+    return false;
+  }
+  parameters.stereo = false;
+  parameters.mono_aux = NULL;
+#endif  // PLAITS_BUILD_MONO_AUX
 
   DispatchProbeEngine native(true);
   plaits::RenderEngineWithHardSync(
