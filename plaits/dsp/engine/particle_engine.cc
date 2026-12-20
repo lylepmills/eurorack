@@ -117,9 +117,17 @@ void ParticleEngine::Render(
   const float diffusion = parameters.morph < 0.5f
       ? raw_diffusion
       : 0.0f;
-  // TWIST: each drop's random pitch snaps to a chord. Fully counter-clockwise
-  // the drops are free, the original sound.
-  const ChordSnap* chord = chord_snap_.Select(
+  // TWIST (c.chord below): each drop's random pitch snaps to a chord. Fully
+  // counter-clockwise the drops are free, the original sound.
+  ParticleControls c;
+  c.density = density;
+  c.gain = gain;
+  c.frequency = f0;
+  c.spread = spread;
+  c.q = q;
+  c.r = 1.0f / q;
+  c.sqrt_density = Sqrt(density);
+  c.chord = chord_snap_.Select(
       parameters.twist, parameters.chord_set_option);
   const bool sync = parameters.trigger & TRIGGER_RISING_EDGE;
   
@@ -135,16 +143,12 @@ void ParticleEngine::Render(
       float instantaneous_f0 = max(
           1e-7f, f0 + parameters.frequency_offset[sample]);
       instantaneous_f0 = min(instantaneous_f0, 0.49f);
+      c.frequency = instantaneous_f0;
       if (stereo) {
         for (int particle = 0; particle < kNumParticles; ++particle) {
-          particle_[particle].RenderStereo(
+          particle_[particle].RenderStereo<false>(
               sync && sample == 0,
-              density,
-              gain,
-              instantaneous_f0,
-              spread,
-              q,
-              chord,
+              c,
               particle_pan_left[particle],
               particle_pan_right[particle],
               out + sample,
@@ -165,14 +169,9 @@ void ParticleEngine::Render(
         }
       } else {
         for (int particle = 0; particle < kNumParticles; ++particle) {
-          particle_[particle].Render(
+          particle_[particle].Render<false>(
               sync && sample == 0,
-              density,
-              gain,
-              instantaneous_f0,
-              spread,
-              q,
-              chord,
+              c,
               out + sample,
               aux + sample,
               1);
@@ -190,14 +189,9 @@ void ParticleEngine::Render(
 
   if ((PLAITS_STEREO_PARTICLE_NOISE && parameters.stereo)) {
     for (int i = 0; i < kNumParticles; ++i) {
-      particle_[i].RenderStereo(
+      particle_[i].RenderStereoBlock(
           sync,
-          density,
-          gain,
-          f0,
-          spread,
-          q,
-          chord,
+          c,
           particle_pan_left[i],
           particle_pan_right[i],
           out,
@@ -205,10 +199,16 @@ void ParticleEngine::Render(
           size);
     }
 
-    post_filter_.set_f_q<FREQUENCY_DIRTY>(min(f0, 0.49f), 0.5f);
-    post_filter_.Process<FILTER_MODE_LOW_PASS>(out, out, size);
-    right_post_filter_.set_f_q<FREQUENCY_DIRTY>(min(f0, 0.49f), 0.5f);
-    right_post_filter_.Process<FILTER_MODE_LOW_PASS>(aux, aux, size);
+    // Both post filters run from local copies (as members, their state and
+    // coefficients were reloaded and stored every sample), in one pass which
+    // also forms the diffuser's mono feed. Both are tuned alike: the right
+    // one takes the left one's coefficients.
+    CopyableSvf left_filter = post_filter_;
+    CopyableSvf right_filter = right_post_filter_;
+    left_filter.set_f_q<FREQUENCY_DIRTY>(min(f0, 0.49f), 0.5f);
+    right_filter.g = left_filter.g;
+    right_filter.r = left_filter.r;
+    right_filter.h = left_filter.h;
 
     // The diffuser is fed with the mono sum, and processed with a wet-only
     // mix so that its output can then be crossfaded - at the mono dry/wet
@@ -218,6 +218,8 @@ void ParticleEngine::Render(
     if (amount != 0.0f) {
       float mono[kMaxBlockSize];
       for (size_t i = 0; i < size; ++i) {
+        out[i] = left_filter.Process<FILTER_MODE_LOW_PASS>(out[i]);
+        aux[i] = right_filter.Process<FILTER_MODE_LOW_PASS>(aux[i]);
         mono[i] = (out[i] + aux[i]) * kStereoToMonoGain;
       }
       diffuser_.Process(1.0f, 0.5f * diffusion + 0.25f, mono, size);
@@ -225,26 +227,28 @@ void ParticleEngine::Render(
         out[i] += amount * (mono[i] - out[i]);
         aux[i] += amount * (mono[i] - aux[i]);
       }
+    } else {
+      for (size_t i = 0; i < size; ++i) {
+        out[i] = left_filter.Process<FILTER_MODE_LOW_PASS>(out[i]);
+        aux[i] = right_filter.Process<FILTER_MODE_LOW_PASS>(aux[i]);
+      }
     }
+    post_filter_ = left_filter;
+    right_post_filter_ = right_filter;
     return;
   }
 
   for (int i = 0; i < kNumParticles; ++i) {
-    particle_[i].Render(
+    particle_[i].RenderBlock(
         sync,
-        density,
-        gain,
-        f0,
-        spread,
-        q,
-        chord,
+        c,
         out,
         aux,
         size);
   }
 
   post_filter_.set_f_q<FREQUENCY_DIRTY>(min(f0, 0.49f), 0.5f);
-  post_filter_.Process<FILTER_MODE_LOW_PASS>(out, out, size);
+  post_filter_.ProcessBuffer<FILTER_MODE_LOW_PASS>(out, out, size);
 
   // At zero diffusion the diffuser's dry/wet mix leaves `out` untouched, so
   // it is skipped (see the header comment for the one side effect).

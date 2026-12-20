@@ -58,13 +58,43 @@ template<>
 struct DataType<FORMAT_12_BIT> {
   typedef uint16_t T;
   
+  // On the module, each conversion is a single fixed-point VCVT with 12
+  // fraction bits, rather than a VCVT and a multiply by 2^-12 or 2^12: the
+  // scaling is exact either way, so the results are the same.
   static inline float Decompress(T value) {
+#ifdef TEST
     return static_cast<float>(static_cast<int16_t>(value)) / 4096.0f;
+#else
+    const int32_t integer = static_cast<int16_t>(value);
+    float result;
+    __asm ("vmov %0, %1\n\tvcvt.f32.s32 %0, %0, #12"
+        : "=t" (result) : "r" (integer));
+    return result;
+#endif  // TEST
   }
   
   static inline T Compress(float value) {
+#ifdef TEST
     return static_cast<uint16_t>(
         stmlib::Clip16(static_cast<int32_t>(value * 4096.0f)));
+#else
+    int32_t integer;
+    __asm ("vcvt.s32.f32 %1, %1, #12\n\tvmov %0, %1"
+        : "=r" (integer), "+t" (value));
+    return static_cast<uint16_t>(stmlib::Clip16(integer));
+#endif  // TEST
+  }
+
+  // Interpolate's (b - a) * fractional, rounded before a is added. With the C
+  // conversion, GCC fused a's exact scaling by 2^-12 into that sum and
+  // rounded the product on its own; it cannot see into the VCVT, so it would
+  // fuse the product instead and round once - a last-bit difference from the
+  // C conversion's output. This keeps the C conversion's rounding.
+  static inline float Separate(float product) {
+#ifndef TEST
+    __asm ("" : "+t" (product));
+#endif  // TEST
+    return product;
   }
 };
 
@@ -80,6 +110,10 @@ struct DataType<FORMAT_16_BIT> {
     return static_cast<uint16_t>(
         stmlib::Clip16(static_cast<int32_t>(value * 32768.0f)));
   }
+
+  static inline float Separate(float product) {
+    return product;
+  }
 };
 
 template<>
@@ -92,6 +126,10 @@ struct DataType<FORMAT_32_BIT> {
   
   static inline T Compress(float value) {
     return value;
+  }
+
+  static inline float Separate(float product) {
+    return product;
   }
 };
 
@@ -231,7 +269,7 @@ class FxEngine {
           buffer_[(write_ptr_ + offset_integral + D::base) & MASK]);
       float b = DataType<format>::Decompress(
           buffer_[(write_ptr_ + offset_integral + D::base + 1) & MASK]);
-      float x = a + (b - a) * offset_fractional;
+      float x = a + DataType<format>::Separate((b - a) * offset_fractional);
       previous_read_ = x;
       accumulator_ += x * scale;
     }
@@ -246,7 +284,7 @@ class FxEngine {
           buffer_[(write_ptr_ + offset_integral + D::base) & MASK]);
       float b = DataType<format>::Decompress(
           buffer_[(write_ptr_ + offset_integral + D::base + 1) & MASK]);
-      float x = a + (b - a) * offset_fractional;
+      float x = a + DataType<format>::Separate((b - a) * offset_fractional);
       previous_read_ = x;
       accumulator_ += x * scale;
     }

@@ -63,8 +63,8 @@ class ParticleEngine : public Engine {
   ChordSnap chord_snap_;
   Particle particle_[kNumParticles];
   Diffuser diffuser_;
-  stmlib::Svf post_filter_;
-  stmlib::Svf right_post_filter_;
+  CopyableSvf post_filter_;
+  CopyableSvf right_post_filter_;
 
   DISALLOW_COPY_AND_ASSIGN(ParticleEngine);
 };

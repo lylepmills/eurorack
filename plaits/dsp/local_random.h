@@ -30,6 +30,23 @@ class LocalRandom {
     return static_cast<float>(GetWord()) / 4294967296.0f;
   }
 
+  // GetFloat, with the generator's constants passed in, so that a caller
+  // can hold them in registers (see Particle::RenderStereo).
+  inline float GetFloat(uint32_t multiplier, uint32_t increment) {
+    state_ = state_ * multiplier + increment;
+#ifdef TEST
+    return static_cast<float>(state_) / 4294967296.0f;
+#else
+    // On the module, one fixed-point VCVT with 32 fraction bits rather than
+    // a VCVT and a multiply by 2^-32: the word is rounded to 24 bits the same
+    // way, and the scaling is exact, so the result is the same.
+    float result;
+    __asm ("vmov %0, %1\n\tvcvt.f32.u32 %0, %0, #32"
+        : "=t" (result) : "r" (state_));
+    return result;
+#endif  // TEST
+  }
+
   inline void Commit() const { stmlib::Random::Seed(state_); }
 
  private:

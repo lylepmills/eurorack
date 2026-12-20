@@ -38,6 +38,14 @@ struct CopyableSvf {
     h = 1.0f / (1.0f + r * g + g * g);
   }
 
+  // set_f_q, given 1 / resonance.
+  template<stmlib::FrequencyApproximation approximation>
+  inline void set_f_r(float f, float reciprocal_resonance) {
+    g = stmlib::OnePole::tan<approximation>(f);
+    r = reciprocal_resonance;
+    h = 1.0f / (1.0f + r * g + g * g);
+  }
+
   // stmlib::Svf::Process<mode>(float).
   template<stmlib::FilterMode mode>
   inline float Process(float in) {
