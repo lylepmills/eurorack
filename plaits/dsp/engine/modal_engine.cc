@@ -45,6 +45,8 @@ using namespace stmlib;
 
 void ModalEngine::Init(BufferAllocator* allocator) {
   temp_buffer_ = allocator->Allocate<float>(kMaxBlockSize);
+  voice_.set_resonator_scratch(
+      allocator->Allocate<float>(kResonatorScratchSize));
   harmonics_lp_ = 0.0f;
   Reset();
 }

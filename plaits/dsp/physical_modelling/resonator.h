@@ -36,6 +36,10 @@ namespace plaits {
 const int kMaxNumModes = 24;
 const int kModeBatchSize = 4;
 
+// The scratch a Resonator renders a block in, in floats: every mode's filter
+// coefficients, worked out before any mode is filtered.
+const int kResonatorScratchSize = 4 * kMaxNumModes;
+
 // We render 4 modes simultaneously since there are enough registers to hold
 // all state variables.
 template<int batch_size>
@@ -104,70 +108,6 @@ class ResonatorSvf {
     }
   }
 
-  // Same filter bank, but the modes at even batch positions accumulate into
-  // `even` and those at odd positions into `odd`, each with one gain as in
-  // Process(). Resonator::ProcessStereo pans by mode parity with one fixed
-  // gain pair per parity, so it applies the panning to the two sums once per
-  // sample instead of carrying a second gain and accumulator per mode, which
-  // ran out of FPU registers and nearly doubled the per-mode cost.
-  template<stmlib::FilterMode mode>
-  void ProcessEvenOdd(
-      const float* f,
-      const float* q,
-      const float* gain,
-      const float* in,
-      float* even,
-      float* odd,
-      size_t size) {
-    float g[batch_size];
-    float r[batch_size];
-    float r_plus_g[batch_size];
-    float h[batch_size];
-    float state_1[batch_size];
-    float state_2[batch_size];
-    float gains[batch_size];
-    for (int i = 0; i < batch_size; ++i) {
-      g[i] = stmlib::OnePole::tan<stmlib::FREQUENCY_FAST>(f[i]);
-      // One divide where there were two (14 cycles each, FPU stalled, for
-      // every mode on every block): with d = q + g + q g^2,
-      // r = 1 / q = d / (q d) and h = 1 / (1 + r g + g^2) = q^2 / (q d).
-      // Same coefficients up to rounding; q >= 1, so q d cannot underflow.
-      const float d = q[i] + g[i] + q[i] * g[i] * g[i];
-      const float inverse = 1.0f / (q[i] * d);
-      r[i] = d * inverse;
-      h[i] = q[i] * q[i] * inverse;
-      r_plus_g[i] = r[i] + g[i];
-      state_1[i] = state_1_[i];
-      state_2[i] = state_2_[i];
-      gains[i] = gain[i];
-    }
-
-    while (size--) {
-      float s_in = *in++;
-      float s_even = 0.0f;
-      float s_odd = 0.0f;
-      for (int i = 0; i < batch_size; ++i) {
-        const float hp = (s_in - r_plus_g[i] * state_1[i] - state_2[i]) * h[i];
-        const float bp = g[i] * hp + state_1[i];
-        state_1[i] = g[i] * hp + bp;
-        const float lp = g[i] * bp + state_2[i];
-        state_2[i] = g[i] * bp + lp;
-        const float s = (mode == stmlib::FILTER_MODE_LOW_PASS) ? lp : bp;
-        if (i & 1) {
-          s_odd += gains[i] * s;
-        } else {
-          s_even += gains[i] * s;
-        }
-      }
-      *even++ += s_even;
-      *odd++ += s_odd;
-    }
-    for (int i = 0; i < batch_size; ++i) {
-      state_1_[i] = state_1[i];
-      state_2_[i] = state_2[i];
-    }
-  }
-
  private:
   float state_1_[batch_size];
   float state_2_[batch_size];
@@ -181,6 +121,12 @@ class Resonator {
   ~Resonator() { }
   
   void Init(float position, int resolution);
+  // The kResonatorScratchSize floats Process() and ProcessStereo() work in.
+  // They are rewritten on every block, so they can be shared with anything
+  // that does not render meanwhile, such as the other engines.
+  void set_scratch(float* scratch) {
+    coefficients_ = scratch;
+  }
   void Process(
       float f0,
       float structure,
@@ -205,10 +151,24 @@ class Resonator {
       size_t size);
 
  private:
+  // Works out every mode's coefficients into coefficients_, before any mode
+  // is filtered: filtering a batch takes nearly every FPU register, so with
+  // the two interleaved, GCC reloaded this loop's constants at every mode.
+  // Returns a bit per batch, from bit 0, whose four modes are all clamped at
+  // Nyquist.
+  uint32_t PrepareModes(
+      float f0,
+      float structure,
+      float brightness,
+      float damping);
+
   int resolution_;
+  float* coefficients_;
   
   float mode_amplitude_[kMaxNumModes];
-  ResonatorSvf<kModeBatchSize> mode_filters_[kMaxNumModes / kModeBatchSize];
+  // The modes' band-pass filter states, kModeBatchSize modes at a time: the
+  // batch's first integrators, then its second ones.
+  float mode_state_[2 * kMaxNumModes];
   
   DISALLOW_COPY_AND_ASSIGN(Resonator);
 };

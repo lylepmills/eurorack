@@ -43,6 +43,10 @@ class ModalVoice {
   ~ModalVoice() { }
   
   void Init();
+  // See Resonator::set_scratch().
+  void set_resonator_scratch(float* scratch) {
+    resonator_.set_scratch(scratch);
+  }
   void Render(
       bool sustain,
       bool trigger,
