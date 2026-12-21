@@ -51,7 +51,7 @@ void WaveTerrainEngine::Init(BufferAllocator* allocator) {
   offset_ = 0.0f;
   y_offset_ = 0.0f;
   terrain_ = 0.0f;
-  temp_buffer_ = allocator->Allocate<float>(kMaxBlockSize * 4);
+  temp_buffer_ = allocator->Allocate<float>(kMaxBlockSize * 8);
 #if PLAITS_HAS_TERRAIN_BANK
   terrain_bank_ = NULL;
 #endif
@@ -82,54 +82,63 @@ inline float TerrainLookup(float x, float y, const int8_t* terrain) {
   return (xy[0] + (xy[1] - xy[0]) * y_fractional) * value_scale;
 }
 
-template<typename T>
-inline float InterpolateIntegratedWave(
-    const T* table,
-    int32_t index_integral,
-    float index_fractional) {
-  float a = static_cast<float>(table[index_integral]);
-  float b = static_cast<float>(table[index_integral + 1]);
-  float c = static_cast<float>(table[index_integral + 2]);
-  float t = index_fractional;
-  return (b - a) + (c - b - b + a) * t;
+// The derivative of an integrated wave between two of its samples: with a, b
+// and c the samples from the index on, (b - a) + (c - b - b + a) * t. Both
+// differences are taken in integers, which is exact, as it was in floats; the
+// M4 does each in one instruction, from two loads instead of three. The waves
+// are in flash, where every load costs wait states.
+inline float InterpolateIntegratedWave(const int16_t* wave, float t) {
+  const uint32_t pair = *reinterpret_cast<const SamplePair*>(wave);
+  const int32_t c = wave[2];
+  int32_t slope;
+  int32_t curve;
+#if defined(__arm__)
+  __asm ("smusd %0, %1, %2" : "=r" (slope) : "r" (pair), "r" (0xffffffffu));
+  __asm ("smlad %0, %1, %2, %3"
+      : "=r" (curve) : "r" (pair), "r" (0xfffe0001u), "r" (c));
+#else
+  const int32_t a = static_cast<int16_t>(pair);
+  const int32_t b = static_cast<int32_t>(pair) >> 16;
+  slope = b - a;
+  curve = c - b - b + a;
+#endif
+  return static_cast<float>(slope) + static_cast<float>(curve) * t;
 }
 
-// The wavetables are stored in integrated form. Either we directly use the
-// integrated data (which can have large variations in amplitude), or we
-// differentiate it on the fly to recover the original waveform. This second
-// option can be noisier, and it would ideally need a low pass-filter.
-
-#define DIFFERENTIATE_WAVE_DATA
-
 // Lookup from the wavetable data re-interpreted as a terrain. :facepalm:
-inline float TerrainLookupWT(float x, float y, int bank) {
+// The wavetables are stored in integrated form, and differentiated here to
+// recover the original waveform.
+inline float TerrainLookupWT(float x, float y, const int16_t* waves) {
   const int table_size = 128;
   const int table_size_full = table_size + 4;  // Includes 4 wrapped samples
   const int num_waves = 64;
-  const float sample = (y + 1.0f) * 0.5f * float(table_size);
-  const float wt = (x + 1.0f) * 0.5f * float(num_waves - 1);
-  
-  const int16_t* waves = FactoryIntegratedWavetableBank(bank);
-  if (!waves) return 0.0f;
+  const float value_scale = 1.0f / 1024.0f;
+  const float sample = (y + 1.0f) * (0.5f * float(table_size));
+  const float wt = (x + 1.0f) * (0.5f * float(num_waves - 1));
   
   MAKE_INTEGRAL_FRACTIONAL(sample);
   MAKE_INTEGRAL_FRACTIONAL(wt);
   
-  float xy[2];
-#ifdef DIFFERENTIATE_WAVE_DATA
-  const float value_scale = 1.0f / 1024.0f;
-  waves += wt_integral * table_size_full;
-  xy[0] = InterpolateIntegratedWave(waves, sample_integral, sample_fractional);
-  waves += table_size_full;
-  xy[1] = InterpolateIntegratedWave(waves, sample_integral, sample_fractional);
-#else
-  const float value_scale = 1.0f / 32768.0f;
-  waves += wt_integral * table_size_full;
-  xy[0] = InterpolateWave(waves, sample_integral, sample_fractional);
-  waves += table_size_full;
-  xy[1] = InterpolateWave(waves, sample_integral, sample_fractional);
-#endif  // DIFFERENTIATE_WAVE_DATA
-  return (xy[0] + (xy[1] - xy[0]) * wt_fractional) * value_scale;
+  waves += wt_integral * table_size_full + sample_integral;
+  const float xy_0 = InterpolateIntegratedWave(waves, sample_fractional);
+  const float xy_1 = InterpolateIntegratedWave(
+      waves + table_size_full, sample_fractional);
+  return (xy_0 + (xy_1 - xy_0) * wt_fractional) * value_scale;
+}
+
+// Sine(), with one address computed for both of its table reads (GCC 4.8 makes
+// two): the analytic terrains take two sines at every point.
+inline float TerrainSine(float phase) {
+  phase -= static_cast<float>(static_cast<int32_t>(phase));
+  phase *= kSineLUTSize;
+  MAKE_INTEGRAL_FRACTIONAL(phase);
+  const float* entry = lut_sine + phase_integral;
+#if defined(__arm__)
+  __asm ("" : "+r" (entry));
+#endif
+  const float a = entry[0];
+  const float b = entry[1];
+  return a + (b - a) * phase_fractional;
 }
 
 inline float Squash(float x, float a) {
@@ -138,132 +147,114 @@ inline float Squash(float x, float a) {
 }
 
 #if PLAITS_HAS_TERRAIN_BANK
-inline float WaveTerrainEngine::FactoryTerrain(
-    float x, float y, int terrain_type) {
-  // The Sine function only works for a positive argument.
-  // Thus, all calls to Sine include a positive offset of the argument!
-#if PLAITS_WAVE_TERRAIN_FACTORY_MASK & 0x1f
-  const float k = 4.0f;
+#define PLAITS_FACTORY_TERRAINS PLAITS_WAVE_TERRAIN_FACTORY_MASK
+#else
+#define PLAITS_FACTORY_TERRAINS 0xff
 #endif
-  switch (terrain_type) {
-#if PLAITS_WAVE_TERRAIN_FACTORY_MASK & 0x01
-    case 0:
-      {
-        return (Squash(Sine(k + x * 1.273f), 2.0f) - \
-            Sine(k + y * (x + 1.571f) * 0.637f)) * 0.57f;
-      }
-      break;
-#endif
-#if PLAITS_WAVE_TERRAIN_FACTORY_MASK & 0x02
-    case 1:
-      {
-        const float xy = x * y;
-        return Sine(k + Sine(k + (x + y) * 0.637f) / (0.2f + xy * xy) * 0.159f);
-      }
-      break;
-#endif
-#if PLAITS_WAVE_TERRAIN_FACTORY_MASK & 0x04
-    case 2:
-      {
-        const float xy = x * y;
-        return Sine(k + Sine(k + 2.387f * xy) / (0.350f + xy * xy) * 0.159f);
-      }
-      break;
-#endif
-#if PLAITS_WAVE_TERRAIN_FACTORY_MASK & 0x08
-    case 3:
-      {
-        const float xy = x * y;
-        const float xys = (x - 0.25f) * (y + 0.25f);
-        return Sine(k + xy / (2.0f + fabsf(5.0f * xys)) * 6.366f);
-      }
-      break;
-#endif
-#if PLAITS_WAVE_TERRAIN_FACTORY_MASK & 0x10
-    case 4:
-      {
-        return Sine(
-          0.159f / (0.170f + fabsf(y - 0.25f)) + \
-          0.477f / (0.350f + fabsf((x + 0.5f) * (y + 1.5f))) + k);
-      }
-      break;
-#endif
-#if PLAITS_WAVE_TERRAIN_FACTORY_MASK & 0x20
-    case 5:
-      return TerrainLookupWT(x, y, 2);
-#endif
-#if PLAITS_WAVE_TERRAIN_FACTORY_MASK & 0x40
-    case 6:
-      return TerrainLookupWT(x, y, 1);
-#endif
-#if PLAITS_WAVE_TERRAIN_FACTORY_MASK & 0x80
-    case 7:
-      return TerrainLookupWT(x, y, 0);
-#endif
-  }
-  return 0.0f;
-}
 
-inline float WaveTerrainEngine::Terrain(float x, float y, int terrain_index) {
+// One loop per terrain, rather than a choice of terrain at every point: each
+// loop keeps its own constants in registers.
+#define RENDER_TERRAIN(height) \
+  for (size_t i = 0; i < size; ++i) { \
+    const float x = path_x[i]; \
+    const float y = path_y[i]; \
+    z[i] = height; \
+  } \
+  return;
+
+__attribute__((noinline, optimize("no-unroll-loops")))
+void WaveTerrainEngine::RenderTerrain(
+    int terrain_index,
+    const float* path_x,
+    const float* path_y,
+    float* z,
+    size_t size) {
+  const int8_t* data = NULL;
+  int type = terrain_index;
+#if PLAITS_HAS_TERRAIN_BANK
   if (terrain_bank_) {
     if (terrain_index < 0 || terrain_index >= int(terrain_bank_->size)) {
-      return 0.0f;
+      type = -1;
+    } else {
+      type = terrain_bank_->types[terrain_index];
+      if (type == WAVE_TERRAIN_CUSTOM) {
+        data = terrain_bank_->data[terrain_index];
+      } else if (type == WAVE_TERRAIN_NATIVE) {
+        const WaveTerrainFunction function =
+            terrain_bank_->functions[terrain_index];
+        if (function) {
+          RENDER_TERRAIN(function(x, y));
+        }
+      }
     }
-    const int type = terrain_bank_->types[terrain_index];
-    if (type == WAVE_TERRAIN_CUSTOM) {
-      const int8_t* data = terrain_bank_->data[terrain_index];
-      return data ? TerrainLookup(x, y, data) : 0.0f;
-    }
-    if (type == WAVE_TERRAIN_NATIVE) {
-      const WaveTerrainFunction function = terrain_bank_->functions[terrain_index];
-      return function ? function(x, y) : 0.0f;
-    }
-    return FactoryTerrain(x, y, type);
+  } else if (type == 8) {
+    data = user_terrain_;
   }
-  if (terrain_index == 8) {
-    return user_terrain_ ? TerrainLookup(x, y, user_terrain_) : 0.0f;
-  }
-  return FactoryTerrain(x, y, terrain_index);
-}
 #else
-inline float WaveTerrainEngine::Terrain(float x, float y, int terrain_index) {
+  if (type == 8) {
+    data = user_terrain_;
+  }
+#endif  // PLAITS_HAS_TERRAIN_BANK
+  if (data) {
+    RENDER_TERRAIN(TerrainLookup(x, y, data));
+  }
+
   // The Sine function only works for a positive argument.
   // Thus, all calls to Sine include a positive offset of the argument!
+#if PLAITS_FACTORY_TERRAINS & 0x1f
   const float k = 4.0f;
-  switch (terrain_index) {
+#endif
+  switch (type) {
+#if PLAITS_FACTORY_TERRAINS & 0x01
     case 0:
-      return (Squash(Sine(k + x * 1.273f), 2.0f) -
-          Sine(k + y * (x + 1.571f) * 0.637f)) * 0.57f;
-    case 1: {
-      const float xy = x * y;
-      return Sine(k + Sine(k + (x + y) * 0.637f) /
-          (0.2f + xy * xy) * 0.159f);
-    }
-    case 2: {
-      const float xy = x * y;
-      return Sine(k + Sine(k + 2.387f * xy) /
-          (0.350f + xy * xy) * 0.159f);
-    }
-    case 3: {
-      const float xy = x * y;
-      const float xys = (x - 0.25f) * (y + 0.25f);
-      return Sine(k + xy / (2.0f + fabsf(5.0f * xys)) * 6.366f);
-    }
+      RENDER_TERRAIN((Squash(TerrainSine(k + x * 1.273f), 2.0f) -
+          TerrainSine(k + y * (x + 1.571f) * 0.637f)) * 0.57f);
+#endif
+#if PLAITS_FACTORY_TERRAINS & 0x02
+    case 1:
+      RENDER_TERRAIN(TerrainSine(k + TerrainSine(k + (x + y) * 0.637f) /
+          (0.2f + (x * y) * (x * y)) * 0.159f));
+#endif
+#if PLAITS_FACTORY_TERRAINS & 0x04
+    case 2:
+      RENDER_TERRAIN(TerrainSine(k + TerrainSine(k + 2.387f * (x * y)) /
+          (0.350f + (x * y) * (x * y)) * 0.159f));
+#endif
+#if PLAITS_FACTORY_TERRAINS & 0x08
+    case 3:
+      RENDER_TERRAIN(TerrainSine(k + (x * y) /
+          (2.0f + fabsf(5.0f * ((x - 0.25f) * (y + 0.25f)))) * 6.366f));
+#endif
+#if PLAITS_FACTORY_TERRAINS & 0x10
     case 4:
-      return Sine(
+      RENDER_TERRAIN(TerrainSine(
           0.159f / (0.170f + fabsf(y - 0.25f)) +
-          0.477f / (0.350f + fabsf((x + 0.5f) * (y + 1.5f))) + k);
-    case 5:
-    case 6:
-    case 7:
-      return TerrainLookupWT(x, y, 2 - (terrain_index - 5));
-    case 8:
-      return TerrainLookup(x, y, user_terrain_);
+          0.477f / (0.350f + fabsf((x + 0.5f) * (y + 1.5f))) + k));
+#endif
   }
-  return 0.0f;
+  
+  // Only the wavetable banks that the mask names: a bank is 17 KB, and naming
+  // one here links it into every build with this engine.
+  const int16_t* waves = NULL;
+#if PLAITS_FACTORY_TERRAINS & 0x20
+  if (type == 5) waves = FactoryIntegratedWavetableBank(2);
+#endif
+#if PLAITS_FACTORY_TERRAINS & 0x40
+  if (type == 6) waves = FactoryIntegratedWavetableBank(1);
+#endif
+#if PLAITS_FACTORY_TERRAINS & 0x80
+  if (type == 7) waves = FactoryIntegratedWavetableBank(0);
+#endif
+  if (waves) {
+    RENDER_TERRAIN(TerrainLookupWT(x, y, waves));
+  }
+  fill(&z[0], &z[size], 0.0f);
 }
-#endif  // PLAITS_HAS_TERRAIN_BANK
 
+#undef RENDER_TERRAIN
+#undef PLAITS_FACTORY_TERRAINS
+
+__attribute__((optimize("no-unroll-loops")))
 void WaveTerrainEngine::Render(
     const EngineParameters& parameters,
     float* out,
@@ -329,56 +320,77 @@ void WaveTerrainEngine::Render(
       ? min(parameters.harmonics * 1.05f, 1.0f) *
           float(num_terrains - 1.0001f)
       : 0.0f;
-  ParameterInterpolator terrain(
-      &terrain_,
-      terrain_target,
-      size);
 #else
   int num_terrains = user_terrain_ ? 9 : 8;
-  ParameterInterpolator terrain(
-      &terrain_,
-      min(parameters.harmonics * 1.05f, 1.0f) *
-          float(num_terrains - 1.0001f),
-      size);
+  const float terrain_target = min(parameters.harmonics * 1.05f, 1.0f) *
+      float(num_terrains - 1.0001f);
 #endif
+  float terrain = terrain_;
+  const float terrain_increment =
+      (terrain_target - terrain) / static_cast<float>(size);
   
-  size_t ij = 0;
+  // Place the path on the terrains.
+  float* x = path_x;
+  float* y = path_y;
   for (size_t i = 0; i < size; ++i) {
     const float x_offset = offset.Next();
     const float current_y_offset = y_offset.Next();
-    
-#if PLAITS_HAS_TERRAIN_BANK
-    float z = terrain.Next();
-    CONSTRAIN(z, 0.0f, float(num_terrains - 1));
-    MAKE_INTEGRAL_FRACTIONAL(z);
-    const int z_next = z_integral + 1 < num_terrains
-        ? z_integral + 1 : z_integral;
-#else
-    const float z = terrain.Next();
-    MAKE_INTEGRAL_FRACTIONAL(z);
-#endif
+    const float x_scale = 1.0f - fabsf(x_offset);
+    const float y_scale = 1.0f - fabsf(current_y_offset);
+    for (size_t j = 0; j < kOversampling; ++j) {
+      *x = *x * x_scale + x_offset;
+      ++x;
+      *y = *y * y_scale + current_y_offset;
+      ++y;
+    }
+  }
 
+  // Render the two terrains being crossfaded, over each run of samples that
+  // lies between the same two: a whole block, unless HARMONICS is moving on
+  // to the next terrain.
+  float* z_0 = &temp_buffer_[2 * kOversampling * size];
+  float* z_1 = &temp_buffer_[3 * kOversampling * size];
+  float crossfade[kMaxBlockSize];
+  for (size_t start = 0, end = 0; start < size; start = end) {
+    int terrain_index = -1;
+    for (; end < size; ++end) {
+      const float next_terrain = terrain + terrain_increment;
+      float z = next_terrain;
+#if PLAITS_HAS_TERRAIN_BANK
+      CONSTRAIN(z, 0.0f, float(num_terrains - 1));
+#endif
+      MAKE_INTEGRAL_FRACTIONAL(z);
+      if (end == start) {
+        terrain_index = z_integral;
+      } else if (z_integral != terrain_index) {
+        break;
+      }
+      crossfade[end] = z_fractional;
+      terrain = next_terrain;
+    }
+    const size_t first = kOversampling * start;
+    const size_t points = kOversampling * (end - start);
+    RenderTerrain(
+        terrain_index, path_x + first, path_y + first, z_0 + first, points);
+    if (terrain_index + 1 < num_terrains) {
+      ++terrain_index;
+    }
+    RenderTerrain(
+        terrain_index, path_x + first, path_y + first, z_1 + first, points);
+  }
+  terrain_ = terrain;
+
+  for (size_t i = 0; i < size; ++i) {
     float out_s = 0.0f;
     float aux_s = 0.0f;
-
     for (size_t j = 0; j < kOversampling; ++j) {
-      const float x = path_x[ij] * (1.0f - fabsf(x_offset)) + x_offset;
-      const float y = path_y[ij] * (1.0f - fabsf(current_y_offset)) + \
-          current_y_offset;
-
-      const float z0 = Terrain(x, y, z_integral);
-#if PLAITS_HAS_TERRAIN_BANK
-      const float z1 = Terrain(x, y, z_next);
-#else
-      const float z1 = Terrain(x, y, z_integral + 1);
-#endif
-      const float z = (z0 + (z1 - z0) * z_fractional);
+      const float z0 = *z_0++;
+      const float z = z0 + (*z_1++ - z0) * crossfade[i];
       out_s += z;
-      aux_s += y + z;
-      ++ij;
+      aux_s += *path_y++ + z;
     }
     out[i] = kScale * out_s;
-    aux[i] = Sine(1.0f + 0.5f * kScale * aux_s);
+    aux[i] = TerrainSine(1.0f + 0.5f * kScale * aux_s);
   }
 }
 

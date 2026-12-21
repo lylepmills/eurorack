@@ -175,10 +175,13 @@ class WaveTerrainEngine : public Engine {
   virtual bool linear_tzfm_capable() const { return true; }
 
  private:
-#if PLAITS_HAS_TERRAIN_BANK
-  float FactoryTerrain(float x, float y, int terrain_type);
-#endif
-  float Terrain(float x, float y, int terrain_index);
+  // The height of one terrain at each of size points.
+  void RenderTerrain(
+      int terrain_index,
+      const float* x,
+      const float* y,
+      float* z,
+      size_t size);
   
   FastSineOscillator path_;
   float offset_;
