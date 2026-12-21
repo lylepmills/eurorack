@@ -87,6 +87,31 @@ inline float InterpolateWave(
   return a + (b - a) * t;
 }
 
+// Two neighbouring 16-bit samples as one word, whatever their alignment (the
+// M4 reads words at any even address; GCC 4.8 makes a memcpy of this into a
+// store and a reload).
+typedef uint32_t __attribute__((__may_alias__, __aligned__(2))) SamplePair;
+
+// InterpolateWave for 16-bit waves, reading both neighbours with one word
+// load: the waves are in flash, where every load costs wait states. (Little
+// endian, like both the module and every host we test on.)
+inline float InterpolateWavePair(
+    const int16_t* table,
+    int32_t index_integral,
+    float index_fractional) {
+  const uint32_t pair =
+      *reinterpret_cast<const SamplePair*>(table + index_integral);
+  float a;
+#if defined(__arm__)
+  // The low half converted as it is, without a sign extension first.
+  __asm ("vcvt.f32.s16 %0, %0, #0" : "=t" (a) : "0" (pair));
+#else
+  a = static_cast<float>(static_cast<int16_t>(pair));
+#endif
+  const float b = static_cast<float>(static_cast<int32_t>(pair) >> 16);
+  return a + (b - a) * index_fractional;
+}
+
 template<typename T>
 inline float InterpolateWaveHermite(
     const T* table,
@@ -163,7 +188,13 @@ class WavetableOscillator {
     float phase = phase_;
     float differentiator_lp, differentiator_previous;
     differentiator_.state(&differentiator_lp, &differentiator_previous);
-    while (size--) {
+    // The two rows being crossfaded, read from the table in flash only when
+    // the waveform moves on to another pair of them.
+    int32_t row = -1;
+    float row_position = 0.0f;
+    const int16_t* wave_0 = NULL;
+    const int16_t* wave_1 = NULL;
+    for (float* const end = out + size; out != end; ) {
       float f0 = frequency_modulation.Next();
       if (root_frequency_offset) {
         f0 += *root_frequency_offset++ * frequency_offset_scale;
@@ -179,15 +210,20 @@ class WavetableOscillator {
       }
       
       const float waveform = waveform_modulation.Next();
-      MAKE_INTEGRAL_FRACTIONAL(waveform);
+      const int32_t waveform_integral = static_cast<int32_t>(waveform);
+      if (__builtin_expect(waveform_integral != row, 0)) {
+        row = waveform_integral;
+        row_position = static_cast<float>(row);
+        wave_0 = wavetable[row];
+        wave_1 = wavetable[row + 1];
+      }
+      const float waveform_fractional = waveform - row_position;
       
       const float p = phase * float(wavetable_size);
       MAKE_INTEGRAL_FRACTIONAL(p);
       
-      const float x0 = InterpolateWave(
-          wavetable[waveform_integral], p_integral, p_fractional);
-      const float x1 = InterpolateWave(
-          wavetable[waveform_integral + 1], p_integral, p_fractional);
+      const float x0 = InterpolateWavePair(wave_0, p_integral, p_fractional);
+      const float x1 = InterpolateWavePair(wave_1, p_integral, p_fractional);
       
       float s;
 #if PLAITS_BUILD_EXTENDED_TZFM

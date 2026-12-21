@@ -73,6 +73,18 @@ class ChordEngine : public Engine {
 
  private:
   void ComputeRegistration(float registration, float* amplitudes);
+  // One voice, both its oscillators, added to destination.
+  void RenderVoice(
+      int note,
+      const EngineParameters& parameters,
+      const float* harmonics,
+      float f0,
+      float ratio,
+      float amplitude,
+      float gain,
+      float waveform,
+      float* destination,
+      size_t size) __attribute__((noinline));
   int ComputeChordInversion(
       float inversion,
       float* ratios,

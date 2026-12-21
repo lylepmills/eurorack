@@ -134,6 +134,61 @@ inline const int16_t* const* ChordWaveLine() {
 }
 #endif
 
+// A function of its own, for mono and stereo to share: inlined into both voice
+// loops, the two oscillators left GCC spilling a dozen pointers per voice.
+void ChordEngine::RenderVoice(
+    int note,
+    const EngineParameters& parameters,
+    const float* harmonics,
+    float f0,
+    float ratio,
+    float amplitude,
+    float gain,
+    float waveform,
+    float* destination,
+    size_t size) {
+  float wavetable_amount = 50.0f * (morph_lp_ - fade_point[note]);
+  CONSTRAIN(wavetable_amount, 0.0f, 1.0f);
+
+  float divide_down_amount = 1.0f - wavetable_amount;
+
+  const float note_f0 = f0 * ratio;
+  float divide_down_gain = 4.0f - note_f0 * 32.0f;
+  CONSTRAIN(divide_down_gain, 0.0f, 1.0f);
+  divide_down_amount *= divide_down_gain;
+
+  if (wavetable_amount) {
+    wavetable_voice_[note].Render(
+        note_f0 * 1.004f,
+        amplitude * wavetable_amount * gain,
+        waveform,
+        ChordWaveLine(),
+        destination,
+#if PLAITS_BUILD_FREQUENCY_OFFSET_FM
+        size,
+        parameters.frequency_offset,
+        ratio * 0.998f * 1.004f);
+#else
+        size);
+#endif
+  }
+
+  if (divide_down_amount) {
+    divide_down_voice_[note].Render(
+        note_f0,
+        harmonics,
+        amplitude * divide_down_amount * gain,
+        destination,
+#if PLAITS_BUILD_FREQUENCY_OFFSET_FM
+        size,
+        parameters.frequency_offset,
+        ratio * 0.998f);
+#else
+        size);
+#endif
+  }
+}
+
 void ChordEngine::Render(
     const EngineParameters& parameters,
     float* out,
@@ -226,63 +281,17 @@ void ChordEngine::Render(
         continue;
       }
 
-      float wavetable_amount = 50.0f * (morph_lp_ - fade_point[note]);
-      CONSTRAIN(wavetable_amount, 0.0f, 1.0f);
-
-      float divide_down_amount = 1.0f - wavetable_amount;
-      const float note_gain = (1 << note) & aux_note_mask
-          ? voice_balance
-          : 1.0f;
-      float* destination = note == 0
-          ? center_samples
-          : ((note & 1) ? out : aux);
-
-      const float note_f0 = f0 * ratios[note];
-      float divide_down_gain = 4.0f - note_f0 * 32.0f;
-      CONSTRAIN(divide_down_gain, 0.0f, 1.0f);
-      divide_down_amount *= divide_down_gain;
-
-      if (wavetable_amount) {
-#if PLAITS_BUILD_FREQUENCY_OFFSET_FM
-        wavetable_voice_[note].Render(
-            note_f0 * 1.004f,
-            note_amplitudes[note] * wavetable_amount * note_gain,
-            waveform,
-            ChordWaveLine(),
-            destination,
-            size,
-            p.frequency_offset,
-            ratios[note] * 0.998f * 1.004f);
-#else
-        wavetable_voice_[note].Render(
-            note_f0 * 1.004f,
-            note_amplitudes[note] * wavetable_amount * note_gain,
-            waveform,
-            ChordWaveLine(),
-            destination,
-            size);
-#endif
-      }
-
-      if (divide_down_amount) {
-#if PLAITS_BUILD_FREQUENCY_OFFSET_FM
-        divide_down_voice_[note].Render(
-            note_f0,
-            harmonics,
-            note_amplitudes[note] * divide_down_amount * note_gain,
-            destination,
-            size,
-            p.frequency_offset,
-            ratios[note] * 0.998f);
-#else
-        divide_down_voice_[note].Render(
-            note_f0,
-            harmonics,
-            note_amplitudes[note] * divide_down_amount * note_gain,
-            destination,
-            size);
-#endif
-      }
+      RenderVoice(
+          note,
+          p,
+          harmonics,
+          f0,
+          ratios[note],
+          note_amplitudes[note],
+          (1 << note) & aux_note_mask ? voice_balance : 1.0f,
+          waveform,
+          note == 0 ? center_samples : ((note & 1) ? out : aux),
+          size);
     }
 
     for (size_t i = 0; i < size; ++i) {
@@ -301,58 +310,17 @@ void ChordEngine::Render(
   }
 
   for (int note = 0; note < kChordNumVoices; ++note) {
-    float wavetable_amount = 50.0f * (morph_lp_ - fade_point[note]);
-    CONSTRAIN(wavetable_amount, 0.0f, 1.0f);
-
-    float divide_down_amount = 1.0f - wavetable_amount;
-    float* destination = (1 << note) & aux_note_mask ? aux : out;
-
-    const float note_f0 = f0 * ratios[note];
-    float divide_down_gain = 4.0f - note_f0 * 32.0f;
-    CONSTRAIN(divide_down_gain, 0.0f, 1.0f);
-    divide_down_amount *= divide_down_gain;
-
-    if (wavetable_amount) {
-#if PLAITS_BUILD_FREQUENCY_OFFSET_FM
-      wavetable_voice_[note].Render(
-          note_f0 * 1.004f,
-          note_amplitudes[note] * wavetable_amount,
-          waveform,
-          ChordWaveLine(),
-          destination,
-          size,
-          p.frequency_offset,
-          ratios[note] * 0.998f * 1.004f);
-#else
-      wavetable_voice_[note].Render(
-          note_f0 * 1.004f,
-          note_amplitudes[note] * wavetable_amount,
-          waveform,
-          ChordWaveLine(),
-          destination,
-          size);
-#endif
-    }
-
-    if (divide_down_amount) {
-#if PLAITS_BUILD_FREQUENCY_OFFSET_FM
-      divide_down_voice_[note].Render(
-          note_f0,
-          harmonics,
-          note_amplitudes[note] * divide_down_amount,
-          destination,
-          size,
-          p.frequency_offset,
-          ratios[note] * 0.998f);
-#else
-      divide_down_voice_[note].Render(
-          note_f0,
-          harmonics,
-          note_amplitudes[note] * divide_down_amount,
-          destination,
-          size);
-#endif
-    }
+    RenderVoice(
+        note,
+        p,
+        harmonics,
+        f0,
+        ratios[note],
+        note_amplitudes[note],
+        1.0f,
+        waveform,
+        (1 << note) & aux_note_mask ? aux : out,
+        size);
   }
 
   const float voice_balance = ApplyTwist(
