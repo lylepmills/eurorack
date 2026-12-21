@@ -3335,7 +3335,7 @@
         "Mono: same expression at half the tick rate. Stereo: the same expression a quarter cycle ahead."
       ],
       "version": "1.0.0",
-      "digest": "sha256:b1a1dc5ef6de96f435ae81c65485edbaf0b3643241dab92d119019c139e5b541",
+      "digest": "sha256:040ed3edfaad434c6aed40455b3d94e194e7f8804eb4612c8d8865e8e99c954d",
       "documentationDigest": "sha256:1d23fd3ed14f128983712bc39dea9378680ccd02e460bb23ec80abbd72c7d292",
       "manual": {
         "controls": {
@@ -3377,7 +3377,7 @@
         "Mono: root voice. Stereo: right side of the same spread."
       ],
       "version": "1.0.0",
-      "digest": "sha256:1cfecacec8db70602cbbe3fd4519531408120dbeecec89a3fbbba0d454f76e8a",
+      "digest": "sha256:e346dace0487ac63a1db3a2110b9033f053acbb9d5bf70a1d18d6ae8617424ae",
       "documentationDigest": "sha256:6691385acd9957de433d903d08fc1f56e27e493c6d04d3617d958a0b43d766f0",
       "manual": {
         "controls": {
@@ -3419,7 +3419,7 @@
         "Mono: root voice. Stereo: right side of the same spread."
       ],
       "version": "1.0.0",
-      "digest": "sha256:42a2e21abd5b587ff44deca1b353dbffadb2a55e5531fe4a2ba376e10171cfde",
+      "digest": "sha256:d43eecaba989f74caeb95eff73362a1189fba566c6915655b3f8f50c4c283bc0",
       "documentationDigest": "sha256:28bacd6d81c522e65378c4d2153d8ec5e471b3deb5f0376274a218839c75010d",
       "manual": {
         "controls": {
@@ -3462,7 +3462,7 @@
         "Mono: root voice. Stereo: right side of the same spread."
       ],
       "version": "1.0.0",
-      "digest": "sha256:5f51ed5cfa8515e7914bba18600cad7a49859a154b6918e05c0801cd8ddc6d2a",
+      "digest": "sha256:b122e3d4335edc006ad4d97d130dc9e354741460dcf1d4eb9df16b77bf9eb7a2",
       "documentationDigest": "sha256:0f72d16a6aed0ee41563c06b5ec6122a33b741b7a07444655838dd14e622c2d9",
       "manual": {
         "controls": {
@@ -3505,7 +3505,7 @@
         "Mono: root voice. Stereo: right side of the same spread."
       ],
       "version": "1.0.0",
-      "digest": "sha256:890b364b05419f2ddeb8d22f993dd61c8bdd2426a59cdd77542cb3f669404841",
+      "digest": "sha256:c3907b8a7975e16b95bcc0dc523a9dba881639c8939f2e4a269b39078dcdf374",
       "documentationDigest": "sha256:e8c677a8df0887caa0834e587ada0094a80979905c8a7040e49c2c4142591e6b",
       "manual": {
         "controls": {
