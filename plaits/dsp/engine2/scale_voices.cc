@@ -136,8 +136,10 @@ struct ScaleVoiceState {
 };
 
 // Not unrolled: each voice's loop is a chain on its phase, and six template
-// copies unrolled cost ~2.3 KB of flash.
-template <WaveRegion region, bool folding>
+// copies unrolled cost ~2.3 KB of flash. `stereo` is a template argument so
+// neither path tests it per voice and sample; the stereo copies are dropped
+// when no engine sharing this bank has its stereo on.
+template <WaveRegion region, bool folding, bool stereo>
 #if !defined(__clang__)
 __attribute__((noinline, optimize("no-unroll-loops")))
 #endif
@@ -162,22 +164,30 @@ void RenderScaleVoices(
   float dc_out = *state.dc_out;
   float dc_aux_in = *state.dc_aux_in;
   float dc_aux_out = *state.dc_aux_out;
+  // In stereo the root feeds only mono_aux, which a two-jack host (the Plaits
+  // firmware) never passes, so it is not tracked there. Its DC blocker keeps
+  // its state until it is needed.
+  const bool track_root = !stereo || mono_aux;
   // Voice by voice rather than sample by sample: each voice's phase and
   // increment then stay in registers for the block. Sample by sample, both
   // sat behind pointers and were reloaded around every store to out/aux,
   // which could alias them. The per-sample sums still add the voices in the
   // same order, so the output is bit-identical.
   //
-  // Stereo (gain_right non-null): `mixed` is the left channel and `right` the
-  // right, each voice placed by its own gain pair. The root is accumulated
-  // exactly as in mono, so mono_aux equals a mono render's AUX.
+  // Stereo: `mixed` is the left channel and `right` the right, each voice
+  // placed by its own gain pair. The root is accumulated exactly as in mono,
+  // so mono_aux equals a mono render's AUX.
   float mixed[kMaxBlockSize];
-  float right[kMaxBlockSize];
+  float right[stereo ? kMaxBlockSize : 1];
   float root[kMaxBlockSize];
   for (size_t i = 0; i < size; ++i) {
     mixed[i] = 0.0f;
-    right[i] = 0.0f;
-    root[i] = 0.0f;
+    if (stereo) {
+      right[i] = 0.0f;
+    }
+    if (track_root) {
+      root[i] = 0.0f;
+    }
   }
   for (int n = 0; n < num_audible; ++n) {
     const int v = voices[n];
@@ -185,9 +195,9 @@ void RenderScaleVoices(
     const float inverse_f =
         region == WAVE_REGION_SINE_TRIANGLE ? 0.0f : 1.0f / f;
     float p = phase[v];
-    const bool is_root = root_audible && n == 0;
-    const float left_gain = gain_right ? gain_left[v] : mix;
-    const float right_gain = gain_right ? gain_right[v] : 0.0f;
+    const bool is_root = track_root && root_audible && n == 0;
+    const float left_gain = stereo ? gain_left[v] : mix;
+    const float right_gain = stereo ? gain_right[v] : 0.0f;
     for (size_t i = 0; i < size; ++i) {
       p += f;
       if (p >= 1.0f) {
@@ -200,7 +210,7 @@ void RenderScaleVoices(
         sample += (folded - sample) * fold_amount;
       }
       mixed[i] += sample * left_gain;
-      if (gain_right) {
+      if (stereo) {
         right[i] += sample * right_gain;
       }
       if (is_root) {
@@ -213,17 +223,16 @@ void RenderScaleVoices(
     dc_out = mixed[i] - dc_in + 0.999f * dc_out;
     dc_in = mixed[i];
     out[i] = dc_out;
-    dc_aux_out = root[i] - dc_aux_in + 0.999f * dc_aux_out;
-    dc_aux_in = root[i];
-    if (gain_right) {
-      if (mono_aux) {
-        mono_aux[i] = dc_aux_out;
-      }
-    } else {
-      aux[i] = dc_aux_out;
+  }
+  if (track_root) {
+    float* root_out = stereo ? mono_aux : aux;
+    for (size_t i = 0; i < size; ++i) {
+      dc_aux_out = root[i] - dc_aux_in + 0.999f * dc_aux_out;
+      dc_aux_in = root[i];
+      root_out[i] = dc_aux_out;
     }
   }
-  if (gain_right) {
+  if (stereo) {
     float dc_right_in = *state.dc_right_in;
     float dc_right_out = *state.dc_right_out;
     for (size_t i = 0; i < size; ++i) {
@@ -238,6 +247,37 @@ void RenderScaleVoices(
   *state.dc_out = dc_out;
   *state.dc_aux_in = dc_aux_in;
   *state.dc_aux_out = dc_aux_out;
+}
+
+template <WaveRegion region, bool folding>
+inline void RenderScaleVoicesFor(
+    bool stereo,
+    const ScaleVoiceState& state,
+    const int* voices,
+    int num_audible,
+    bool root_audible,
+    const float* frequency,
+    float blend,
+    float fold_drive,
+    float fold_amount,
+    float mix,
+    const float* gain_left,
+    const float* gain_right,
+    float* out,
+    float* aux,
+    float* mono_aux,
+    size_t size) {
+  if (stereo) {
+    RenderScaleVoices<region, folding, true>(
+        state, voices, num_audible, root_audible, frequency, blend,
+        fold_drive, fold_amount, mix, gain_left, gain_right, out, aux,
+        mono_aux, size);
+  } else {
+    RenderScaleVoices<region, folding, false>(
+        state, voices, num_audible, root_audible, frequency, blend,
+        fold_drive, fold_amount, mix, gain_left, gain_right, out, aux,
+        mono_aux, size);
+  }
 }
 
 }  // namespace
@@ -366,24 +406,24 @@ void ScaleVoiceBank::Render(
   const bool folding = fold_amount > 0.0f;
   if (scaled < 1.0f) {
     if (folding) {
-      RenderScaleVoices<WAVE_REGION_SINE_TRIANGLE, true>(
-          state, voices, num_audible, root_audible, frequency, scaled,
+      RenderScaleVoicesFor<WAVE_REGION_SINE_TRIANGLE, true>(
+          stereo, state, voices, num_audible, root_audible, frequency, scaled,
           fold_drive, fold_amount, mix, left_gains, right_gains, out, aux,
           mono_aux, size);
     } else {
-      RenderScaleVoices<WAVE_REGION_SINE_TRIANGLE, false>(
-          state, voices, num_audible, root_audible, frequency, scaled,
+      RenderScaleVoicesFor<WAVE_REGION_SINE_TRIANGLE, false>(
+          stereo, state, voices, num_audible, root_audible, frequency, scaled,
           fold_drive, fold_amount, mix, left_gains, right_gains, out, aux,
           mono_aux, size);
     }
   } else if (scaled < 2.0f) {
-    RenderScaleVoices<WAVE_REGION_TRIANGLE_SAW, false>(
-        state, voices, num_audible, root_audible, frequency, scaled - 1.0f,
+    RenderScaleVoicesFor<WAVE_REGION_TRIANGLE_SAW, false>(
+        stereo, state, voices, num_audible, root_audible, frequency, scaled - 1.0f,
         fold_drive, fold_amount, mix, left_gains, right_gains, out, aux,
           mono_aux, size);
   } else {
-    RenderScaleVoices<WAVE_REGION_SAW_SQUARE, false>(
-        state, voices, num_audible, root_audible, frequency,
+    RenderScaleVoicesFor<WAVE_REGION_SAW_SQUARE, false>(
+        stereo, state, voices, num_audible, root_audible, frequency,
         min(scaled - 2.0f, 1.0f), fold_drive, fold_amount, mix, left_gains,
         right_gains, out, aux, mono_aux, size);
   }

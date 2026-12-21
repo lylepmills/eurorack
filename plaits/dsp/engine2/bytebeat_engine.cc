@@ -224,6 +224,10 @@ void BytebeatEngine::Render(
   // the note. The half-rate stream moves to mono_aux.
   const bool stereo = PLAITS_STEREO_BYTEBEAT && parameters.stereo;
   float* mono_aux = parameters.mono_aux;
+  // In stereo the half-rate stream feeds only mono_aux, which a two-jack host
+  // (the Plaits firmware) never passes, so it is not computed there: a third
+  // of the formula work. Its DC blocker keeps its state until it is needed.
+  const bool half_rate = !stereo || mono_aux;
 
   for (size_t i = 0; i < size; ++i) {
     float main_increment = tick_increment;
@@ -260,17 +264,7 @@ void BytebeatEngine::Render(
 
     const uint32_t v = (Bytebeat(e1, t_, a1, b1) & top_mask)
         | (Bytebeat(e0, t_, a0, b0) & ~top_mask);
-    const uint32_t aux_v = (Bytebeat(e1, aux_t_, a1, b1) & top_mask)
-        | (Bytebeat(e0, aux_t_, a0, b0) & ~top_mask);
     float sample = MaskedSample(v, width);
-    float aux_sample = MaskedSample(aux_v, width);
-    float right_sample = 0.0f;
-    if (stereo) {
-      const uint32_t right_t = t_ + kBytebeatStereoOffset;
-      const uint32_t right_v = (Bytebeat(e1, right_t, a1, b1) & top_mask)
-          | (Bytebeat(e0, right_t, a0, b0) & ~top_mask);
-      right_sample = MaskedSample(right_v, width);
-    }
     // Loudness follower: the mean square of this sample and of the same
     // value read at 8 bits (the reference loudness), each over ~0.3 s; the
     // gain is the ratio of their roots, held between 1 and max_gain and
@@ -286,26 +280,36 @@ void BytebeatEngine::Render(
       // Land exactly on 1 once back, so an 8-bit mask is untouched again.
       if (target == 1.0f && makeup_gain_ < 1.0001f) makeup_gain_ = 1.0f;
       sample *= makeup_gain_;
-      aux_sample *= makeup_gain_;
-      right_sample *= makeup_gain_;
     }
 
     dc_out_ = sample - dc_in_ + kBytebeatDcPole * dc_out_;
     dc_in_ = sample;
     out[i] = dc_out_;
 
-    dc_aux_out_ = aux_sample - dc_aux_in_ + kBytebeatDcPole * dc_aux_out_;
-    dc_aux_in_ = aux_sample;
+    // The second and third streams are read after the main one's make-up
+    // update. Bytebeat() is a pure function of its tick, and when the make-up
+    // is idle makeup_gain_ is exactly 1, so scaling by it then is exact.
+    if (half_rate) {
+      const uint32_t aux_v = (Bytebeat(e1, aux_t_, a1, b1) & top_mask)
+          | (Bytebeat(e0, aux_t_, a0, b0) & ~top_mask);
+      const float aux_sample = MaskedSample(aux_v, width) * makeup_gain_;
+      dc_aux_out_ = aux_sample - dc_aux_in_ + kBytebeatDcPole * dc_aux_out_;
+      dc_aux_in_ = aux_sample;
+      if (stereo) {
+        mono_aux[i] = dc_aux_out_;
+      } else {
+        aux[i] = dc_aux_out_;
+      }
+    }
     if (stereo) {
+      const uint32_t right_t = t_ + kBytebeatStereoOffset;
+      const uint32_t right_v = (Bytebeat(e1, right_t, a1, b1) & top_mask)
+          | (Bytebeat(e0, right_t, a0, b0) & ~top_mask);
+      const float right_sample = MaskedSample(right_v, width) * makeup_gain_;
       dc_right_out_ = right_sample - dc_right_in_ +
           kBytebeatDcPole * dc_right_out_;
       dc_right_in_ = right_sample;
-      if (mono_aux) {
-        mono_aux[i] = dc_aux_out_;
-      }
       aux[i] = dc_right_out_;
-    } else {
-      aux[i] = dc_aux_out_;
     }
   }
 }
