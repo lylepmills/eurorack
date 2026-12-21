@@ -91,6 +91,12 @@ class DelayLine {
     return (((a * f) - b_neg) * f + c) * f + x0;
   }
 
+  // The line's buffer and write position, for a loop that holds them in
+  // locals: see String::ProcessInternal().
+  inline T* line() const { return line_; }
+  inline size_t write_ptr() const { return write_ptr_; }
+  inline void set_write_ptr(size_t write_ptr) { write_ptr_ = write_ptr; }
+
   // The same interpolation as ReadHermite at a whole delay of `delay_integral`
   // and at one sample less, for a fraction whose four tap weights the caller
   // has already worked out.

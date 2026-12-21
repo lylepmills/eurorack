@@ -145,9 +145,12 @@ void StringEngine::Render(
   f0_delay_.Write(f0);
 
   if ((PLAITS_STEREO_INHARMONIC_STRING && parameters.stereo)) {
+    // Every string first, then one pass that pans all three: the same sums,
+    // in the same order, as panning each string as it is rendered, without
+    // reading and writing both outputs three times over.
+    float string_out[kNumStrings][kMaxBlockSize];
     for (int i = 0; i < kNumStrings; ++i) {
-      float string_out[kMaxBlockSize];
-      fill(&string_out[0], &string_out[size], 0.0f);
+      fill(&string_out[i][0], &string_out[i][size], 0.0f);
       voice_[i].Render(
           sustain && i == active_string_,
           parameters.trigger & TRIGGER_RISING_EDGE && i == active_string_,
@@ -158,14 +161,18 @@ void StringEngine::Render(
           parameters.morph,
           exciter_size,
           temp_buffer_,
-          string_out,
+          string_out[i],
           size);
-      const float left_gain = string_pan_left[i];
-      const float right_gain = string_pan_right[i];
-      for (size_t j = 0; j < size; ++j) {
-        out[j] += string_out[j] * left_gain;
-        aux[j] += string_out[j] * right_gain;
+    }
+    for (size_t j = 0; j < size; ++j) {
+      float left = out[j];
+      float right = aux[j];
+      for (int i = 0; i < kNumStrings; ++i) {
+        left += string_out[i][j] * string_pan_left[i];
+        right += string_out[i][j] * string_pan_right[i];
       }
+      out[j] = left;
+      aux[j] = right;
     }
     return;
   }

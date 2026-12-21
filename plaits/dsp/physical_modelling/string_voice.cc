@@ -83,6 +83,7 @@ void StringVoice::Render(
     excitation_filter_.set_f_q<FREQUENCY_DIRTY>(cutoff, q);
   }
 
+  bool silent = false;
   if (sustain) {
     const float dust_f = 0.00005f + 0.99995f * density * density;
     for (size_t i = 0; i < size; ++i) {
@@ -101,9 +102,20 @@ void StringVoice::Render(
     }
   } else {
     fill(&temp[0], &temp[size], 0.0f);
+    silent = true;
   }
-  
-  excitation_filter_.ProcessBuffer<FILTER_MODE_LOW_PASS>(temp, temp, size);
+
+  // Fed silence with both states zero, the filter outputs +0 and leaves +0 in
+  // both states, whatever the signs of the zeros it held: skip the arithmetic.
+  // Two of the three strings are never excited while the trigger is
+  // unpatched, so this is most of the excitation filtering there.
+  if (silent &&
+      excitation_filter_.state_1 == 0.0f &&
+      excitation_filter_.state_2 == 0.0f) {
+    excitation_filter_.Reset();
+  } else {
+    excitation_filter_.ProcessBuffer<FILTER_MODE_LOW_PASS>(temp, temp, size);
+  }
   float non_linearity = structure < 0.24f
       ? (structure - 0.24f) * 4.166f
       : (structure > 0.26f ? (structure - 0.26f) * 1.35135f : 0.0f);

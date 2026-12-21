@@ -145,7 +145,7 @@ void String::ProcessInternal(
     float delay = delay_modulation.Next(); \
     float s = 0.0f; \
     if (non_linearity == STRING_NON_LINEARITY_DISPERSION) { \
-      float noise = random.GetFloat() - 0.5f; \
+      float noise = random.GetFloat(multiplier, increment) - 0.5f; \
       ONE_POLE(dispersion_noise, noise, noise_filter) \
       delay *= 1.0f + dispersion_noise * noise_amount; \
     } else { \
@@ -157,7 +157,14 @@ void String::ProcessInternal(
           (0.408f - stretch_point * 0.308f) * stretch_correction; \
       if (ap_delay >= 4.0f && main_delay >= 4.0f) { \
         s = string_.Read(main_delay); \
-        s = stretch_.Allpass(s, ap_delay, ap_gain); \
+        /* stretch_.Allpass(s, ap_delay, ap_gain), on the locals. */ \
+        const size_t ap_delay_integral = ap_delay; \
+        const float read = stretch_line[ \
+            (stretch_ptr + ap_delay_integral) % kStretchSize]; \
+        const float write = s + ap_gain * read; \
+        stretch_line[stretch_ptr] = write; \
+        stretch_ptr = (stretch_ptr - 1 + kStretchSize) % kStretchSize; \
+        s = -write * ap_gain + read; \
       } else { \
         s = string_.ReadHermite(delay); \
       } \
@@ -178,6 +185,12 @@ void String::ProcessInternal(
     out_sample_0 = s; \
   }
 
+  // The allpass runs only on some samples, and GCC 4.8 does not keep a
+  // member stored on some iterations in a register: it reloaded and stored
+  // the stretch line's position every sample. Locals it keeps.
+  const size_t kStretchSize = kDelayLineSize / 4;
+  float* stretch_line = stretch_.line();
+  size_t stretch_ptr = stretch_.write_ptr();
   float dispersion_noise = dispersion_noise_;
   float curved_bridge = curved_bridge_;
   float out_sample_0 = out_sample_[0];
@@ -185,6 +198,13 @@ void String::ProcessInternal(
   float src_phase = src_phase_;
   CopyableSvf damping_filter = iir_damping_filter_;
   LocalRandom random;  // see local_random.h
+  // The generator's constants pinned in registers: otherwise GCC reloads the
+  // increment from flash every sample.
+  uint32_t multiplier = 1664525U;
+  uint32_t increment = 1013904223U;
+#if defined(__arm__)
+  __asm ("" : "+r" (multiplier), "+r" (increment));
+#endif
   DcBlocker dc_blocker = dc_blocker_;
 
   if (src_ratio == 1.0f) {
@@ -207,6 +227,7 @@ void String::ProcessInternal(
     }
   }
 #undef PROCESS_STRING_SAMPLE
+  stretch_.set_write_ptr(stretch_ptr);
   dispersion_noise_ = dispersion_noise;
   curved_bridge_ = curved_bridge;
   out_sample_[0] = out_sample_0;
