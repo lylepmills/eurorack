@@ -55,6 +55,7 @@ void WavetableScaleStackEngine::Render(
     notes[v] = ScaleDegreeToNote(root_degree + degree, scale) + residual;
   }
 
+  const bool stereo = PLAITS_STEREO_WAVETABLE_SCALE_STACK && parameters.stereo;
   const float detune = parameters.timbre * kScaleVoicesMaxDetuneCents;
 #if PLAITS_BUILD_FREQUENCY_OFFSET_FM
   if (parameters.frequency_offset) {
@@ -66,12 +67,14 @@ void WavetableScaleStackEngine::Render(
         parameters.frequency_offset,
         out,
         aux,
-        size);
+        size,
+        stereo, parameters.mono_aux);
     return;
   }
 #endif
   voices_.RenderWavetable(
-      notes, kScaleStackNumVoices, parameters.morph, detune, out, aux, size);
+      notes, kScaleStackNumVoices, parameters.morph, detune, out, aux, size,
+        stereo, parameters.mono_aux);
 }
 
 }  // namespace plaits

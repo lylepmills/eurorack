@@ -202,10 +202,13 @@ class ZFilterEngine : public Engine {
       float* aux,
       size_t size,
       bool* already_enveloped);
-  // Pattern A: OUT and AUX are two different filter models sharing one
-  // resonator, already decorrelated at matched gain. No second render path,
-  // so no PLAITS_STEREO_Z_FILTER gate.
+  // Mono: OUT and AUX are two different filter models sharing one resonator.
+  // Stereo: the selected model in the middle with its complement as the side
+  // signal; the bare complement moves to mono_aux.
   virtual bool stereo_capable() const { return true; }
+#if PLAITS_BUILD_MONO_AUX
+  virtual bool mono_aux_capable() const { return PLAITS_STEREO_Z_FILTER; }
+#endif  // PLAITS_BUILD_MONO_AUX
 
 #if PLAITS_BUILD_EXTENDED_TZFM
   // Qualified separately from the stock Plaits catalog's CPU policy.

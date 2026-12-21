@@ -40,8 +40,8 @@
     }
   ],
   "outputs": {
-    "main": "Comb output.",
-    "aux": "Second comb tap a fifth below the main one. The stereo toggle does not change this fixed two-tap pair."
+    "main": "Mono: comb output. Stereo: the comb read an eighth of a period early, on the left.",
+    "aux": "Mono: second comb tap a fifth below the main one. Stereo: the comb read an eighth of a period late."
   },
   "trigger": "The engine itself ignores TRIG and the comb keeps ringing; Plaits' shared envelope still shapes a patched note.",
   "source": {

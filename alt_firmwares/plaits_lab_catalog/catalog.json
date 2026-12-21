@@ -1124,8 +1124,8 @@
         "Modulator ratio"
       ],
       "outputs": [
-        "Hard-synced phase-distortion voice; the left channel in stereo, unchanged.",
-        "Free-running phase-modulation voice; the right channel in stereo, unchanged. The two oscillators are already decorrelated."
+        "Mono: hard-synced phase-distortion voice. Stereo: left side, the synced voice centred with the free-running voice added.",
+        "Mono: free-running phase-modulation voice. Stereo: right side, the synced voice with the free-running voice subtracted."
       ],
       "artwork": {
         "icon": "/model-icons/phase-distortion.png",
@@ -2015,8 +2015,8 @@
         "Bend"
       ],
       "outputs": [
-        "The filter model HARMONICS selects.",
-        "Its complement, so LP pairs with HP and PK with BP. The stereo toggle does not change this fixed model pair."
+        "Mono: the filter model HARMONICS selects. Stereo: left side, the filter plus half its complement.",
+        "Mono: its complement, so LP pairs with HP and PK with BP. Stereo: right side, the filter minus half its complement."
       ],
       "source": {
         "header": "plaits/dsp/engine2/z_filter_engine.h",
@@ -2360,8 +2360,8 @@
         "Drive"
       ],
       "outputs": [
-        "The selected model.",
-        "Its fixed complement: the notch, the peak difference, or a second sequence. The stereo toggle does not change this pair."
+        "Mono: the selected model. Stereo: left side of a field built from the model and its complement.",
+        "Mono: its fixed complement: the notch, the peak difference, or a second sequence. Stereo: right side; the clocked model keeps its pair."
       ],
       "source": {
         "header": "plaits/dsp/engine2/noise_bank_engine.h",
@@ -3143,8 +3143,8 @@
         "Sub width"
       ],
       "outputs": [
-        "The main oscillator blended with the sub.",
-        "The sub oscillator alone, at full level. The stereo toggle does not change this fixed main/sub pair."
+        "Mono: the main oscillator blended with the sub. Stereo: the same blend, on the left.",
+        "Mono: the sub oscillator alone, at full level. Stereo: the sub with a second main oscillator 7 cents sharp."
       ],
       "source": {
         "header": "plaits/dsp/engine2/sub_oscillator_engine.h",
@@ -3219,8 +3219,8 @@
         "Tone"
       ],
       "outputs": [
-        "Comb output.",
-        "Second comb tap a fifth below the main one. The stereo toggle does not change this fixed two-tap pair."
+        "Mono: comb output. Stereo: the comb read an eighth of a period early, on the left.",
+        "Mono: second comb tap a fifth below the main one. Stereo: the comb read an eighth of a period late."
       ],
       "source": {
         "header": "plaits/dsp/engine2/saw_comb_engine.h",
@@ -3296,8 +3296,8 @@
         "Depth"
       ],
       "outputs": [
-        "Carrier.",
-        "Modulator. The stereo toggle does not change this fixed carrier/modulator pair."
+        "Mono: carrier. Stereo: the carrier, on the left.",
+        "Mono: modulator. Stereo: a second carrier with 15% more index and its own feedback."
       ],
       "source": {
         "header": "plaits/dsp/engine2/raw_fm_engine.h",
@@ -3334,8 +3334,8 @@
         "Shape"
       ],
       "outputs": [
-        "Three-voice mix.",
-        "Undetuned root voice. The stereo toggle does not change this fixed mix/root pair."
+        "Mono: three-voice mix. Stereo: left side, with the undetuned root centred and one detuned voice either side.",
+        "Mono: undetuned root voice. Stereo: right side of the same spread."
       ],
       "source": {
         "header": "plaits/dsp/engine2/triple_engine.h",
@@ -3374,8 +3374,8 @@
         "Mask width"
       ],
       "outputs": [
-        "Bytebeat stream; the stereo toggle does not change this fixed MAIN/AUX pair.",
-        "Same expression at half the tick rate; the stereo toggle does not change this fixed MAIN/AUX pair."
+        "Mono: bytebeat stream. Stereo: the stream, on the left.",
+        "Mono: same expression at half the tick rate. Stereo: the same expression a quarter cycle ahead."
       ],
       "source": {
         "header": "plaits/dsp/engine2/bytebeat_engine.h",
@@ -3414,8 +3414,8 @@
         "Scale"
       ],
       "outputs": [
-        "Diatonic chord; the stereo toggle does not change this fixed MAIN/AUX pair.",
-        "Root voice; the stereo toggle does not change this fixed MAIN/AUX pair."
+        "Mono: diatonic chord. Stereo: left side, with the root centred and the other chord tones alternating left and right.",
+        "Mono: root voice. Stereo: right side of the same spread."
       ],
       "source": {
         "header": "plaits/dsp/engine2/diatonic_chord_engine.h",
@@ -3455,8 +3455,8 @@
         "Scale"
       ],
       "outputs": [
-        "Five-voice scale stack; the stereo toggle does not change this fixed MAIN/AUX pair.",
-        "Root voice; the stereo toggle does not change this fixed MAIN/AUX pair."
+        "Mono: five-voice scale stack. Stereo: left side, with the root centred and the stacked voices alternating outward.",
+        "Mono: root voice. Stereo: right side of the same spread."
       ],
       "source": {
         "header": "plaits/dsp/engine2/scale_stack_engine.h",
@@ -3497,8 +3497,8 @@
         "Scale"
       ],
       "outputs": [
-        "Wavetable chord; the stereo toggle does not change this fixed MAIN/AUX pair.",
-        "Root voice; the stereo toggle does not change this fixed MAIN/AUX pair."
+        "Mono: wavetable chord. Stereo: left side, with the root centred and the other chord tones alternating left and right.",
+        "Mono: root voice. Stereo: right side of the same spread."
       ],
       "source": {
         "header": "plaits/dsp/engine2/wavetable_chord_engine.h",
@@ -3540,8 +3540,8 @@
         "Scale"
       ],
       "outputs": [
-        "Five-voice wavetable stack; the stereo toggle does not change this fixed MAIN/AUX pair.",
-        "Root voice; the stereo toggle does not change this fixed MAIN/AUX pair."
+        "Mono: five-voice wavetable stack. Stereo: left side, with the root centred and the stacked voices alternating outward.",
+        "Mono: root voice. Stereo: right side of the same spread."
       ],
       "source": {
         "header": "plaits/dsp/engine2/wavetable_scale_stack_engine.h",
@@ -3582,8 +3582,8 @@
         "Objects"
       ],
       "outputs": [
-        "Resonant instrument model; the stereo toggle does not change this fixed MAIN/AUX pair.",
-        "Bare collision train before resonance; the stereo toggle does not change this fixed MAIN/AUX pair."
+        "Mono: resonant instrument model. Stereo: left side, with each collision at its own random position across two resonator banks.",
+        "Mono: bare collision train before resonance. Stereo: right side of the same field."
       ],
       "source": {
         "header": "plaits/dsp/engine2/shakers_engine.h",
@@ -3622,8 +3622,8 @@
         "Buzz"
       ],
       "outputs": [
-        "Pressure inside the mouthpiece; the stereo toggle does not change this fixed MAIN/AUX pair.",
-        "Valve flow that drives the bore; the stereo toggle does not change this fixed MAIN/AUX pair."
+        "Mono: pressure inside the mouthpiece. Stereo: the mouthpiece pressure, on the left.",
+        "Mono: valve flow that drives the bore. Stereo: a second, polarity-flipped pressure pickup along the bore."
       ],
       "source": {
         "header": "plaits/dsp/engine2/brass_engine.h",

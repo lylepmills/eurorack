@@ -19,8 +19,8 @@
     { "id": "macro", "label": "Objects", "description": "How many objects are inside, from a couple of large ones to a dense hiss of small ones." }
   ],
   "outputs": {
-    "main": "Resonant instrument model; the stereo toggle does not change this fixed MAIN/AUX pair.",
-    "aux": "Bare collision train before resonance; the stereo toggle does not change this fixed MAIN/AUX pair."
+    "main": "Mono: resonant instrument model. Stereo: left side, with each collision at its own random position across two resonator banks.",
+    "aux": "Mono: bare collision train before resonance. Stereo: right side of the same field."
   },
   "trigger": "Strikes it once and lets it ring out, or one pass of the stick for the guiro and wrench. Hold the gate to keep shaking.",
   "source": {

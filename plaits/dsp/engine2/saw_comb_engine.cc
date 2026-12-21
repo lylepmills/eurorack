@@ -97,6 +97,7 @@ void SawCombEngine::Reset() {
   loop_lp_ = 0.0f;
   tone_lp_main_ = 0.0f;
   tone_lp_aux_ = 0.0f;
+  tone_lp_right_ = 0.0f;
 }
 
 void SawCombEngine::Render(
@@ -111,6 +112,11 @@ void SawCombEngine::Render(
     for (size_t i = 0; i < size; ++i) {
       out[i] = 0.0f;
       aux[i] = 0.0f;
+    }
+    if (PLAITS_STEREO_SAW_COMB && parameters.stereo && parameters.mono_aux) {
+      for (size_t i = 0; i < size; ++i) {
+        parameters.mono_aux[i] = 0.0f;
+      }
     }
     return;
   }
@@ -226,6 +232,16 @@ void SawCombEngine::Render(
   const float tone_high = tone_active ? SemitonesToRatioSafe(24.0f * tone) : 1.0f;
   const float tone_low = tone_active ? SemitonesToRatioSafe(-6.0f * tone) : 1.0f;
 
+  // Stereo: each side reads the line an eighth of the note's period either
+  // side of the loop's tap, so both carry the full comb, at equal level, a
+  // quarter period apart. (A complementary comb -- the dry exciter subtracted
+  // on the right -- put the note's harmonics in that channel's notches and left
+  // it 7 dB down; keeping the left as mono and moving only the right left it
+  // 2 dB down.) The fifth-below tap moves to mono_aux.
+  const bool stereo = PLAITS_STEREO_SAW_COMB && parameters.stereo;
+  float* mono_aux = parameters.mono_aux;
+  const float eighth_period = 0.125f / frequency;
+
   for (size_t i = 0; i < size; ++i) {
     const float in = exciter[i];
     float sample_delay = delay;
@@ -271,6 +287,16 @@ void SawCombEngine::Render(
     // `CLIP(out)` (digital_oscillator.cc:277-278). Not SoftClip: SoftLimit
     // attenuates everywhere below the rail, not only at it.
     float main_out = 0.5f * in + delayed;
+    float right_out = 0.0f;
+    if (stereo) {
+      float left_delay = sample_delay - eighth_period;
+      float right_delay = sample_delay + eighth_period;
+      CONSTRAIN(left_delay, 2.0f, static_cast<float>(kSawCombDelaySize));
+      CONSTRAIN(right_delay, 2.0f, static_cast<float>(kSawCombDelaySize));
+      // write_pointer_ has already advanced past this sample's write.
+      main_out = 0.5f * in + ReadLine(line_, write_pointer_ - 1, left_delay);
+      right_out = 0.5f * in + ReadLine(line_, write_pointer_ - 1, right_delay);
+    }
     float aux_out = 0.5f * in + delayed_aux;
     if (tone_active) {
       tone_lp_main_ += kSawCombToneSplit * (main_out - tone_lp_main_);
@@ -285,7 +311,22 @@ void SawCombEngine::Render(
     CONSTRAIN(main_out, -1.0f, 1.0f);
     out[i] = main_out;
     CONSTRAIN(aux_out, -1.0f, 1.0f);
-    aux[i] = aux_out;
+    if (stereo) {
+      if (tone_active) {
+        tone_lp_right_ += kSawCombToneSplit * (right_out - tone_lp_right_);
+        right_out = tone_low * tone_lp_right_ +
+            tone_high * (right_out - tone_lp_right_);
+      } else {
+        tone_lp_right_ = right_out;
+      }
+      CONSTRAIN(right_out, -1.0f, 1.0f);
+      if (mono_aux) {
+        mono_aux[i] = aux_out;
+      }
+      aux[i] = right_out;
+    } else {
+      aux[i] = aux_out;
+    }
   }
 }
 

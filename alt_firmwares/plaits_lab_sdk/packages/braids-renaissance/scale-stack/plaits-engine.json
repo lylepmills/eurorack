@@ -42,8 +42,8 @@
     }
   ],
   "outputs": {
-    "main": "Five-voice scale stack; the stereo toggle does not change this fixed MAIN/AUX pair.",
-    "aux": "Root voice; the stereo toggle does not change this fixed MAIN/AUX pair."
+    "main": "Mono: five-voice scale stack. Stereo: left side, with the root centred and the stacked voices alternating outward.",
+    "aux": "Mono: root voice. Stereo: right side of the same spread."
   },
   "trigger": "Realigns every voice so a struck stack starts the same way each time.",
   "source": {

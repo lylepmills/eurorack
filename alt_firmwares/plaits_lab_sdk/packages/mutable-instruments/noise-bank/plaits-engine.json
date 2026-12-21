@@ -40,8 +40,8 @@
     }
   ],
   "outputs": {
-    "main": "The selected model.",
-    "aux": "Its fixed complement: the notch, the peak difference, or a second sequence. The stereo toggle does not change this pair."
+    "main": "Mono: the selected model. Stereo: left side of a field built from the model and its complement.",
+    "aux": "Mono: its fixed complement: the notch, the peak difference, or a second sequence. Stereo: right side; the clocked model keeps its pair."
   },
   "trigger": "Reseeds and restarts only the Clocked model's looping sequence; Filtered and Twin Peaks keep running.",
   "source": {

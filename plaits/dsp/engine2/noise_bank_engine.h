@@ -215,7 +215,12 @@ class NoiseBankEngine : public Engine {
       float* aux,
       size_t size,
       bool* already_enveloped);
-  virtual bool stereo_capable() const { return PLAITS_STEREO_NOISE_BANK; }
+  // Stereo is a side transform of the mono pair (NOIS, TWNQ) or the pair
+  // itself (CLKN); the mono AUX signal moves to mono_aux.
+  virtual bool stereo_capable() const { return true; }
+#if PLAITS_BUILD_MONO_AUX
+  virtual bool mono_aux_capable() const { return PLAITS_STEREO_NOISE_BANK; }
+#endif  // PLAITS_BUILD_MONO_AUX
 
  private:
   inline void Push(float main, float side) {

@@ -86,6 +86,10 @@ const float kBytebeatAuxRatio = 0.5f;
 // the audio-health gate rejects it. Corner near 7.6 Hz.
 const float kBytebeatDcPole = 0.999f;
 
+// Stereo: how far ahead of the left channel the right one reads the stream,
+// in ticks. A quarter of kBytebeatTicksPerCycle: quadrature at the note.
+const uint32_t kBytebeatStereoOffset = 64;
+
 class BytebeatEngine : public Engine {
  public:
   BytebeatEngine() { }
@@ -99,11 +103,15 @@ class BytebeatEngine : public Engine {
       float* aux,
       size_t size,
       bool* already_enveloped);
-  // Pattern A: the stream against its own sub-octave.
+  // Mono: the stream against its own sub-octave. Stereo: the stream against
+  // itself a quarter cycle ahead; the sub-octave moves to mono_aux.
 #if PLAITS_BUILD_EXTENDED_TZFM
   virtual bool linear_tzfm_capable() const { return true; }
 #endif
   virtual bool stereo_capable() const { return true; }
+#if PLAITS_BUILD_MONO_AUX
+  virtual bool mono_aux_capable() const { return PLAITS_STEREO_BYTEBEAT; }
+#endif  // PLAITS_BUILD_MONO_AUX
 
  private:
   float tick_phase_;
@@ -114,6 +122,8 @@ class BytebeatEngine : public Engine {
   float dc_out_;
   float dc_aux_in_;
   float dc_aux_out_;
+  float dc_right_in_;
+  float dc_right_out_;
   // The Mask-width make-up's loudness followers and gain.
   float ms_wide_;
   float ms_ref_;

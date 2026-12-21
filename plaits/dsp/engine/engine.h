@@ -43,7 +43,10 @@
 // engine's stereo code is dead-stripped and the voice never routes stereo to
 // it. Every flag defaults to 1 (host tests / local / stock builds carry all of
 // it); the hosted builder passes -DPLAITS_STEREO_<X>=0 per object for the
-// engines a recipe leaves in mono.
+// engines a recipe leaves in mono. The exception is the engines whose stereo
+// used to be their fixed MAIN/AUX pair (the last block of stereo_config.h):
+// they always report stereo_capable(), and with the flag at 0 they render that
+// old pair instead of their stereo image.
 #include "plaits/dsp/engine/stereo_config.h"
 
 #ifndef PLAITS_BUILD_LINEAR_TZFM
@@ -61,6 +64,14 @@
 
 #ifndef PLAITS_FM_DIAGNOSTIC_FORCE_FAST_FM
 #define PLAITS_FM_DIAGNOSTIC_FORCE_FAST_FM 0
+#endif
+
+// A host with a separate AUX output beside a stereo L/R pair can ask a stereo render for the engine's MONO-mode
+// AUX signal as a third stream: EngineParameters::mono_aux. Plaits itself has
+// two outputs and never asks, so it defaults off and every engine's branch
+// compiles away; hosts that want the stream define it to 1.
+#ifndef PLAITS_BUILD_MONO_AUX
+#define PLAITS_BUILD_MONO_AUX 0
 #endif
 
 #ifndef PLAITS_FM_DIAGNOSTIC_FORCE_LINEAR_TZFM
@@ -241,6 +252,34 @@ struct EngineParameters {
   // work whose only product is AUX; it must still write OUT exactly as it
   // otherwise would. Engines that ignore the flag lose nothing.
   bool aux_discarded;
+  // Optional third stream for a stereo render. When `stereo` is true AND this
+  // is non-null, the engine writes here the signal it would have written to
+  // AUX in a mono render, so a host with L, R and AUX outputs keeps AUX
+  // meaning the same thing whatever the R jack does. Engines that do not
+  // support it leave it untouched; a host must check mono_aux_capable().
+  // Without PLAITS_BUILD_MONO_AUX this reads as a compile-time null pointer,
+  // so every `if (parameters.mono_aux)` branch is dead-stripped.
+  class MonoAux {
+   public:
+#if PLAITS_BUILD_MONO_AUX
+    MonoAux(float* data = NULL) : data_(data) { }
+    inline MonoAux& operator=(float* data) {
+      data_ = data;
+      return *this;
+    }
+    inline operator float*() const { return data_; }
+
+   private:
+    float* data_;
+#else
+    MonoAux(float* data = NULL) { (void) data; }
+    inline MonoAux& operator=(float* data) {
+      (void) data;
+      return *this;
+    }
+    inline operator float*() const { return NULL; }
+#endif
+  } mono_aux;
 };
 
 // Equal-power gains for one component of a stereo render.
@@ -333,6 +372,11 @@ class Engine {
   // that the voice post-processes both channels symmetrically. Engines that
   // keep the default also keep their regular aux in stereo mode.
   virtual bool stereo_capable() const { return false; }
+#if PLAITS_BUILD_MONO_AUX
+  // True when a stereo render honours EngineParameters::mono_aux. Only
+  // meaningful when stereo_capable() is also true.
+  virtual bool mono_aux_capable() const { return false; }
+#endif  // PLAITS_BUILD_MONO_AUX
 #if PLAITS_BUILD_ENABLE_SYNC_INPUT
   // Engines opt in only after their oscillator state has an explicit,
   // sample-accurate path for every edge in the mask. Other engines use the
@@ -418,6 +462,8 @@ inline void RenderEngineWithHardSync(
   segment.trigger = TRIGGER_RISING_EDGE;
   segment.frequency_offset = parameters.frequency_offset
       ? static_cast<const float*>(parameters.frequency_offset) + edge : NULL;
+  segment.mono_aux = parameters.mono_aux
+      ? static_cast<float*>(parameters.mono_aux) + edge : NULL;
   engine->Render(
       segment,
       out + edge,

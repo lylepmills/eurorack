@@ -144,13 +144,19 @@ class RawFmEngine : public Engine {
       bool* already_enveloped);
   virtual bool linear_tzfm_capable() const { return true; }
   virtual bool fast_fm_capable() const { return true; }
-  // Pattern A: carrier on OUT, modulator on AUX.
+  // Mono: carrier on OUT, modulator on AUX. Stereo: two carriers, each with
+  // its own feedback loop; the modulator moves to mono_aux.
   virtual bool stereo_capable() const { return true; }
+#if PLAITS_BUILD_MONO_AUX
+  virtual bool mono_aux_capable() const { return PLAITS_STEREO_RAW_FM; }
+#endif  // PLAITS_BUILD_MONO_AUX
 
  private:
   float phase_;
   float modulator_phase_;
   float previous_sample_;
+  float modulator_phase_right_;
+  float previous_sample_right_;
 
   DISALLOW_COPY_AND_ASSIGN(RawFmEngine);
 };

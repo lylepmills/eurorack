@@ -95,10 +95,7 @@ AUDITED_BRAIDS_CONTROLS = {
 # EngineParameters::stereo, so the editor's stereo selection cannot change the
 # pair. Every other Braids port has a mode-dependent stereo path and must say so
 # in its output documentation.
-BRAIDS_FIXED_PAIR_ENGINES = {
-    "fluted", "noise-bank", "raw-fm", "saw-comb", "sub-oscillator",
-    "triple", "z-filter",
-}
+BRAIDS_FIXED_PAIR_ENGINES = {"fluted"}
 
 # These are the engines outside the previously audited stock and Braids
 # sets. Each digest locks every user-facing identity and documentation field:
@@ -129,13 +126,13 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
     "phase-flock": "sha256:04726165f82a212d130b2f92dff503ebd9d3809b209ece9dfda356d7cf9b6c17",
     "rulefield": "sha256:1463741d326d01c87240f534c4a955986f7252bcb0907ef70a5b07ff8b43c9b0",
     "spectral-spiral": "sha256:7def63fc3f97b34186c64580bbb91de12f3ba467ed42d10728b6915a5ce854d7",
-    "bytebeat": "sha256:0c0b4488c8f191460f1b6a64a3ccf3b86816055b94800c3f01dab52a85767ceb",
-    "diatonic-chord": "sha256:b2c52e27c42137f0d2e1a45be8dedb04b4080052e2f1caec26f2ba934e4021ea",
-    "scale-stack": "sha256:a8a5495c369487f5310590720bc70b625b0cd0e5b021cdfce64f8822b02d8d15",
-    "wavetable-chord": "sha256:724e4d6054fa3b124da3507650203205a37811f2a4b4d139ba960fe201a45830",
-    "wavetable-scale-stack": "sha256:f4d32f3e629f54094fc04f1be65b2bc8cfeed914848c0bb61169f5dae9c1a554",
-    "shakers": "sha256:872e4a48cb8cedf49859e475ecee7cf0762e45e161b4dc88067ea9d25347db18",
-    "brass": "sha256:c21801b6b3248f3216e57f9157848868a6c014216be6d4ffa6a49f9616741c88",
+    "bytebeat": "sha256:f0ae6f207dcb692cd3252bbddc4a76ff46482c7ab72ee8377ef7e872c5ada042",
+    "diatonic-chord": "sha256:82c53aed6209cb52ebbf2c63a35703bf60ff402b135a674daf9c4773716917f6",
+    "scale-stack": "sha256:44ad6f03ed1b3f91a7335e224c2d8adc2769f87c9f7e2dfee3769416895c0ce7",
+    "wavetable-chord": "sha256:329621017cf1819c64baf7f12ff13bf7172d1ccbcb244b1950f7033c315c0ede",
+    "wavetable-scale-stack": "sha256:3be969d43c07a9e3f3ca63a0bc8586744f36cbe597d91199b01ed5d851726500",
+    "shakers": "sha256:4851deb2aaf8beead2c462da3639976e07d086f986808695d08886d92d880575",
+    "brass": "sha256:78e731eb7c98e0b8c639401436e097268323c0761869dbd863f6a9913663789f",
     "helix": "sha256:8d3c455699d8b3b08a130323320429dc940a8cbb6557c03f4cd4d4833e85f6e4",
     # Rubato percussion trio: control behavior, trigger semantics, mono AUX,
     # and the dedicated stereo paths audited during the 2026-09-01 review.
@@ -156,11 +153,7 @@ AUDITED_REMAINING_METADATA_DIGESTS = {
     "chords-supersaw": "sha256:521749b73050034751d892a8b7454a154977e8080a49ecec772c2c0eac80995c",
 }
 
-REMAINING_FIXED_PAIR_ENGINES = {
-    "pulsar", "spectral-spiral", "bytebeat",
-    "diatonic-chord", "scale-stack", "wavetable-chord",
-    "wavetable-scale-stack", "shakers", "brass",
-}
+REMAINING_FIXED_PAIR_ENGINES = {"pulsar", "spectral-spiral"}
 
 AUDITED_STOCK_OUTPUTS = {
     "two-op-fm": [

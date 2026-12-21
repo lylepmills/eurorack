@@ -19,8 +19,8 @@
     { "id": "macro", "label": "Sub width", "description": "Narrows the sub oscillator's pulse across the whole travel, from the stock square at zero to a thin, reedy pulse." }
   ],
   "outputs": {
-    "main": "The main oscillator blended with the sub.",
-    "aux": "The sub oscillator alone, at full level. The stereo toggle does not change this fixed main/sub pair."
+    "main": "Mono: the main oscillator blended with the sub. Stereo: the same blend, on the left.",
+    "aux": "Mono: the sub oscillator alone, at full level. Stereo: the sub with a second main oscillator 7 cents sharp."
   },
   "trigger": "The engine itself ignores TRIG and its oscillators free-run; Plaits' shared envelope still shapes a patched note.",
   "source": {

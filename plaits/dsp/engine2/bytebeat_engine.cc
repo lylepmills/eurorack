@@ -161,6 +161,8 @@ void BytebeatEngine::Reset() {
   dc_out_ = 0.0f;
   dc_aux_in_ = 0.0f;
   dc_aux_out_ = 0.0f;
+  dc_right_in_ = 0.0f;
+  dc_right_out_ = 0.0f;
   ms_wide_ = 0.0f;
   ms_ref_ = 0.0f;
   makeup_gain_ = 1.0f;
@@ -217,6 +219,12 @@ void BytebeatEngine::Render(
   const float tick_increment = f0 * kBytebeatTicksPerCycle;
   const float aux_tick_increment = tick_increment * kBytebeatAuxRatio;
 
+  // Stereo: the right channel reads the same stream a quarter cycle ahead,
+  // so the two channels stay locked to one pattern but sit in quadrature at
+  // the note. The half-rate stream moves to mono_aux.
+  const bool stereo = PLAITS_STEREO_BYTEBEAT && parameters.stereo;
+  float* mono_aux = parameters.mono_aux;
+
   for (size_t i = 0; i < size; ++i) {
     float main_increment = tick_increment;
     float secondary_increment = aux_tick_increment;
@@ -256,6 +264,13 @@ void BytebeatEngine::Render(
         | (Bytebeat(e0, aux_t_, a0, b0) & ~top_mask);
     float sample = MaskedSample(v, width);
     float aux_sample = MaskedSample(aux_v, width);
+    float right_sample = 0.0f;
+    if (stereo) {
+      const uint32_t right_t = t_ + kBytebeatStereoOffset;
+      const uint32_t right_v = (Bytebeat(e1, right_t, a1, b1) & top_mask)
+          | (Bytebeat(e0, right_t, a0, b0) & ~top_mask);
+      right_sample = MaskedSample(right_v, width);
+    }
     // Loudness follower: the mean square of this sample and of the same
     // value read at 8 bits (the reference loudness), each over ~0.3 s; the
     // gain is the ratio of their roots, held between 1 and max_gain and
@@ -272,6 +287,7 @@ void BytebeatEngine::Render(
       if (target == 1.0f && makeup_gain_ < 1.0001f) makeup_gain_ = 1.0f;
       sample *= makeup_gain_;
       aux_sample *= makeup_gain_;
+      right_sample *= makeup_gain_;
     }
 
     dc_out_ = sample - dc_in_ + kBytebeatDcPole * dc_out_;
@@ -280,7 +296,17 @@ void BytebeatEngine::Render(
 
     dc_aux_out_ = aux_sample - dc_aux_in_ + kBytebeatDcPole * dc_aux_out_;
     dc_aux_in_ = aux_sample;
-    aux[i] = dc_aux_out_;
+    if (stereo) {
+      dc_right_out_ = right_sample - dc_right_in_ +
+          kBytebeatDcPole * dc_right_out_;
+      dc_right_in_ = right_sample;
+      if (mono_aux) {
+        mono_aux[i] = dc_aux_out_;
+      }
+      aux[i] = dc_right_out_;
+    } else {
+      aux[i] = dc_aux_out_;
+    }
   }
 }
 
