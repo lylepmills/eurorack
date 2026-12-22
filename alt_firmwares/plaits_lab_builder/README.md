@@ -1053,6 +1053,80 @@ target.
 | December 8, 2026 (the loops screen-review batch across 19 engines; Helix's band-limited wavetables; four-voice Phase Flock; Scanned's deadline work; Attractor retired to GENDY) | `d2493bc4de33` | `rev-d2493bc4de33` |
 | December 9, 2026 (the same firmware; the Experimental preset trades Phase Flock and Glisson for Lockstep and Loopback so it fits flash) | `849a359df9f8` | `rev-849a359df9f8` |
 | December 15, 2026 (the Palette engine-screen sound review: new TWIST on Buzz, Morph, Triple, CSaw, Raw FM, VA + VCF and Sub Oscillator, Spread on the chord engines; macro renamed twist; Braids ports without libm; Morph, Buzz and the chord voices made faster) | `ddaa99c6d94c` | `rev-ddaa99c6d94c` |
+| December 20, 2026 (the second sound review across 27 engines, with TWIST snapping Swarm and Particle Noise to the chord table; Swarm, Particle Noise, Modal Resonator, Inharmonic String, Chords and Wave Terrain made faster; the Experimental preset trades Reed Pipe for Circuit Zaps) | `f6d0398b16a5` | `rev-f6d0398b16a5` (staging only; superseded before production) |
+| December 21, 2026 (the same release merged with master's true stereo for the fourteen former fixed-pair engines) | `3f921a9dd2f8` | `rev-3f921a9dd2f8` (staging only; superseded before production) |
+| December 21, 2026 (the same release plus Bytebeat and the chord voice bank skipping stereo work no Plaits jack carries, so Diatonic Chord and Bytebeat in stereo meet the deadline) | `643edbbe9049` | `rev-643edbbe9049` |
+
+The late-December release shipped at `rev-643edbbe9049`, from
+`session/release-dec17`: master at `f347d4c9`, this release's speed-ups, and a
+merge of master's stereo work (`3f921a9d`). Firmware changes against
+`ddaa99c6d94c`:
+
+- The second sound review (already on master): 27 engines whose knobs did
+  little, stalled or went dead (`d454f2a0`, `1e5e8965`, `03e77c92`,
+  `f72f57b0`). TWIST on Swarm and Particle Noise snaps the random pitches to
+  the chord table, and rests fully counter-clockwise (free) on both.
+- True stereo for the fourteen engines whose stereo was their fixed OUT/AUX
+  pair (`878dd742`, `62bb75fd`, `7958cba1`, `fd581a8d`): Diatonic Chord,
+  Scale Stack, Wavetable Chord, Wavetable Scale Stack, Triple, Sub Oscillator,
+  Raw FM, Z-Filter, Noise Bank, Shakers, Brass, Phase Distortion, Saw Comb and
+  Bytebeat, each behind `PLAITS_STEREO_<X>`. Mono OUT and AUX are bit-identical
+  to before; `mono_aux` compiles out (`PLAITS_BUILD_MONO_AUX=0`), since Plaits
+  has only two jacks. With an engine's stereo off in the recipe it renders its
+  old pair in stereo mode.
+- Speed-ups, each bit-identical on an emulated M4 with the firmware's
+  compiler over 10,944 scenarios unless noted: Swarm's chord snap
+  (`d9f9f37f`), Particle Noise (`80b74ec3`), Modal Resonator (`4590b0ac`),
+  Inharmonic String (`5fbdc892`), Chords (`88958e23`, 1.7 KB smaller), Wave
+  Terrain (`a8f164bc`, one fused rounding made uniform, 145 dB down), and
+  Bytebeat and the chord voice bank skipping the stereo work no Plaits jack
+  carries (`ebc2ddb4`). That last one makes stereo a template argument of the
+  chord voice bank, about 2.2 KB more flash in a palette with any of the four
+  chord engines in stereo.
+- The Experimental preset trades Reed Pipe for Circuit Zaps (`655f3d68`) and
+  builds at 228,388 B with slow-flash-data on. Reed Pipe stays in the catalog.
+- The builder's default recipe fits flash again (`b2ce831c`).
+
+Checks before production:
+- On-module overrun sweeps of every catalog engine with `-mslow-flash-data`
+  off, the builder's fallback and the slower case (2026-12-19 and 20, four
+  groups). Swarm's chord snap (1.058 of the block period before release),
+  Particle Noise in stereo, Modal Resonator, Inharmonic String, Wave Terrain
+  and Chords ran closest. After their speed-ups a re-sweep of twelve engines
+  peaked at 0.943 (Particle Noise stereo).
+- The fourteen stereo engines swept in stereo, mono and sub-osc (2026-12-21).
+  The first sweep had Diatonic Chord's stereo at 0.994 and Bytebeat's at 0.985.
+  After `ebc2ddb4` the re-sweep (`build/sf14c`) peaked at 0.970 (Brass
+  stereo), with Diatonic Chord's stereo at 0.951 and Bytebeat's at 0.908.
+- **The sweep's late line is not production's.** The sweep firmware's own
+  measuring adds about 8% to every block, so its "late" blocks start near 0.92
+  of the period, and its `failure mask 3` verdict follows from them. Production
+  starts missing deadlines near 0.976 (the first rare misses at 0.986). Gate on
+  the peak against about 0.976, not on the sweep's verdict.
+- Bit-identity checks on the emulated M4: Diatonic Chord, Scale Stack and
+  Bytebeat after `ebc2ddb4`, and Saw Comb's mono across master's stereo merge
+  (all mono scenarios, with and without FM; only stereo changed).
+- Host tests; experimental layout 225,972 B (3,404 spare), stock with
+  `PLAITS_STEREO_ALL=0` 227,652 B (1,724 spare); 77 node, `catalog:check`,
+  `contract:check`, `validate_catalog.py` (97 packages); 287 builder Python
+  in the release image (one skipped).
+- Every editor preset built in the release image before production: stock-24
+  228,196 B, Braids 222,692 B, Experimental 228,388 B, Stereo Dreams
+  222,692 B, FM Heaven 216,676 B, Ocean Drive '83 178,244 B.
+- `smoke:staging` passed, compiler-stamped (Worker `c6e09c4e`, build
+  `9361fa87...`). Its WAV is byte-identical to the `f6d0398b16a5` gate's: the
+  gate recipe places no changed engine. Lyle auditioned an all-stereo palette
+  of the changed engines on the module (WAV SHA-256 `b7635b16...`) and approved
+  production.
+
+Production Worker `17e38c6f`; canary build
+`ea9dc2704ba858fc39a4191d31e7f4e4911ca8c138fd44ab43816eb4a84f0bbb` succeeded,
+compiler-stamped; its 13,990,700-byte WAV has SHA-256
+`1315ba129f20447cad993dbd1486dd064c5ea907d768b8323a973ebdf721c450`. It differs
+from staging's WAV only because the two recipes' custom Speech bank encodes to
+different frame data. No `health-probe-*` instance was left running. The
+website pin, flash re-anchor, previews and preview WASM are rubato-audio
+`541b9dd30`. `rev-ddaa99c6d94c` is the immediate rollback image.
 
 The mid-December release shipped at `rev-ddaa99c6d94c`, from `master`, which
 production had not matched since October: the swept Buzz rewrite is in it.
