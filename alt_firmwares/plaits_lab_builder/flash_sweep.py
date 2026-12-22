@@ -118,8 +118,10 @@ STEREO_CONTROLS = {'harmonic': 2_368, 'glisson': 480}
 # baseline than the rest of the table.
 # Schema 27 moved the shared articulation/navigation base and re-anchored
 # Speech's full-context marginal at 23,120 B. Keep this diagnostic snapshot in
-# sync with website/src/components/plaits-palette/flash-budget.ts.
-CONTROLS = {'speech': 23_120, 'reed-pipe': 1_920, 'spectral-spiral': 2_384}
+# sync with website/src/components/plaits-palette/flash-budget.ts (re-synced
+# to its rows at rev-60a779d5e4cc; Reed Pipe's moved 1,920 -> 3,456 B at
+# rev-f6d0398b16a5).
+CONTROLS = {'speech': 23_120, 'reed-pipe': 3_456, 'spectral-spiral': 2_304}
 
 
 def build_size(tag, recipe):

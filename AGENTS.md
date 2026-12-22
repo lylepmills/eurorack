@@ -75,19 +75,20 @@ docker run --rm --platform linux/amd64 \
 `PLAITS_STEREO_ALL=0` on the stock layout is required, not optional, and it is
 not a workaround for a regression. Per-engine stereo defaults to ON
 (`plaits/dsp/engine/stereo_config.h`), so a bare `make` compiles the stereo
-render path of all 24 engines — about 23 KB that only a stereo recipe can
+render path of all 24 engines — about 20 KB that only a stereo recipe can
 reach. The stock palette (three DX7 banks, Wave Terrain, Speech) is the
 flash-tightest one the builder offers and does not have that to spare, so a
-bare stock build fails to link with `region FLASH overflowed by ~23 KB`. That
+bare stock build fails to link with `region FLASH overflowed by ~18 KB`. That
 is a real budget result, not a broken tree: the hosted builder reaches the same
 verdict for an all-stereo stock recipe and reports it to the user as
 `flash_budget_exceeded` ("Remove an engine, disable per-engine stereo, …").
 For a mono recipe the builder passes `PLAITS_STEREO_<X>=0` for every engine
 (`_stereo_disable_flags` in `alt_firmwares/plaits_lab_builder/container_server.py`),
 and `PLAITS_STEREO_ALL=0` is the local shorthand that emits the identical
-per-object flags. Measured at `2f2afee6`: stock links at 228,896 of 229,376
-bytes (480 spare) and passes `validate_local_build.py`; experimental links
-all-stereo at 227,200 (2,176 spare). Where flash goes speed-sensitive code: the
+per-object flags. Measured at `327382e7`: stock links at 227,604 of 229,376
+bytes (1,772 spare), and a bare stock build overflows by 18,752 bytes, so the
+stock engines' stereo paths cost about 20.5 KB; experimental links all-stereo
+at 225,972 (3,404 spare). Where flash goes speed-sensitive code: the
 makefile builds control glue at -Os, but anything the audio interrupt runs
 every block (`ui_poll.cc`, `leds.o`) stays -O2, funded by building Waveshaping
 and Bass Drum at -Os -- see the comments beside those makefile rules.
@@ -95,6 +96,6 @@ and Bass Drum at -Os -- see the comments beside those makefile rules.
 So the two commands cover different ground on purpose — experimental proves a
 change still links with every stereo path compiled in, stock proves it links in
 the legacy engine registry against a nearly full flash. Both must pass. If the
-stock build overflows by roughly 23 KB, check for a missing `PLAITS_STEREO_ALL=0`
+stock build overflows by roughly 18 KB, check for a missing `PLAITS_STEREO_ALL=0`
 before looking for a size regression; if it overflows by a few hundred bytes,
 the change really did cost more flash than the stock palette had left.
