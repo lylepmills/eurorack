@@ -897,7 +897,7 @@ with the source inside it is the failure the `development` sentinel exists to
 catch, caught earlier.
 
 The production compiler image is
-`plaits-lab-build-service-firmwarebuilder:rev-643edbbe9049` (immutable
+`plaits-lab-build-service-firmwarebuilder:rev-60a779d5e4cc` (immutable
 commit-derived tags replaced the date-based convention; the table below is the
 full history — keep this line in step with its last row). After deploying a new
 image, use `wrangler containers info <application-id>` and wait until
@@ -1056,6 +1056,7 @@ target.
 | December 20, 2026 (the second sound review across 27 engines, with TWIST snapping Swarm and Particle Noise to the chord table; Swarm, Particle Noise, Modal Resonator, Inharmonic String, Chords and Wave Terrain made faster; the Experimental preset trades Reed Pipe for Circuit Zaps) | `f6d0398b16a5` | `rev-f6d0398b16a5` (staging only; superseded before production) |
 | December 21, 2026 (the same release merged with master's true stereo for the fourteen former fixed-pair engines) | `3f921a9dd2f8` | `rev-3f921a9dd2f8` (staging only; superseded before production) |
 | December 21, 2026 (the same release plus Bytebeat and the chord voice bank skipping stereo work no Plaits jack carries, so Diatonic Chord and Bytebeat in stereo meet the deadline) | `643edbbe9049` | `rev-643edbbe9049` |
+| December 21, 2026 (Wave Terrain keeps every table read inside its tables when FM or a large pitch step carries its path off the terrain) | `60a779d5e4cc` | `rev-60a779d5e4cc` |
 
 The late-December release shipped at `rev-643edbbe9049`, from
 `session/release-dec17`: master at `f347d4c9`, this release's speed-ups, and a
