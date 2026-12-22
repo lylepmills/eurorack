@@ -1058,6 +1058,68 @@ target.
 | December 21, 2026 (the same release plus Bytebeat and the chord voice bank skipping stereo work no Plaits jack carries, so Diatonic Chord and Bytebeat in stereo meet the deadline) | `643edbbe9049` | `rev-643edbbe9049` |
 | December 21, 2026 (Wave Terrain keeps every table read inside its tables when FM or a large pitch step carries its path off the terrain) | `60a779d5e4cc` | `rev-60a779d5e4cc` |
 
+The Wave Terrain follow-up shipped at `rev-60a779d5e4cc`, from
+`session/release-dec17`: master at `1bf7a253` plus `f460006a`. Its one firmware
+change against `643edbbe9049` is Wave Terrain's:
+
+- Every table read stays inside its table when FM, or a large pitch step,
+  carries the path off the terrain. The path oscillator's radius drifts with
+  every change of frequency and is renormalized only once a block. Off the
+  terrain the old code read the wavetable terrains past their bank (at noise
+  FM of depth 0.5, 320 KB on), the user and custom grids into the memory
+  around them, and the analytic terrains' and AUX's sines before `lut_sine`
+  (up to 1e35 on AUX). Now a wavetable terrain wraps along each wave and holds
+  its first or last wave across them, a grid holds its edges, and the sines
+  wrap their index.
+- On the terrain the output is unchanged, except a bank equation with a steep
+  sine (`sin(60 * x)` reaches an argument below -50 at the terrain's edge),
+  which now plays the real sine instead of the memory before `lut_sine`.
+- The fix probably also removes a crash. Rendered on an emulated M4 against a
+  stock module's flash image, the old code under noise FM read past the end of
+  flash (0x08040000-0x08048FC4, reserved), most likely a bus fault, after which
+  Plaits' fault handler loops until the watchdog resets the module. Not
+  confirmed on hardware.
+
+Checks before production:
+- **No on-module sweep and no hardware listen.** Lyle was away from the module
+  and approved shipping on these numbers: the release code's last sweep
+  (`build/sf3`, at `bb89622a`, whose Wave Terrain is identical) peaked at
+  0.691 of the block period, and the QEMU estimator puts the fix's worst case
+  (two custom grids with linear TZFM) 0.022 higher, the factory terrains 0.5%.
+  The follow-up sweep firmware, Wave Terrain with the eight factory terrains,
+  two custom grids and a steep native equation, both speed-ups off
+  (`build/wt-sweep`), and a listening firmware (`build/wt-listen`) are built
+  for when the module is back.
+- Equivalence on an emulated M4 with the firmware's compiler, flush-to-zero
+  off and on, 16,704 scenarios in each of four configs: every scenario whose
+  path stays on the terrain bit-identical, except the 1,678 steep-equation
+  scenarios whose old output depended on memory contents; every difference one
+  where an instrumented copy of the old code read outside a table. Host ASan:
+  0 reports, against 13, 13, 5 and 5 for the old code.
+- Before/after clips from the same emulator, sent to Lyle in place of the listen:
+  the no-FM control byte-identical; under FM the old full-scale bursts gone.
+  Just past the terrain's low edge the new code extrapolates up to 1.68x full
+  scale on a few samples, hard-clipped by `Clip16` as on the module; AUX never
+  clips.
+- Host tests; experimental layout 225,972 B (unchanged), stock with
+  `PLAITS_STEREO_ALL=0` 227,604 B (48 B less). Wave Terrain alone, old against
+  new: 64 B smaller with linear TZFM off, 16 B larger with it on.
+- Every editor preset built in the release image: stock-24 228,148 B,
+  Experimental 228,340 B and Stereo Dreams 222,644 B (each 48 B less), Braids
+  222,692 B, FM Heaven 216,676 B, Ocean Drive '83 178,244 B; every estimate at
+  or above its build. The Sync In reference palette re-measured unchanged.
+  All 194 preview WAVs render byte-identical, so no clip changed.
+- `smoke:staging` passed, compiler-stamped (Worker `69d59f8a`, build
+  `e37c53a7...`, whose recipe places Wave Terrain).
+
+Production Worker `eedf6a24`; canary build
+`652054fe7b2ab5c6fb80c7a63daa40c80fe2b0d61c8e5f61ec01175940c71fcd` succeeded,
+compiler-stamped; its 13,990,700-byte WAV has SHA-256
+`274bec2548fdd3c88feb9d6cf23d64833be8fd15af9d107c0ef80244293e5a76`. No
+`health-probe-*` instance was left running. The website pin, flash re-anchor
+and preview stamp are rubato-audio `431331710`. `rev-643edbbe9049` is the
+immediate rollback image.
+
 The late-December release shipped at `rev-643edbbe9049`, from
 `session/release-dec17`: master at `f347d4c9`, this release's speed-ups, and a
 merge of master's stereo work (`3f921a9d`). Firmware changes against
