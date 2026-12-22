@@ -62,6 +62,44 @@ void WaveTerrainEngine::Reset() {
   
 }
 
+// The path normally stays on the terrain, [-1, 1] on both axes, but FM, and
+// even large steps in pitch, can carry it off: the path oscillator's radius
+// drifts with every change of frequency, and is only renormalized once a block.
+// So every table index below is bounded, in a way that changes nothing while
+// it is in range.
+
+// An index limited to [0, 63], in one instruction on the M4: a row or column
+// of a 64 x 64 terrain, or one of the 64 waves of a bank.
+inline int32_t Clamp63(int32_t index) {
+#if defined(__arm__)
+  int32_t clamped;
+  __asm ("usat %0, #6, %1" : "=r" (clamped) : "r" (index));
+  return clamped;
+#else
+  return index < 0 ? 0 : (index > 63 ? 63 : index);
+#endif
+}
+
+// The header's TerrainSine in two fewer instructions, the same for a phase
+// below 2^22 in magnitude: the factory terrains' phases, and AUX's, stay far
+// inside that even well off the terrain. phase * 512 and
+// (phase - trunc(phase)) * 512 differ by a multiple of 512, so their fractional
+// parts are the same, and their integral parts the same modulo 512; in that
+// range both are exact. Past it, the masked index still reads inside the table.
+inline float NearTerrainSine(float phase) {
+  phase *= kSineLUTSize;
+  MAKE_INTEGRAL_FRACTIONAL(phase);
+  const float* entry = lut_sine + (phase_integral & ((1 << kSineLUTBits) - 1));
+#if defined(__arm__)
+  __asm ("" : "+r" (entry));
+#endif
+  const float a = entry[0];
+  const float b = entry[1];
+  return a + (b - a) * phase_fractional;
+}
+
+// A 64 x 64 terrain has edges. Past one, both samples on that axis are the
+// edge's, so the fraction multiplies zero and the terrain carries on flat.
 inline float TerrainLookup(float x, float y, const int8_t* terrain) {
   const int terrain_size = 64;
   const float value_scale = 1.0f / 128.0f;
@@ -72,14 +110,23 @@ inline float TerrainLookup(float x, float y, const int8_t* terrain) {
 
   MAKE_INTEGRAL_FRACTIONAL(x);
   MAKE_INTEGRAL_FRACTIONAL(y);
-  
-  float xy[2];
-  
-  terrain += y_integral * terrain_size;
-  xy[0] = InterpolateWave(terrain, x_integral, x_fractional);
-  terrain += terrain_size;
-  xy[1] = InterpolateWave(terrain, x_integral, x_fractional);
-  return (xy[0] + (xy[1] - xy[0]) * y_fractional) * value_scale;
+#if defined(__arm__)
+  // Pins both fractions here. Otherwise GCC 4.8 takes y_fractional after the
+  // clamps, from a copy of y_integral moved back from a core register.
+  __asm ("" : "+t" (x_fractional), "+t" (y_fractional));
+#endif
+
+  const int32_t x_0 = Clamp63(x_integral);
+  const int32_t x_1 = Clamp63(x_integral + 1);
+  const int8_t* row_0 = terrain + Clamp63(y_integral) * terrain_size;
+  const int8_t* row_1 = terrain + Clamp63(y_integral + 1) * terrain_size;
+  const float a_0 = static_cast<float>(row_0[x_0]);
+  const float b_0 = static_cast<float>(row_0[x_1]);
+  const float a_1 = static_cast<float>(row_1[x_0]);
+  const float b_1 = static_cast<float>(row_1[x_1]);
+  const float xy_0 = a_0 + (b_0 - a_0) * x_fractional;
+  const float xy_1 = a_1 + (b_1 - a_1) * x_fractional;
+  return (xy_0 + (xy_1 - xy_0) * y_fractional) * value_scale;
 }
 
 // The derivative of an integrated wave between two of its samples: with a, b
@@ -105,9 +152,28 @@ inline float InterpolateIntegratedWave(const int16_t* wave, float t) {
   return static_cast<float>(slope) + static_cast<float>(curve) * t;
 }
 
+// samples + wave * stride: one MLA, where GCC spends two instructions on the
+// multiply and one on the sum. With both waves clamped, neither is a fixed
+// distance from the other any more.
+inline const int16_t* WaveAt(const int16_t* samples, int32_t wave, int stride) {
+#if defined(__arm__)
+  const int16_t* wave_samples;
+  __asm ("mla %0, %1, %2, %3"
+      : "=r" (wave_samples)
+      : "r" (wave), "r" (stride * int(sizeof(int16_t))), "r" (samples));
+  return wave_samples;
+#else
+  return samples + wave * stride;
+#endif
+}
+
 // Lookup from the wavetable data re-interpreted as a terrain. :facepalm:
 // The wavetables are stored in integrated form, and differentiated here to
 // recover the original waveform.
+//
+// Along y, a wave is one cycle, so past either end the terrain wraps around
+// to the other (the 4 wrapped samples equal the first 4: reading them or those
+// is the same). Across the waves it has edges, handled as TerrainLookup does.
 inline float TerrainLookupWT(float x, float y, const int16_t* waves) {
   const int table_size = 128;
   const int table_size_full = table_size + 4;  // Includes 4 wrapped samples
@@ -115,30 +181,18 @@ inline float TerrainLookupWT(float x, float y, const int16_t* waves) {
   const float value_scale = 1.0f / 1024.0f;
   const float sample = (y + 1.0f) * (0.5f * float(table_size));
   const float wt = (x + 1.0f) * (0.5f * float(num_waves - 1));
-  
+
   MAKE_INTEGRAL_FRACTIONAL(sample);
   MAKE_INTEGRAL_FRACTIONAL(wt);
-  
-  waves += wt_integral * table_size_full + sample_integral;
-  const float xy_0 = InterpolateIntegratedWave(waves, sample_fractional);
-  const float xy_1 = InterpolateIntegratedWave(
-      waves + table_size_full, sample_fractional);
-  return (xy_0 + (xy_1 - xy_0) * wt_fractional) * value_scale;
-}
 
-// Sine(), with one address computed for both of its table reads (GCC 4.8 makes
-// two): the analytic terrains take two sines at every point.
-inline float TerrainSine(float phase) {
-  phase -= static_cast<float>(static_cast<int32_t>(phase));
-  phase *= kSineLUTSize;
-  MAKE_INTEGRAL_FRACTIONAL(phase);
-  const float* entry = lut_sine + phase_integral;
-#if defined(__arm__)
-  __asm ("" : "+r" (entry));
-#endif
-  const float a = entry[0];
-  const float b = entry[1];
-  return a + (b - a) * phase_fractional;
+  const int16_t* samples = waves + (sample_integral & (table_size - 1));
+  const float xy_0 = InterpolateIntegratedWave(
+      WaveAt(samples, Clamp63(wt_integral), table_size_full),
+      sample_fractional);
+  const float xy_1 = InterpolateIntegratedWave(
+      WaveAt(samples, Clamp63(wt_integral + 1), table_size_full),
+      sample_fractional);
+  return (xy_0 + (xy_1 - xy_0) * wt_fractional) * value_scale;
 }
 
 inline float Squash(float x, float a) {
@@ -200,34 +254,35 @@ void WaveTerrainEngine::RenderTerrain(
   }
 
   // The Sine function only works for a positive argument.
-  // Thus, all calls to Sine include a positive offset of the argument!
+  // Thus, all calls to Sine include a positive offset of the argument! (On the
+  // terrain it stays positive; off it, NearTerrainSine wraps a negative one.)
 #if PLAITS_FACTORY_TERRAINS & 0x1f
   const float k = 4.0f;
 #endif
   switch (type) {
 #if PLAITS_FACTORY_TERRAINS & 0x01
     case 0:
-      RENDER_TERRAIN((Squash(TerrainSine(k + x * 1.273f), 2.0f) -
-          TerrainSine(k + y * (x + 1.571f) * 0.637f)) * 0.57f);
+      RENDER_TERRAIN((Squash(NearTerrainSine(k + x * 1.273f), 2.0f) -
+          NearTerrainSine(k + y * (x + 1.571f) * 0.637f)) * 0.57f);
 #endif
 #if PLAITS_FACTORY_TERRAINS & 0x02
     case 1:
-      RENDER_TERRAIN(TerrainSine(k + TerrainSine(k + (x + y) * 0.637f) /
+      RENDER_TERRAIN(NearTerrainSine(k + NearTerrainSine(k + (x + y) * 0.637f) /
           (0.2f + (x * y) * (x * y)) * 0.159f));
 #endif
 #if PLAITS_FACTORY_TERRAINS & 0x04
     case 2:
-      RENDER_TERRAIN(TerrainSine(k + TerrainSine(k + 2.387f * (x * y)) /
+      RENDER_TERRAIN(NearTerrainSine(k + NearTerrainSine(k + 2.387f * (x * y)) /
           (0.350f + (x * y) * (x * y)) * 0.159f));
 #endif
 #if PLAITS_FACTORY_TERRAINS & 0x08
     case 3:
-      RENDER_TERRAIN(TerrainSine(k + (x * y) /
+      RENDER_TERRAIN(NearTerrainSine(k + (x * y) /
           (2.0f + fabsf(5.0f * ((x - 0.25f) * (y + 0.25f)))) * 6.366f));
 #endif
 #if PLAITS_FACTORY_TERRAINS & 0x10
     case 4:
-      RENDER_TERRAIN(TerrainSine(
+      RENDER_TERRAIN(NearTerrainSine(
           0.159f / (0.170f + fabsf(y - 0.25f)) +
           0.477f / (0.350f + fabsf((x + 0.5f) * (y + 1.5f))) + k));
 #endif
@@ -380,17 +435,24 @@ void WaveTerrainEngine::Render(
   }
   terrain_ = terrain;
 
+  // The two points of each sample written out: kOversampling is 2, and the
+  // inner loop's bookkeeping cost more than its body. The sums still start
+  // from 0.0f, as the loop's did (0.0f + -0.0f is +0.0f).
   for (size_t i = 0; i < size; ++i) {
+    const float fade = crossfade[i];
+    const float z_a = z_0[0] + (z_1[0] - z_0[0]) * fade;
+    const float z_b = z_0[1] + (z_1[1] - z_0[1]) * fade;
     float out_s = 0.0f;
     float aux_s = 0.0f;
-    for (size_t j = 0; j < kOversampling; ++j) {
-      const float z0 = *z_0++;
-      const float z = z0 + (*z_1++ - z0) * crossfade[i];
-      out_s += z;
-      aux_s += *path_y++ + z;
-    }
+    out_s += z_a;
+    aux_s += path_y[0] + z_a;
+    out_s += z_b;
+    aux_s += path_y[1] + z_b;
+    z_0 += kOversampling;
+    z_1 += kOversampling;
+    path_y += kOversampling;
     out[i] = kScale * out_s;
-    aux[i] = TerrainSine(1.0f + 0.5f * kScale * aux_s);
+    aux[i] = NearTerrainSine(1.0f + 0.5f * kScale * aux_s);
   }
 }
 

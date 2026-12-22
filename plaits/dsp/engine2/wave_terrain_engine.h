@@ -68,14 +68,32 @@ enum WaveTerrainType {
 
 typedef float (*WaveTerrainFunction)(float x, float y);
 
+// Sine() for a phase of any sign: Sine() reads before its table when the phase
+// is negative. The index wraps instead, which changes nothing for a positive
+// phase. One address for both table reads (GCC 4.8 makes two).
+inline float TerrainSine(float phase) {
+  phase -= static_cast<float>(static_cast<int32_t>(phase));
+  phase *= kSineLUTSize;
+  MAKE_INTEGRAL_FRACTIONAL(phase);
+  const float* entry = lut_sine + (phase_integral & ((1 << kSineLUTBits) - 1));
+#if defined(__arm__)
+  __asm ("" : "+r" (entry));
+#endif
+  const float a = entry[0];
+  const float b = entry[1];
+  return a + (b - a) * phase_fractional;
+}
+
 // Bounded, errno-free primitives targeted by the trusted equation compiler.
 // They mirror the hardware-probed diagnostic implementations and are inline so
-// the linker retains only the operations used by the selected equations.
+// the linker retains only the operations used by the selected equations. The
+// compiler bounds an equation's output, not the arguments of its sines: one
+// below -50 (sin(60 * x) at the terrain's edge) needs TerrainSine's wrap.
 inline float TerrainEquationSin(float value) {
-  return Sine(8.0f + value * 0.15915494309189535f);
+  return TerrainSine(8.0f + value * 0.15915494309189535f);
 }
 inline float TerrainEquationCos(float value) {
-  return Sine(8.25f + value * 0.15915494309189535f);
+  return TerrainSine(8.25f + value * 0.15915494309189535f);
 }
 inline float TerrainEquationLog2(float x) {
   union { float f; uint32_t i; } u = { x };
